@@ -1,0 +1,5 @@
+<form class="gf-form gf-card gf-filters gf-static" method="get" novalidate>
+  {{ form }}
+  <div class="gf-field"><button class="btn btn-primary">Show report</button></div>
+</form>
+{% if user.role != "ADMIN" %}<p class="gf-muted">{% if user.home_branch %}Figures for {{ user.home_branch }}.{% else %}Your account has no branch yet, so there is nothing to show. Ask an admin to set one.{% endif %}</p>{% endif %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load gainz_tags static %}
+{% block title %}Attendance report · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Attendance report" text="Check-ins of members and trial visitors." %}
+  {% include "administration/_tabs.html" %}
+  {% include "administration/_report_filter.html" %}
+  {% if rows %}
+  <div class="gf-grid mb-4">
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ summary.visits }}</strong><span>Check-ins</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ summary.members }}</strong><span>Different members</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ summary.per_day }}</strong><span>Check-ins a day</span></div>
+    {% if summary.busiest_hour %}<div class="gf-card gf-pad gf-static gf-figure"><strong>{{ summary.busiest_hour }}</strong><span>Busiest hour to arrive</span></div>{% endif %}
+    {% if summary.average_minutes %}<div class="gf-card gf-pad gf-static gf-figure"><strong>{{ summary.average_minutes }} min</strong><span>Average visit</span></div>{% endif %}
+  </div>
+  {% if summary.visits %}
+  {% include "administration/_chart.html" with data=chart chart_id="chart-data" %}
+  <div class="gf-section-head mt-5"><h2>Per period</h2><a class="btn btn-outline-light" href="{% url 'administration:export' 'attendance' %}{% query_string %}">Download check-ins as CSV</a></div>
+  <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Check-ins per period"><table class="gf-table">
+    <thead><tr><th scope="col">Period</th><th scope="col" class="num">Check-ins</th><th scope="col" class="num">Members</th></tr></thead>
+    <tbody>{% for row in rows %}<tr><td>{{ row.label }}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.members }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  {% include "components/empty_state.html" with text="No check-ins in this period. Try other dates." %}
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/administration-charts.js' %}"></script>
+{% endblock %}

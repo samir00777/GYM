@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Staff roster · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Staff roster" text="Who works when, one week at a time." %}
+  {% include "administration/_tabs.html" %}
+  <div class="gf-section-head">
+    <h2>{{ days.0.date|date:"j M" }} to {{ days.6.date|date:"j M Y" }}</h2>
+    <div class="gf-actions mt-0">
+      <a class="btn btn-outline-light" href="?week={{ previous_week }}">Previous week</a>
+      <a class="btn btn-outline-light" href="?">This week</a>
+      <a class="btn btn-outline-light" href="?week={{ next_week }}">Next week</a>
+    </div>
+  </div>
+  <div class="gf-grid mb-5">
+    {% for day in days %}
+    <section class="gf-card gf-pad gf-static">
+      <h3>{{ day.date|date:"l j M" }}</h3>
+      {% if day.shifts %}
+      <ul class="gf-list">
+        {% for shift in day.shifts %}
+        <li>
+          <div><strong>{{ shift.start_time|date:"H:i" }} to {{ shift.end_time|date:"H:i" }}</strong><br>{{ shift.staff }}<br><small class="gf-muted">{{ shift.staff.get_role_display }}{% if user.role == "ADMIN" %} · {{ shift.branch }}{% endif %}</small></div>
+          {% if can_edit %}<form method="post" data-confirm="Remove this shift?">{% csrf_token %}<button class="btn btn-sm btn-outline-light" name="delete" value="{{ shift.pk }}" aria-label="Remove the shift of {{ shift.staff }} on {{ shift.date|date:'j M' }}">Remove</button></form>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="gf-muted mb-0">Nobody is planned.</p>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </div>
+  {% if can_edit %}
+  <section class="gf-narrow" aria-labelledby="add">
+    <h2 id="add" class="mb-3">Add a shift</h2>
+    <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+      {% csrf_token %}
+      {{ form }}
+      <div class="gf-actions"><button class="btn btn-primary">Add shift</button></div>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

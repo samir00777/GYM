@@ -1,0 +1,5 @@
+{% comment %}Needs data (from views.chart) and chart_id. The page shows the same numbers in a table.{% endcomment %}
+<div class="gf-card gf-pad gf-static mb-3" style="height: 280px">
+  <canvas data-chart="{{ chart_id }}" role="img" aria-label="{{ data.name }}, bar chart. The numbers are in the table on this page."></canvas>
+</div>
+{{ data|json_script:chart_id }}

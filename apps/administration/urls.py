@@ -24,6 +24,11 @@ urlpatterns = [
         views.MaintenanceTicketCreateView.as_view(),
         name="ticket_create",
     ),
+    path(
+        "tickets/<int:pk>/resolve/",
+        views.TicketResolveView.as_view(),
+        name="ticket_resolve",
+    ),
     path("roster/", views.StaffRosterView.as_view(), name="roster"),
     path("audit-log/", views.AuditLogListView.as_view(), name="audit_log"),
 ]

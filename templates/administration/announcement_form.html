@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Announcements · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Announcements" text="Tell members, trainers or staff what changes at the gym." %}
+  {% include "administration/_tabs.html" %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+        {% csrf_token %}
+        {{ form }}
+        {% if user.role != "ADMIN" and user.home_branch %}<p class="gf-help">Goes to {{ user.home_branch }} only.</p>{% endif %}
+        <div class="gf-actions"><button class="btn btn-primary">Publish announcement</button></div>
+      </form>
+    </div>
+    <div class="col-lg-5">
+      <section class="gf-card gf-pad gf-static" aria-labelledby="current">
+        <h2 id="current">Live and planned</h2>
+        {% if current %}
+        <ul class="gf-list">
+          {% for announcement in current %}
+          <li>
+            <div><strong>{{ announcement.title }}</strong> {% if announcement.is_live %}<span class="gf-chip is-ok">Live</span>{% else %}<span class="gf-chip">Planned</span>{% endif %}<br>
+              <small class="gf-muted">{{ announcement.get_audience_display }} · {{ announcement.branch|default:"All branches" }} · {{ announcement.starts_at|date:"j M" }} to {{ announcement.ends_at|date:"j M Y" }}</small></div>
+            <form method="post" data-confirm="Stop showing this announcement?">{% csrf_token %}<button class="btn btn-sm btn-outline-light" name="stop" value="{{ announcement.pk }}" aria-label="Stop {{ announcement.title }}">Stop</button></form>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="gf-muted mb-0">Nothing is live or planned.</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

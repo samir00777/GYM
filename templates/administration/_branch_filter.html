@@ -1,0 +1,15 @@
+{% if branches %}
+<form class="gf-form gf-card gf-filters gf-static" method="get">
+  <div class="gf-field"><label for="branch">Branch</label>
+    <select id="branch" name="branch">
+      <option value="">All branches</option>
+      {% for branch in branches %}<option value="{{ branch.pk }}"{% if branch == chosen_branch %} selected{% endif %}>{{ branch }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="gf-field"><button class="btn btn-primary">Show figures</button></div>
+</form>
+{% elif chosen_branch %}
+<p class="gf-muted">Figures for {{ chosen_branch }}.</p>
+{% else %}
+<p class="gf-muted">Your account has no branch yet, so there is nothing to show. Ask an admin to set one.</p>
+{% endif %}

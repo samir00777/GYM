@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load gainz_tags static %}
+{% block title %}Retention report · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Retention report" text="Of the members who were active when a month began, how many still were when it ended." %}
+  {% include "administration/_tabs.html" %}
+  {% include "administration/_branch_filter.html" %}
+  {% if has_data %}
+  {% include "administration/_chart.html" with data=chart chart_id="chart-data" %}
+  <div class="gf-section-head mt-5"><h2>Per month</h2><a class="btn btn-outline-light" href="{% url 'administration:export' 'retention' %}{% query_string %}">Download CSV</a></div>
+  <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Retention per month"><table class="gf-table">
+    <thead><tr><th scope="col">Month</th><th scope="col" class="num">At the start</th><th scope="col" class="num">Still active</th><th scope="col" class="num">Left</th><th scope="col" class="num">Joined</th><th scope="col" class="num">Retention</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr><td>{{ row.label }}{% if row.is_current %} <small class="gf-muted">so far</small>{% endif %}</td><td class="num">{{ row.at_start }}</td><td class="num">{{ row.kept }}</td><td class="num">{{ row.left }}</td><td class="num">{{ row.joined }}</td><td class="num">{% if row.percent is None %}<span class="gf-muted">No members yet</span>{% else %}{{ row.percent }}%{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="gf-help mt-3">Frozen memberships count as active. A cancelled membership ends on the day it was cancelled.</p>
+  {% else %}
+  {% include "components/empty_state.html" with text="No member was active at the start of a month yet, so there is nothing to compare." %}
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/administration-charts.js' %}"></script>
+{% endblock %}

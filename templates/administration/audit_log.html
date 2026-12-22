@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Audit log · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Audit log" text="Important changes: who made them, what changed, when and from which address." %}
+  {% include "administration/_tabs.html" %}
+  <form class="gf-form gf-card gf-filters gf-static" method="get">{{ filter_form }}<div class="gf-field"><button class="btn btn-primary">Filter</button></div></form>
+  {% if entries %}
+  <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Audit log"><table class="gf-table">
+    <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">What</th><th scope="col">Details</th><th scope="col">IP address</th></tr></thead>
+    <tbody>
+      {% for entry in entries %}
+      <tr>
+        <td>{{ entry.created_at|date:"j M Y H:i" }}</td>
+        <td>{{ entry.actor|default:"System" }}</td>
+        <td>{{ entry.get_action_display }}</td>
+        <td>{{ entry.model_name }} {{ entry.object_id }}</td>
+        <td>{% for line in entry.details %}<div>{{ line }}</div>{% empty %}<span class="gf-muted">None</span>{% endfor %}</td>
+        <td>{{ entry.ip_address|default:"" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% include "components/pagination.html" %}
+  {% else %}
+  {% include "components/empty_state.html" with text="No entries match." %}
+  {% endif %}
+</div>
+{% endblock %}

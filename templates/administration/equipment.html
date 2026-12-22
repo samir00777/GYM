@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Equipment · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Equipment" text="Every machine, its service date and the problems people reported." %}
+  {% include "administration/_tabs.html" %}
+  <form class="gf-form gf-card gf-filters gf-static" method="get">
+    <div class="gf-field"><label for="q">Name or serial number</label><input id="q" type="search" name="q" value="{{ request.GET.q }}"></div>
+    <div class="gf-field"><label for="status">Status</label>
+      <select id="status" name="status"><option value="">Any status</option>{% for value, label in statuses %}<option value="{{ value }}"{% if request.GET.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    </div>
+    <div class="gf-field"><button class="btn btn-primary">Filter</button></div>
+  </form>
+  <div class="gf-actions mt-0 mb-4">
+    <a class="btn btn-outline-light" href="{% url 'administration:ticket_create' %}">Report a problem</a>
+    {% if user.role == "ADMIN" %}<a class="btn btn-outline-light" href="{% url 'admin:administration_equipmentasset_add' %}">Add a machine</a>{% endif %}
+  </div>
+  {% if assets %}
+  <div class="gf-grid">
+    {% for asset in assets %}
+    <article class="gf-card gf-pad gf-static">
+      <h2 class="h3">{{ asset.name }}</h2>
+      <p class="gf-muted mb-2">{{ asset.branch }} · {{ asset.serial_no }}</p>
+      <div class="gf-chips mb-3">
+        <span class="gf-chip {% if asset.status == 'WORKING' %}is-ok{% elif asset.status == 'OUT_OF_ORDER' %}is-bad{% endif %}">{{ asset.get_status_display }}</span>
+        {% if asset.is_service_due and asset.status != "RETIRED" %}<span class="gf-chip is-warn">Service due since {{ asset.next_service_due|date:"j M Y" }}</span>{% elif asset.next_service_due %}<span class="gf-chip">Service on {{ asset.next_service_due|date:"j M Y" }}</span>{% endif %}
+      </div>
+      {% if asset.open_tickets %}
+      <ul class="gf-list">
+        {% for ticket in asset.open_tickets %}
+        <li>
+          <div>{{ ticket.description }}<br><small class="gf-muted">{{ ticket.reported_by|default:"Unknown" }}, {{ ticket.created_at|date:"j M Y" }}</small></div>
+          <form method="post" action="{% url 'administration:ticket_resolve' ticket.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary" aria-label="Close the ticket for {{ asset.name }}">Mark as fixed</button></form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% elif asset.status != "RETIRED" %}
+      <a href="{% url 'administration:ticket_create' %}?asset={{ asset.pk }}">Report a problem<span class="visually-hidden"> with {{ asset.name }}</span></a>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% include "components/pagination.html" %}
+  {% elif request.GET.q or request.GET.status %}
+  {% url 'administration:equipment' as all_url %}
+  {% include "components/empty_state.html" with text="No machine matches these filters." url=all_url action="Show all equipment" %}
+  {% else %}
+  {% include "components/empty_state.html" with text="No equipment is listed for your branch yet. An admin can add it." %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load gainz_tags static %}
+{% block title %}Revenue report · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Revenue report" text="Paid money with GST included. Refunded payments are left out." %}
+  {% include "administration/_tabs.html" %}
+  {% include "administration/_report_filter.html" %}
+  {% if rows %}
+  <div class="gf-grid mb-4">
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ total|inr }}</strong><span>Revenue</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ gst|inr }}</strong><span>GST in that amount</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ count }}</strong><span>Payments</span></div>
+  </div>
+  {% if count %}
+  {% include "administration/_chart.html" with data=chart chart_id="chart-data" %}
+  <div class="gf-section-head mt-5"><h2>By kind of sale</h2></div>
+  <div class="gf-table-wrap mb-5" tabindex="0" role="region" aria-label="Revenue by kind of sale"><table class="gf-table">
+    <thead><tr><th scope="col">For</th><th scope="col" class="num">Payments</th><th scope="col" class="num">Amount</th></tr></thead>
+    <tbody>{% for row in purposes %}<tr><td>{{ row.label }}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.amount|inr }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="gf-section-head"><h2>Per period</h2><a class="btn btn-outline-light" href="{% url 'administration:export' 'revenue' %}{% query_string %}">Download payments as CSV</a></div>
+  <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Revenue per period"><table class="gf-table">
+    <thead><tr><th scope="col">Period</th><th scope="col" class="num">Payments</th><th scope="col" class="num">GST</th><th scope="col" class="num">Amount</th></tr></thead>
+    <tbody>{% for row in rows %}<tr><td>{{ row.label }}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.gst|inr }}</td><td class="num">{{ row.amount|inr }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  {% include "components/empty_state.html" with text="No payments in this period. Try other dates." %}
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/administration-charts.js' %}"></script>
+{% endblock %}

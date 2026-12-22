@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load gainz_tags static %}
+{% block title %}Staff dashboard · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Staff dashboard" text="Today at a glance, and the members who may need a call." %}
+  {% include "administration/_tabs.html" %}
+  {% include "administration/_branch_filter.html" %}
+
+  {% for announcement in announcements %}
+  <div class="gf-card gf-pad gf-static mb-3"><strong>{{ announcement.title }}</strong><div class="gf-muted">{{ announcement.body|linebreaksbr }}</div></div>
+  {% endfor %}
+
+  <div class="gf-grid mb-5">
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.active_members }}</strong><span>Active members</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.checkins_today }}</strong><span>Check-ins today</span></div>
+    {% if with_money %}
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.revenue_today|inr }}</strong><span>Revenue today, GST included</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.revenue_month|inr }}</strong><span>Revenue this month, GST included</span></div>
+    {% endif %}
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.new_leads }}</strong><span>New leads this month</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.conversion_rate }}%</strong><span>Of this month's leads joined</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.at_risk }}</strong><span>Members at risk of leaving</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.open_tickets }}</strong><span><a href="{% url 'administration:equipment' %}?status=OUT_OF_ORDER">Open equipment tickets</a></span></div>
+  </div>
+
+  <section class="mb-5" aria-labelledby="visits">
+    <div class="gf-section-head"><h2 id="visits">Check-ins, last 14 days</h2></div>
+    {% include "administration/_chart.html" with data=visits_chart chart_id="visits-data" %}
+    <details><summary>Show the numbers</summary>
+      <div class="gf-table-wrap mt-3" tabindex="0" role="region" aria-label="Check-ins per day"><table class="gf-table">
+        <thead><tr><th scope="col">Day</th><th scope="col" class="num">Check-ins</th><th scope="col" class="num">Members</th></tr></thead>
+        <tbody>{% for row in visits %}<tr><td>{{ row.label }}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.members }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </details>
+  </section>
+
+  {% if with_money %}
+  <section class="mb-5" aria-labelledby="revenue">
+    <div class="gf-section-head"><h2 id="revenue">Revenue, last 14 days</h2><a href="{% url 'administration:revenue' %}">Open the revenue report</a></div>
+    {% include "administration/_chart.html" with data=revenue_chart chart_id="revenue-data" %}
+    <details><summary>Show the numbers</summary>
+      <div class="gf-table-wrap mt-3" tabindex="0" role="region" aria-label="Revenue per day"><table class="gf-table">
+        <thead><tr><th scope="col">Day</th><th scope="col" class="num">Payments</th><th scope="col" class="num">Amount</th></tr></thead>
+        <tbody>{% for row in revenue %}<tr><td>{{ row.label }}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.amount|inr }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </details>
+  </section>
+  {% endif %}
+
+  <section aria-labelledby="risk">
+    <div class="gf-section-head">
+      <h2 id="risk">Members at risk</h2>
+      {% if with_money and at_risk %}<a class="btn btn-outline-light" href="{% url 'administration:export' 'at-risk' %}{% query_string page=None %}">Download CSV</a>{% endif %}
+    </div>
+    <p class="gf-muted">No visit for 14 days, or a plan that ends within 14 days.</p>
+    {% if at_risk %}
+    <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Members at risk"><table class="gf-table">
+      <thead><tr><th scope="col">Member</th><th scope="col">Why</th><th scope="col">Last visit</th><th scope="col">Plan ends</th><th scope="col">Follow up</th></tr></thead>
+      <tbody>
+        {% for row in at_risk %}
+        <tr>
+          <td><a href="{{ row.member.get_absolute_url }}">{{ row.member.user }}</a><br><small class="gf-muted">{{ row.member.member_code }}</small></td>
+          <td>{% for reason in row.reasons %}<span class="gf-chip is-warn">{{ reason }}</span> {% endfor %}</td>
+          <td>{{ row.member.last_visit|date:"j M Y"|default:"Never" }}</td>
+          <td>{{ row.member.ends_on|date:"j M Y" }}</td>
+          <td>{% if row.whatsapp %}<a class="btn btn-sm btn-outline-light" href="{{ row.whatsapp }}" target="_blank" rel="noopener" aria-label="WhatsApp {{ row.member.user }}">WhatsApp</a>{% else %}<span class="gf-muted">No phone number</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% include "components/pagination.html" %}
+    {% else %}
+    {% include "components/empty_state.html" with text="No member is at risk right now." %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/administration-charts.js' %}"></script>
+{% endblock %}

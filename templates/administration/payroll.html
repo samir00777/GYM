@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Payroll report · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Payroll report" text="Trainer commission and rostered hours for one month." %}
+  {% include "administration/_tabs.html" %}
+  <form class="gf-form gf-card gf-filters gf-static" method="get">
+    <div class="gf-field"><label for="month">Month</label>
+      <select id="month" name="month">{% for option in months %}<option value="{{ option|date:'Y-m' }}"{% if option == month %} selected{% endif %}>{{ option|date:"F Y" }}</option>{% endfor %}</select>
+    </div>
+    {% if branches %}
+    <div class="gf-field"><label for="branch">Branch</label>
+      <select id="branch" name="branch"><option value="">All branches</option>{% for branch in branches %}<option value="{{ branch.pk }}"{% if branch == chosen_branch %} selected{% endif %}>{{ branch }}</option>{% endfor %}</select>
+    </div>
+    {% endif %}
+    <div class="gf-field"><button class="btn btn-primary">Show payroll</button></div>
+  </form>
+  {% if not branches %}<p class="gf-muted">{% if chosen_branch %}Figures for {{ chosen_branch }}.{% else %}Your account has no branch yet, so there is nothing to show. Ask an admin to set one.{% endif %}</p>{% endif %}
+
+  <div class="gf-section-head"><h2>Trainer commission</h2>{% if rows %}<a class="btn btn-outline-light" href="{% url 'administration:export' 'payroll' %}{% query_string %}">Download CSV</a>{% endif %}</div>
+  {% if rows %}
+  <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Trainer commission"><table class="gf-table">
+    <thead><tr><th scope="col">Trainer</th><th scope="col" class="num">PT sessions</th><th scope="col" class="num">PT value</th><th scope="col" class="num">PT commission</th><th scope="col" class="num">Classes</th><th scope="col" class="num">Class commission</th><th scope="col" class="num">Total</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.trainer }}<br><small class="gf-muted">{{ row.trainer.branch|default:"No branch" }}</small></td>
+        <td class="num">{{ row.sessions }}</td><td class="num">{{ row.pt_value|inr }}</td>
+        <td class="num">{{ row.pt_pay|inr }}<br><small class="gf-muted">{{ row.pt_percent|floatformat }}%</small></td>
+        <td class="num">{{ row.classes }}<br><small class="gf-muted">{{ row.class_hours|floatformat }} h</small></td>
+        <td class="num">{{ row.class_pay|inr }}<br><small class="gf-muted">{{ row.class_percent|floatformat }}%</small></td>
+        <td class="num"><strong>{{ row.total|inr }}</strong></td>
+      </tr>
+      {% endfor %}
+      <tr><th scope="row" colspan="6">All trainers</th><td class="num"><strong>{{ total|inr }}</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p class="gf-help mt-3">Personal training pays a percent of the price of each completed session. Group classes pay a percent of the trainer's hourly rate for the hours taught.{% if user.role == "ADMIN" %} <a href="{% url 'admin:administration_commissionrule_changelist' %}">Change the commission rules</a>.{% endif %}</p>
+  {% else %}
+  {% include "components/empty_state.html" with text="This branch has no trainers yet." %}
+  {% endif %}
+
+  <div class="gf-section-head mt-5"><h2>Rostered hours</h2></div>
+  {% if shifts %}
+  <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Rostered hours"><table class="gf-table">
+    <thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col" class="num">Shifts</th><th scope="col" class="num">Hours</th></tr></thead>
+    <tbody>{% for row in shifts %}<tr><td>{{ row.staff }}</td><td>{{ row.staff.get_role_display }}</td><td class="num">{{ row.shifts }}</td><td class="num">{{ row.hours|floatformat }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  {% url 'administration:roster' as roster_url %}
+  {% include "components/empty_state.html" with text="No shifts are planned in this month." url=roster_url action="Open the roster" %}
+  {% endif %}
+</div>
+{% endblock %}
