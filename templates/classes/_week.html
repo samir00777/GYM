@@ -1,0 +1,33 @@
+{% load gainz_tags %}
+<nav class="gf-week-nav" aria-label="Weeks">
+  <a class="btn btn-outline-light btn-sm" href="{% url 'classes:schedule' %}{% query_string week=previous %}">Previous week</a>
+  <strong>{{ days.0.date|date:"j M" }} to {{ days.6.date|date:"j M Y" }}</strong>
+  <a class="btn btn-outline-light btn-sm" href="{% url 'classes:schedule' %}{% query_string week=following %}">Next week</a>
+</nav>
+{% if sessions %}
+<div class="gf-week">
+  {% for day in days %}
+  <section class="gf-day{% if day.date == today %} is-today{% endif %}{% if not day.sessions %} is-empty{% endif %}">
+    <h2>{{ day.date|date:"D j M" }}{% if day.date == today %} <span class="visually-hidden">today</span>{% endif %}</h2>
+    {% for session in day.sessions %}
+    <article class="gf-card gf-card-strip gf-slot{% if session.is_past %} is-past{% endif %}" style="--strip: {{ session.class_type.colour }}">
+      <strong>{{ session.starts_at|date:"g:i A" }}</strong>
+      <h3><a class="stretched-link" href="{% url 'classes:session_detail' session.pk %}">{{ session.class_type.name }}</a></h3>
+      {% include "components/flames.html" with level=session.class_type.intensity %}
+      <p class="gf-muted">{{ session.trainer }}<br>{% if session.is_online %}Online{% else %}{{ session.studio.name }}{% endif %}</p>
+      {% if session.is_cancelled %}<span class="gf-chip is-bad mt-2">Cancelled</span>
+      {% else %}
+      {% if not session.is_past %}<div class="gf-bar" aria-hidden="true"{% if session.free < 3 %} style="--bar: var(--gf-danger)"{% endif %}><i style="width: {{ session.percent }}%"></i></div>
+      <p>{% if session.free %}{{ session.free }} spot{{ session.free|pluralize }} left{% else %}Full, waitlist open{% endif %}</p>{% endif %}
+      <div class="gf-chips mt-1">
+        {% if session.is_booked %}<span class="gf-chip is-ok">Booked</span>{% elif session.is_waiting %}<span class="gf-chip is-warn">Waitlist</span>{% endif %}
+        {% if session.women_only %}<span class="gf-chip">Women only</span>{% endif %}
+        {% if session.has_roster %}<a class="gf-chip position-relative z-2" href="{% url 'classes:roster' session.pk %}">Roster</a>{% endif %}
+      </div>
+      {% endif %}
+    </article>
+    {% empty %}<p class="gf-muted">No classes</p>{% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="No classes match in this week. Change the filters or look at another week." %}</div>{% endif %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}My bookings · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="My bookings" %}
+  {% include "classes/_tabs.html" %}
+  <div class="row g-3 mb-4">
+    <div class="col-md-6"><div class="gf-card gf-pad gf-static gf-figure h-100"><strong>{{ credits }}</strong><span>class credit{{ credits|pluralize }}{% if credits and wallet.expires_on %}, valid until {{ wallet.expires_on|date:"j M Y" }}{% endif %}</span></div></div>
+    <div class="col-md-6"><div class="gf-card gf-pad gf-static gf-figure h-100"><strong>{{ strikes }} of {{ strike_limit }}</strong><span>{% if blocked_until %}strikes. You can book again on {{ blocked_until|date:"j M, g:i A" }}{% else %}strikes in the last 30 days, for missed or late-cancelled classes{% endif %}</span></div></div>
+  </div>
+  <nav class="gf-chips mb-4" aria-label="Which bookings"><a class="gf-chip{% if not past %} is-active{% endif %}" href="{% url 'classes:my_bookings' %}">Coming up</a><a class="gf-chip{% if past %} is-active{% endif %}" href="?when=past">Earlier</a></nav>
+  {% if bookings %}
+  <div class="gf-card gf-pad gf-static"><ul class="gf-list">
+    {% for booking in bookings %}
+    <li>
+      <div><a href="{% url 'classes:session_detail' booking.session_id %}"><strong>{{ booking.session.class_type.name }}</strong></a>
+        <div>{{ booking.session.starts_at|date:"D j M, g:i A" }}, {% if booking.session.is_online %}online{% else %}{{ booking.session.studio.branch }}{% endif %}{% if booking.spot_label %}, spot {{ booking.spot_label }}{% endif %}</div>
+        <div class="gf-muted">With {{ booking.session.trainer }}</div></div>
+      <div class="gf-chips">
+        <span class="gf-chip{% if booking.status == 'BOOKED' or booking.status == 'ATTENDED' %} is-ok{% elif booking.status == 'NO_SHOW' %} is-bad{% endif %}">{{ booking.get_status_display }}{% if booking.is_late_cancel %} late{% endif %}</span>
+        {% if booking.status == "BOOKED" and booking.session.starts_at > now %}<form method="post" action="{% url 'classes:cancel' booking.pk %}" data-confirm="{% if booking.session.can_cancel_free %}Cancel this class?{% elif booking.used_credit %}It is late to cancel, so you lose the credit. Cancel anyway?{% else %}It is late to cancel, so this counts as a strike. Cancel anyway?{% endif %}">{% csrf_token %}<button class="btn btn-outline-light btn-sm" aria-label="Cancel {{ booking.session.class_type.name }}">Cancel booking</button></form>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul></div>
+  {% include "components/pagination.html" %}
+  {% else %}<div class="gf-card gf-static">{% if past %}{% include "components/empty_state.html" with text="No earlier bookings." %}{% else %}{% url 'classes:schedule' as schedule_url %}{% include "components/empty_state.html" with text="No classes booked." url=schedule_url action="Open the timetable" %}{% endif %}</div>{% endif %}
+  {% if waitlist and not past %}
+  <section class="mt-5"><div class="gf-section-head"><h2>Waitlists</h2></div>
+    <div class="gf-card gf-pad gf-static"><ul class="gf-list">{% for entry in waitlist %}<li><span><a href="{% url 'classes:session_detail' entry.session_id %}">{{ entry.session.class_type.name }}</a>, {{ entry.session.starts_at|date:"D j M, g:i A" }}, {{ entry.session.studio.branch }}</span><span class="gf-chip is-warn">Number {{ entry.place }} in line</span></li>{% endfor %}</ul></div></section>
+  {% endif %}
+  {% if facilities and not past %}
+  <section class="mt-5"><div class="gf-section-head"><h2>Sauna and recovery</h2><a href="{% url 'classes:facilities' %}">Change</a></div>
+    <div class="gf-card gf-pad gf-static"><ul class="gf-list">{% for booking in facilities %}<li><span>{{ booking.slot.get_facility_type_display }}, {{ booking.slot.branch }}</span><span>{{ booking.slot.starts_at|date:"D j M, g:i A" }}</span></li>{% endfor %}</ul></div></section>
+  {% endif %}
+</div>
+{% endblock %}

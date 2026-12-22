@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static gainz_tags %}
+{% block title %}Roster · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Roster" %}
+  {% include "classes/_tabs.html" %}
+  <p><a href="{% url 'classes:session_detail' session.pk %}">{{ session.class_type.name }}</a>, {{ session.starts_at|date:"D j M Y, g:i A" }}, {{ session.studio }}, with {{ session.trainer }}. {{ bookings|length }} of {{ session.capacity }} booked.{% if session.is_cancelled %} <span class="gf-chip is-bad">Cancelled</span>{% endif %}</p>
+  {% if bookings %}
+  <form method="post" class="gf-form">
+    {% csrf_token %}<input type="hidden" name="action" value="attendance">
+    <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Roster"><table class="gf-table">
+      <thead><tr><th scope="col">Came</th><th scope="col">Member</th><th scope="col">Spot</th><th scope="col">Status</th>{% if is_staff_user and not has_started %}<th scope="col"><span class="visually-hidden">Cancel</span></th>{% endif %}</tr></thead>
+      <tbody>{% for booking in bookings %}
+        <tr><td><input type="checkbox" name="present" value="{{ booking.pk }}" id="b{{ booking.pk }}"{% if booking.status == "ATTENDED" %} checked{% endif %}{% if not has_started %} disabled{% endif %}></td>
+          <td><label class="m-0" for="b{{ booking.pk }}">{{ booking.member.user }} <span class="gf-muted">{{ booking.member.member_code }}</span></label></td>
+          <td>{{ booking.spot_label|default:"-" }}</td><td>{{ booking.get_status_display }}</td>
+          {% if is_staff_user and not has_started %}<td><button class="btn btn-outline-light btn-sm" form="cancel-{{ booking.pk }}" aria-label="Cancel the booking of {{ booking.member.user }}">Cancel</button></td>{% endif %}</tr>
+      {% endfor %}</tbody></table></div>
+    <div class="gf-actions">{% if has_started %}<button class="btn btn-primary">Save attendance</button><span class="gf-muted">Everyone without a tick is saved as a no-show.</span>{% else %}<span class="gf-muted">You can mark attendance once the class has started.</span>{% endif %}</div>
+  </form>
+  {% if is_staff_user and not has_started %}{% for booking in bookings %}<form id="cancel-{{ booking.pk }}" method="post" action="{% url 'classes:cancel' booking.pk %}" data-confirm="Cancel the booking of {{ booking.member.user }}?">{% csrf_token %}</form>{% endfor %}{% endif %}
+  {% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="Nobody has booked this class yet." %}</div>{% endif %}
+
+  {% if waitlist %}<section class="mt-5"><div class="gf-section-head"><h2>Waitlist</h2></div><ol class="gf-card gf-pad gf-static ps-5">{% for entry in waitlist %}<li>{{ entry.member.user }} <span class="gf-muted">{{ entry.member.member_code }}</span></li>{% endfor %}</ol></section>{% endif %}
+
+  {% if is_staff_user and not has_started and not session.is_cancelled %}
+  <div class="row g-4 mt-3">
+    <div class="col-md-6"><form class="gf-form gf-card gf-pad gf-static h-100" method="post">{% csrf_token %}<input type="hidden" name="action" value="add"><h2>Book for a member</h2><div class="gf-field"><label for="member">Member code</label><input id="member" name="member" required placeholder="GF-000123" autocomplete="off"></div><button class="btn btn-primary">Book this class</button></form></div>
+    <div class="col-md-6"><form class="gf-card gf-pad gf-static h-100" method="post" data-confirm="Cancel this class for everyone?">{% csrf_token %}<input type="hidden" name="action" value="cancel_class"><h2>Cancel the class</h2><p>Everyone who booked or waits gets a message. Credits go back.</p><button class="btn btn-danger">Cancel this class</button></form></div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

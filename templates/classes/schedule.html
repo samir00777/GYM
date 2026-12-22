@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static gainz_tags %}
+{% block title %}Class timetable · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}This week's group classes at every {{ SITE_NAME }} branch, with free spots.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/classes.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Class timetable" %}
+  {% include "classes/_tabs.html" %}
+  <form class="gf-form gf-filters gf-card gf-static" id="filters" method="get" hx-get="{% url 'classes:schedule' %}" hx-trigger="change" hx-target="#week" hx-push-url="true">
+    {{ filter_form }}
+    <input type="hidden" name="week" value="{{ days.0.date|date:'Y-m-d' }}">
+    <noscript><button class="btn btn-primary mb-3">Show classes</button></noscript>
+  </form>
+  <div id="week" class="gf-swap">{% include "classes/_week.html" %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% load gainz_tags %}
+<nav class="gf-tabs" aria-label="Classes">
+  <a class="{% active_link 'classes:schedule' 'classes:session_detail' 'classes:roster' %}" href="{% url 'classes:schedule' %}">Timetable</a>
+  {% if user.is_authenticated and user.is_member %}<a class="{% active_link 'classes:my_bookings' %}" href="{% url 'classes:my_bookings' %}">My bookings</a>{% endif %}
+  <a class="{% active_link 'classes:videos' 'classes:video_detail' %}" href="{% url 'classes:videos' %}">Videos</a>
+  {% if user.is_authenticated and not user.is_trainer %}<a class="{% active_link 'classes:facilities' %}" href="{% url 'classes:facilities' %}">Sauna and recovery</a>{% endif %}
+</nav>

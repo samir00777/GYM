@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Sauna and recovery · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Sauna and recovery" text="Book the sauna, steam room, ice bath or massage chair for the next 7 days." %}
+  {% include "classes/_tabs.html" %}
+  {% if at_desk %}<p>For <strong>{{ member.user }}</strong>, {{ member.member_code }}. <a href="{% url 'classes:facilities' %}">Choose another member</a></p>{% endif %}
+  <form class="gf-form gf-inline mb-4" method="get">
+    {% if at_desk %}<input type="hidden" name="member" value="{{ member.member_code }}">{% endif %}
+    <div><label for="branch">Branch</label><select id="branch" name="branch">{% for item in branches %}<option value="{{ item.pk }}"{% if item == branch %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+    <button class="btn btn-outline-light">Show slots</button>
+  </form>
+  {% if mine %}
+  <section class="gf-card gf-pad gf-static mb-4"><h2>Booked</h2>
+    <ul class="gf-list">{% for booking in mine %}<li><span>{{ booking.slot.get_facility_type_display }}, {{ booking.slot.branch }}, {{ booking.slot.starts_at|date:"D j M, g:i A" }}</span><form method="post" data-confirm="Cancel this slot?">{% csrf_token %}<input type="hidden" name="cancel" value="{{ booking.pk }}"><button class="btn btn-outline-light btn-sm">Cancel slot</button></form></li>{% endfor %}</ul></section>
+  {% endif %}
+  {{ form.errors.slot }}{{ form.non_field_errors }}
+  {% if refusal %}<p class="gf-card gf-pad gf-static">{{ refusal }}{% if not at_desk %} <a href="{% url 'billing:subscription' %}">Open my membership</a>{% endif %}</p>{% endif %}
+  {% if days %}
+  <form method="post">
+    {% csrf_token %}
+    {% for day, groups in days %}
+    <section class="gf-card gf-pad gf-static mb-3">
+      <h2>{{ day|date:"l j F" }}</h2>
+      {% for name, slots in groups %}
+      <h3 class="fs-6 mt-3">{{ name }}</h3>
+      <div class="gf-chips">{% for slot in slots %}{% if slot.is_mine %}<span class="gf-chip is-ok">{{ slot.starts_at|date:"g:i A" }}, booked</span>{% else %}<button class="btn btn-outline-light btn-sm" name="slot" value="{{ slot.pk }}"{% if not slot.free %} disabled{% endif %} aria-label="{{ name }}, {{ day|date:'j F' }}, {{ slot.starts_at|date:'g:i A' }}, {{ slot.free }} free">{{ slot.starts_at|date:"g:i A" }}, {% if slot.free %}{{ slot.free }} free{% else %}full{% endif %}</button>{% endif %}{% endfor %}</div>
+      {% endfor %}
+    </section>
+    {% endfor %}
+  </form>
+  {% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="This branch has no slots in the next 7 days." %}</div>{% endif %}
+</div>
+{% endblock %}

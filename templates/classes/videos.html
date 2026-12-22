@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static gainz_tags %}
+{% block title %}Workout videos · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/classes.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Workout videos" text="Train at home when you cannot come in." %}
+  {% include "classes/_tabs.html" %}
+  <form class="gf-form gf-filters gf-card gf-static" method="get">
+    {{ filter_form }}
+    <div class="gf-field"><button class="btn btn-primary w-100">Show videos</button></div>
+  </form>
+  {% if videos %}
+  <div class="gf-grid">
+    {% for video in videos %}
+    <article class="gf-card position-relative">
+      {% if video.thumbnail %}<img class="gf-card-img" src="{{ video.thumbnail.url }}" alt="" loading="lazy">{% else %}<div class="gf-video-top" aria-hidden="true">{{ video.duration_minutes }} min</div>{% endif %}
+      <div class="gf-pad">
+        <h2><a class="stretched-link" href="{% url 'classes:video_detail' video.pk %}">{{ video.title }}</a></h2>
+        <div class="gf-chips"><span class="gf-chip">{{ video.duration_minutes }} min</span><span class="gf-chip">{{ video.get_level_display }}</span><span class="gf-chip">{{ video.equipment|default:"No equipment" }}</span>{% if video.is_premium %}<span class="gf-chip is-hot">Members only</span>{% endif %}</div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% include "components/pagination.html" %}
+  {% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="No videos match these filters." %}</div>{% endif %}
+</div>
+{% endblock %}
