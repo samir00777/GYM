@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#F7F8FA;font-family:Arial,sans-serif;color:#0B0F14">
+  <div style="max-width:520px;margin:0 auto;padding:24px;background:#FFFFFF;border:1px solid #D9DEE5;border-radius:12px">
+    {% if name %}<p style="margin:0 0 16px">Hi {{ name }},</p>{% endif %}
+    <h1 style="margin:0 0 12px;font-size:20px">{{ title }}</h1>
+    {% if message %}<p style="margin:0 0 20px;line-height:1.5">{{ message }}</p>{% endif %}
+    {% if link %}<p style="margin:0 0 20px"><a href="{{ link }}" style="display:inline-block;padding:12px 20px;background:#C6FF00;color:#0B0F14;border-radius:10px;text-decoration:none;font-weight:bold">Open in {{ SITE_NAME }}</a></p>{% endif %}
+    <p style="margin:0;font-size:13px;color:#5B6775">To change which emails you get, open Notifications, then Settings.</p>
+  </div>
+</body>
+</html>

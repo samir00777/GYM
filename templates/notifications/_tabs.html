@@ -1,0 +1,4 @@
+{% load gainz_tags %}<nav class="gf-tabs" aria-label="Notifications">
+  <a class="{% active_link 'notifications:list' %}" href="{% url 'notifications:list' %}">Messages</a>
+  <a class="{% active_link 'notifications:preferences' %}" href="{% url 'notifications:preferences' %}">Settings</a>
+</nav>

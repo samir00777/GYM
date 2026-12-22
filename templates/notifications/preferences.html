@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Notification settings · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Notification settings" text="Messages always arrive in the app. Choose where else you want them." %}
+  {% include "notifications/_tabs.html" %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    {% if not user.phone %}<p class="gf-help">SMS and WhatsApp need a phone number. <a href="{% url 'accounts:profile' %}">Add it to your profile</a>.</p>{% endif %}
+    <div class="gf-actions"><button class="btn btn-primary">Save settings</button></div>
+  </form>
+</div>
+{% endblock %}

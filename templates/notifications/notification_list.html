@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Notifications · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Notifications" text="Bookings, payments and news from your gym." %}
+  {% include "notifications/_tabs.html" %}
+
+  {% if announcements %}
+  <section class="mb-5" aria-labelledby="announcements">
+    <h2 id="announcements" class="h3 mb-3">Announcements</h2>
+    <div class="gf-grid">
+      {% for announcement in announcements %}
+      <article class="gf-card gf-pad gf-static">
+        <h3>{{ announcement.title }}</h3>
+        <div class="gf-muted">{{ announcement.body|linebreaks }}</div>
+        <small class="gf-muted">{{ announcement.branch|default:"All branches" }} · until {{ announcement.ends_at|date:"j M Y" }}</small>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="gf-section-head">
+    <div class="gf-chips" role="group" aria-label="Show">
+      <a class="gf-chip{% if not category %} is-active{% endif %}" href="?"{% if not category %} aria-current="true"{% endif %}>All</a>
+      {% for value, label in categories %}
+      <a class="gf-chip{% if category == value %} is-active{% endif %}" href="?category={{ value }}"{% if category == value %} aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </div>
+    {% if unread_notifications %}
+    <form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<button class="btn btn-outline-light">Mark all as read</button></form>
+    {% endif %}
+  </div>
+
+  {% if notifications %}
+  <div class="gf-card gf-pad gf-static">
+    <ul class="gf-list">
+      {% for notification in notifications %}
+      <li>
+        <div>
+          <strong>{{ notification.title }}</strong>{% if not notification.is_read %} <span class="gf-chip is-warn">New</span>{% endif %}
+          {% if notification.message %}<div>{{ notification.message }}</div>{% endif %}
+          <small class="gf-muted">{{ notification.get_category_display }} · {{ notification.created_at|timesince }} ago</small>
+        </div>
+        {% if notification.link or not notification.is_read %}
+        <form method="post" action="{% url 'notifications:read_all' %}">
+          {% csrf_token %}
+          <input type="hidden" name="pk" value="{{ notification.pk }}">
+          <button class="btn btn-sm btn-outline-light" aria-label="{% if notification.link %}Open{% else %}Mark as read{% endif %}: {{ notification.title }}">{% if notification.link %}Open{% else %}Mark as read{% endif %}</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% include "components/pagination.html" %}
+  {% else %}
+  {% include "components/empty_state.html" with text="No messages here yet." %}
+  {% endif %}
+</div>
+{% endblock %}

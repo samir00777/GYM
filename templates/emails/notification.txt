@@ -1,0 +1,11 @@
+{% autoescape off %}{% if name %}Hi {{ name }},
+
+{% endif %}{{ title }}
+{% if message %}
+{{ message }}
+{% endif %}{% if link %}
+Open it here: {{ link }}
+{% endif %}
+{{ SITE_NAME }}
+
+To change which emails you get, open Notifications, then Settings.{% endautoescape %}
