@@ -1,44 +1,43 @@
 # GainzFit
 
-One Django platform for a gym: memberships, classes, coaching, workouts, nutrition and the staff back office.
-It is being built one week at a time over 12 weeks.
+All-in-one gym management platform built with Django: memberships, classes, coaching, workouts and nutrition.
 
-**Status: Week 1 of 12 is done.** The project is set up and the home page works. The features below are planned, not built yet.
+One website for members, trainers, front desk, branch managers and admins. It works on phones and computers, in dark
+and light mode.
 
-![GainzFit home page on a desktop](docs/home-desktop.png)
+![GainzFit home page](docs/home-desktop.png)
 
-<img src="docs/home-mobile.png" width="260" alt="GainzFit home page on a phone">
+| Member dashboard | Workout logger | Home on a phone |
+| --- | --- | --- |
+| <img src="docs/member-dashboard-mobile.png" width="240" alt="Member dashboard with today's workout"> | <img src="docs/workout-logger-mobile.png" width="240" alt="Logging a set with last time's weights shown"> | <img src="docs/home-mobile.png" width="240" alt="Home page on a phone"> |
+
+| Class timetable | Staff dashboard |
+| --- | --- |
+| ![Weekly class timetable](docs/timetable.png) | ![Staff dashboard with key figures](docs/staff-dashboard.png) |
+| **Progress charts** | **Lead pipeline** |
+| ![Weight chart over 90 days](docs/progress.png) | ![Leads sorted by step](docs/leads.png) |
+
+## What it does
+
+| For | Features | Apps |
+| --- | --- | --- |
+| Visitors | Branch finder with map and crowd meter, plans, timetable, trainers, enquiries, free trials, tour booking, blog, calculators | core, trainers, enquiries, tours, blog, tools |
+| Members | Email login, dashboard, goals, QR code, data export and account deletion | accounts, members |
+| Membership | Checkout, coupons, GST invoices as PDF, freeze, transfer, cancel, referrals | billing |
+| Training | Program finder, generator and builder, exercise library with body map, workout logger that works offline, personal records, workout of the day | programs, exercises, workouts |
+| Classes | Spot booking, waitlist, class credits, sauna and recovery booking, videos | classes |
+| Progress | Measurements, private photos, habits, strength level, wearable import, monthly recap | progress |
+| Food and health | Food diary with Indian foods, meal plans, recipes, injury map, rehab plans, posture check | nutrition, assessments |
+| Community | Feed, challenges, leaderboard, badges, streaks, gym buddies | community |
+| Shop | Products, cart, café pre-orders, gift cards | store |
+| Trainers | Clients, sessions, messages, weekly check-ins, class rosters, earnings | trainers, training |
+| Staff | QR, PIN and manual check-in, lead pipeline, point of sale, reports with CSV export, payroll, roster, equipment, audit log | attendance, enquiries, store, administration |
+| Everyone | Reminders in the app and by email, installable app | notifications |
 
 ## Built with
 
-- Python 3.10+ and Django 5.2, using Django templates, forms, views and the ORM (no separate REST API)
-- SQLite
-- Bootstrap 5.3 and HTMX 2
-
-## Working now
-
-- 22 registered apps, each with its own URLs
-- Custom user model with five roles: member, trainer, front desk, branch manager and admin
-- User management in the Django admin
-- Responsive home page, with animations that switch off for reduced motion
-- 8 automated tests
-
-## Roadmap
-
-| Week | Apps | What gets built |
-| --- | --- | --- |
-| 1 ✅ | all | Project setup, base template, home page, tests |
-| 2 | core, accounts | Email login, sign-up, roles, branch finder, information pages |
-| 3 | members, trainers | Member dashboard, QR code, goals, trainer directory |
-| 4 | enquiries, tours | Enquiries, lead pipeline, trial passes, tour booking |
-| 5 | programs, exercises | Program finder, exercise library, workout of the day |
-| 6 | training | Personal training packages, sessions, messages |
-| 7 | classes, attendance | Timetable, spot booking, waitlist, QR check-in, crowd meter |
-| 8 | billing | Plans, checkout, coupons, GST invoices |
-| 9 | workouts, progress | Workout logger, personal records, measurements, habits |
-| 10 | nutrition, assessments, tools | Food diary, posture check, rehab plans, calculators |
-| 11 | community, store, blog, notifications | Challenges, shop, articles, reminders |
-| 12 | administration | Reports, Hindi, installable app, launch |
+Python 3.11, Django 5.2 (templates, forms, views and the ORM, no separate REST API), SQLite, Bootstrap 5.3, HTMX 2,
+Chart.js and Leaflet.
 
 ## Run it
 
@@ -54,11 +53,14 @@ Paste the printed key into `.env` after `SECRET_KEY=`, then:
 
 ```powershell
 python manage.py migrate
-python manage.py createsuperuser
+python manage.py seed_demo       # optional: sample data and a login for every role
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/> for the site and <http://127.0.0.1:8000/admin/> for the admin.
+Open <http://127.0.0.1:8000/>. `seed_demo` prints the demo logins and their password. To start without sample data, run
+`python manage.py createsuperuser` and add branches and plans at <http://127.0.0.1:8000/admin/>.
+
+On your own computer no money is taken and emails are printed in the terminal.
 
 ## Test it
 
@@ -68,18 +70,48 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
+There are 651 tests. They run about 93% of the app code, not counting migrations.
+
+## Scheduled jobs
+
+Run these with Windows Task Scheduler, cron or your host's scheduler.
+
+| Command | How often | What it does |
+| --- | --- | --- |
+| `python manage.py send_due_reminders` | every 5 minutes | Sends class, tour and membership reminders |
+| `python manage.py auto_checkout` | every 15 minutes | Closes forgotten visits and records how busy each branch is |
+| `python manage.py generate_class_sessions` | daily | Adds coming classes to the timetable and marks no-shows |
+| `python manage.py expire_subscriptions` | daily | Ends memberships, finishes freezes and prepares renewals |
+
+## Before going live
+
+1. Choose a host with a permanent disk, because the database is one SQLite file. PythonAnywhere is a simple fit.
+2. In `.env`, set `DEBUG=False`, a new `SECRET_KEY`, your domain in `ALLOWED_HOSTS`, `SITE_URL` and
+   `CSRF_TRUSTED_ORIGINS`, and your email server. `.env.example` lists every setting.
+3. Set `PAYMENT_GATEWAY=razorpay` and add your keys. The site refuses to start live with the test gateway, because that
+   one accepts every payment.
+4. Run `python manage.py migrate` and `python manage.py collectstatic`. Let the host serve `/static/` from
+   `staticfiles/` and `/media/` from `media/`. **Never** serve `private_media/`: it holds progress photos and invoices.
+5. Set up the scheduled jobs, and back up the database, `media/` and `private_media/` every day.
+
+## Not finished
+
+- **Payments:** the Razorpay code follows its checkout documentation but has not been run with a real account.
+- **SMS and WhatsApp:** messages are written to the log until a provider is added in `apps/notifications/channels.py`.
+- **AI meal photos and AI nutrition answers:** switched off until a service is connected. The nutrition assistant
+  answers from fixed rules.
+- **Hindi:** covers the menu, home page and footer. Other pages are in English.
+- **Posture check:** the front view was tried on one still photo of a person; the side view only on calculated angles.
+  It is a training aid, not a medical test.
+- **Barcode scanning:** the 97 sample foods have no barcodes yet. Staff can add them in the admin.
+- **Not tried on a real phone:** camera scanning, vibration, voice coach and sharing.
+- **Content:** the gym must supply its own photos, videos, member stories and prices. The health waiver text needs a
+  legal review.
+
 ## Layout
 
 - `GainzFit/`: settings and project URLs
-- `apps/`: 22 apps, one per feature. Only `core` and `accounts` have code so far; the rest are registered stubs
-- `templates/`, `static/`: pages and front-end files
-- `media/`: uploads (ignored by Git)
+- `apps/`: 22 apps, one per feature, each with its own models, views, services and tests
+- `templates/`, `static/`, `locale/`: pages, front-end files and the Hindi translation
+- `media/`, `private_media/`: public and private uploads (ignored by Git)
 - `docs/`: screenshots
-
-## Choices the spec left open
-
-- The secret key is made with `secrets.token_urlsafe`. Django's own generator can start a key with `$`, which
-  `django-environ` reads as a variable name.
-- Links to pages from later weeks stay on the page and show a "coming soon" notice.
-- The hero uses a drawn weight plate until there is a gym video to loop.
-- Bootstrap and HTMX are pinned to exact versions with integrity hashes.
