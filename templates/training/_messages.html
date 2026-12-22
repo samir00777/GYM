@@ -1,0 +1,12 @@
+<div class="gf-card gf-pad gf-static" id="chat" aria-live="polite" hx-get="{% url 'training:conversation' other.pk %}?last={% with newest=chat|last %}{{ newest.pk|default:0 }}{% endwith %}" hx-trigger="every 5s" hx-swap="outerHTML">
+  {% if chat|length == shown %}<p class="gf-muted">Showing the last {{ shown }} messages.</p>{% endif %}
+  {% for message in chat %}
+  <div class="d-flex{% if message.sender_id == user.pk %} justify-content-end{% endif %} mb-3"{% if forloop.last %} id="latest"{% endif %}>
+    <div class="gf-card gf-static px-3 py-2" style="max-width: 85%">
+      {% if message.text %}<p class="mb-1 text-break">{{ message.text|linebreaksbr }}</p>{% endif %}
+      {% if message.attachment %}<p class="mb-1"><a href="{{ message.attachment.url }}" target="_blank" rel="noopener">Open the file</a></p>{% endif %}
+      <small class="gf-muted">{% if message.sender_id == user.pk %}You{% else %}{{ message.sender }}{% endif %}, {{ message.created_at|date:"j M, g:i A" }}</small>
+    </div>
+  </div>
+  {% empty %}<p class="gf-muted mb-0">No messages yet. Write the first one below.</p>{% endfor %}
+</div>

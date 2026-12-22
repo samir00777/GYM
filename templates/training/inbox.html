@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Messages · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Messages" %}
+  {% include "training/_tabs.html" %}
+  {% if contacts %}
+  <div class="gf-card gf-pad gf-static"><ul class="gf-list">
+    {% for contact in contacts %}
+    <li>
+      <div class="d-flex gap-3 align-items-center">
+        {% if contact.avatar %}<img class="gf-avatar" src="{{ contact.avatar.url }}" alt="">{% else %}<span class="gf-avatar" aria-hidden="true">{{ contact|initials }}</span>{% endif %}
+        <div><a href="{% url 'training:conversation' contact.pk %}"><strong>{{ contact }}</strong></a>
+          <div class="gf-muted">{% if contact.last_at %}{{ contact.last_text|truncatechars:60|default:"File" }}{% else %}No messages yet{% endif %}</div></div>
+      </div>
+      <div class="gf-chips">{% if contact.unread %}<span class="gf-chip is-active">{{ contact.unread }} new</span>{% endif %}{% if contact.last_at %}<span class="gf-muted">{{ contact.last_at|date:"j M, g:i A" }}</span>{% endif %}</div>
+    </li>
+    {% endfor %}
+  </ul></div>
+  {% include "components/pagination.html" %}
+  {% elif user.is_member %}<div class="gf-card gf-static">{% url 'training:packages' as packages_url %}{% include "components/empty_state.html" with text="You can write to a trainer once you train with one." url=packages_url action="See packages" %}</div>
+  {% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="You can write to clients once they buy a package." %}</div>{% endif %}
+</div>
+{% endblock %}

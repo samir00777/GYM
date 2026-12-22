@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -26,7 +28,18 @@ class PTPackage(TimeStampedModel):
     sessions_count = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
     validity_days = models.PositiveSmallIntegerField(default=60)
     price = models.DecimalField(
-        max_digits=10, decimal_places=2, validators=[MinValueValidator(0)]
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(0)],
+        help_text="GST included",
+    )
+    gst_percent = models.DecimalField(
+        "GST percent",
+        max_digits=4,
+        decimal_places=2,
+        default=Decimal("18"),
+        validators=[MinValueValidator(0)],
+        help_text="The GST rate that is inside the price",
     )
     session_minutes = models.PositiveSmallIntegerField(default=60)
     mode = models.CharField(max_length=10, choices=Mode.choices, default=Mode.IN_PERSON)

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Clients · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Clients" %}
+  {% include "training/_tabs.html" %}
+  <form class="gf-form gf-inline mb-4" method="get" role="search">
+    <div><label for="q">Name or member code</label><input id="q" type="search" name="q" value="{{ q }}"></div>
+    <button class="btn btn-primary">Search</button>
+  </form>
+  {% if clients %}
+  <div class="gf-grid">
+    {% for client in clients %}
+    <article class="gf-card gf-pad position-relative">
+      <div class="d-flex gap-3 align-items-center">
+        {% if client.user.avatar %}<img class="gf-avatar" src="{{ client.user.avatar.url }}" alt="">{% else %}<span class="gf-avatar" aria-hidden="true">{{ client.user|initials }}</span>{% endif %}
+        <div><h2 class="mb-1"><a class="stretched-link" href="{% url 'training:client_detail' client.pk %}">{{ client.user }}</a></h2><span class="gf-muted">{{ client.get_goal_display }}, {{ client.get_experience_level_display|lower }}</span></div>
+      </div>
+      <p class="gf-muted mt-3 mb-2">{% if client.last_workout %}Last workout {{ client.last_workout|date:"j M Y" }}{% else %}No workout logged yet{% endif %}</p>
+      {% if client.needs_reply %}<span class="gf-chip is-warn">Check-in needs a reply</span>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% include "components/pagination.html" %}
+  {% else %}<div class="gf-card gf-static">{% if q %}{% include "components/empty_state.html" with text="No client matches this search." %}{% else %}{% include "components/empty_state.html" with text="No clients yet. They appear here when they buy a package." %}{% endif %}</div>{% endif %}
+</div>
+{% endblock %}

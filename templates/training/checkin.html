@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Weekly check-in · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Weekly check-in" text="Tell your trainer how the week went. They answer here." %}
+  {% include "training/_tabs.html" %}
+  {% if not has_trainer %}<div class="gf-card gf-static">{% url 'training:packages' as packages_url %}{% include "components/empty_state.html" with text="Check-ins go to your trainer, and you do not have one yet." url=packages_url action="See packages" %}</div>
+  {% elif is_done and not form.errors %}<p class="gf-card gf-pad gf-static">This week's check-in is sent. The next one opens on Monday.</p>
+  {% else %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+    {% csrf_token %}{{ form }}
+    <div class="gf-actions"><button class="btn btn-primary">Send check-in</button></div>
+  </form>
+  {% endif %}
+  {% if history %}
+  <section class="gf-section pb-0">
+    <div class="gf-section-head"><h2>Earlier check-ins</h2></div>
+    <div class="gf-card gf-pad gf-static"><ul class="gf-list">
+      {% for checkin in history %}
+      <li class="d-block">
+        <strong>Week of {{ checkin.week_start|date:"j M Y" }}</strong> <span class="gf-muted">to {{ checkin.trainer }}</span>
+        <div class="gf-chips my-2"><span class="gf-chip">{{ checkin.weight_kg }} kg</span><span class="gf-chip">Energy {{ checkin.energy }} of 5</span><span class="gf-chip">Sleep {{ checkin.sleep_hours }} h</span><span class="gf-chip">Plan followed {{ checkin.adherence }}%</span></div>
+        {% if checkin.notes %}<p>{{ checkin.notes|linebreaksbr }}</p>{% endif %}
+        {% if checkin.trainer_reply %}<p class="mb-0"><strong>{{ checkin.trainer }}:</strong> {{ checkin.trainer_reply|linebreaksbr }}</p>{% else %}<p class="gf-muted mb-0">No reply yet.</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul></div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

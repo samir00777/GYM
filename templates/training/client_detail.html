@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}{{ client.user }} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title=client.user %}
+  {% include "training/_tabs.html" %}
+  <div class="gf-chips mb-3">
+    <span class="gf-chip">{{ client.member_code }}</span><span class="gf-chip">Goal: {{ client.get_goal_display }}</span><span class="gf-chip">{{ client.get_experience_level_display }}</span>{% if client.branch %}<span class="gf-chip">{{ client.branch }}</span>{% endif %}
+    {% for injury in injuries %}<span class="gf-chip is-warn">{{ injury }}</span>{% endfor %}
+  </div>
+  {% if user.is_trainer %}<div class="gf-actions mt-0 mb-4"><a class="btn btn-primary" href="{% url 'training:assign' client.pk %}">Assign a plan</a><a class="btn btn-outline-light" href="{% url 'training:conversation' client.user_id %}">Send a message</a></div>{% endif %}
+  {% if client.medical_notes %}<p class="gf-card gf-pad gf-static"><strong>Medical notes:</strong> {{ client.medical_notes }}</p>{% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <section class="gf-card gf-pad gf-static h-100">
+        <h2>Plan</h2>
+        <ul class="gf-list">
+          {% for assignment in assignments %}
+          <li><span>Program</span><span>{% if assignment.program %}<a href="{{ assignment.program.get_absolute_url }}">{{ assignment.program }}</a>{% else %}<span class="gf-muted">None assigned</span>{% endif %}</span></li>
+          <li><span>Meal plan</span><span>{% if assignment.meal_plan %}<a href="{{ assignment.meal_plan.get_absolute_url }}">{{ assignment.meal_plan }}</a>{% else %}<span class="gf-muted">None assigned</span>{% endif %}</span></li>
+          {% empty %}<li class="gf-muted">No plan assigned yet.</li>{% endfor %}
+        </ul>
+      </section>
+    </div>
+    <div class="col-lg-6">
+      <section class="gf-card gf-pad gf-static h-100">
+        <h2>Workouts</h2>
+        <ul class="gf-list">
+          {% for workout in workouts %}<li><span>{{ workout.title }}<br><span class="gf-muted">{{ workout.started_at|date:"j M Y" }}, {{ workout.duration_minutes }} min</span></span><span>{{ workout.volume|default:0|floatformat:"0g" }} kg lifted</span></li>
+          {% empty %}<li class="gf-muted">No finished workouts yet.</li>{% endfor %}
+        </ul>
+      </section>
+    </div>
+    <div class="col-lg-6">
+      <section class="gf-card gf-pad gf-static h-100">
+        <h2>Progress</h2>
+        {% if measurements %}
+        <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Measurements"><table class="gf-table">
+          <thead><tr><th scope="col">Date</th><th scope="col" class="num">Weight</th><th scope="col" class="num">Waist</th><th scope="col" class="num">Body fat</th></tr></thead>
+          <tbody>{% for row in measurements %}<tr><td>{{ row.date|date:"j M" }}</td><td class="num">{% if row.weight_kg %}{{ row.weight_kg }} kg{% else %}-{% endif %}</td><td class="num">{% if row.waist_cm %}{{ row.waist_cm }} cm{% else %}-{% endif %}</td><td class="num">{% if row.body_fat_percent %}{{ row.body_fat_percent }}%{% else %}-{% endif %}</td></tr>{% endfor %}</tbody>
+        </table></div>
+        {% else %}<p class="gf-muted mb-0">No measurements yet.</p>{% endif %}
+        {% if photos %}<div class="row g-2 mt-2">{% for photo in photos %}<div class="col-4"><a href="{{ photo.image.url }}"><img class="gf-card-img rounded" src="{{ photo.image.url }}" alt="{{ photo.get_pose_display }} photo, {{ photo.date|date:'j M Y' }}" loading="lazy"></a></div>{% endfor %}</div>{% endif %}
+      </section>
+    </div>
+    <div class="col-lg-6">
+      <section class="gf-card gf-pad gf-static h-100">
+        <h2>Nutrition, last 7 days</h2>
+        {% if target %}<p class="gf-muted">Target: {{ target.calories }} kcal and {{ target.protein_g }} g protein a day</p>{% endif %}
+        <ul class="gf-list">
+          {% for day in food_days %}<li><span>{{ day.date|date:"D j M" }}</span><span>{{ day.calories|floatformat:0 }} kcal, {{ day.protein|floatformat:0 }} g protein</span></li>
+          {% empty %}<li class="gf-muted">Nothing logged this week.</li>{% endfor %}
+        </ul>
+      </section>
+    </div>
+    <div class="col-12">
+      <section class="gf-card gf-pad gf-static">
+        <h2>Weekly check-ins</h2>
+        <ul class="gf-list">
+          {% for checkin in checkins %}
+          <li class="d-block">
+            <strong>Week of {{ checkin.week_start|date:"j M Y" }}</strong>{% if not user.is_trainer %} <span class="gf-muted">to {{ checkin.trainer }}</span>{% endif %}
+            <div class="gf-chips my-2"><span class="gf-chip">{{ checkin.weight_kg }} kg</span><span class="gf-chip">Energy {{ checkin.energy }} of 5</span><span class="gf-chip">Sleep {{ checkin.sleep_hours }} h</span><span class="gf-chip">Plan followed {{ checkin.adherence }}%</span></div>
+            {% if checkin.notes %}<p>{{ checkin.notes|linebreaksbr }}</p>{% endif %}
+            {% if checkin.trainer_reply %}<p class="mb-0"><strong>Reply:</strong> {{ checkin.trainer_reply|linebreaksbr }}</p>
+            {% elif user.is_trainer %}<form class="gf-form" method="post">{% csrf_token %}<input type="hidden" name="checkin" value="{{ checkin.pk }}"><div class="gf-field"><label for="reply-{{ checkin.pk }}">Your reply</label><textarea id="reply-{{ checkin.pk }}" name="trainer_reply" rows="2" maxlength="1000" required></textarea></div><button class="btn btn-primary">Send reply</button></form>
+            {% else %}<p class="gf-muted mb-0">No reply yet.</p>{% endif %}
+          </li>
+          {% empty %}<li class="gf-muted">No check-ins yet.</li>{% endfor %}
+        </ul>
+      </section>
+    </div>
+    <div class="col-12">
+      <section class="gf-card gf-pad gf-static">
+        <h2>PT sessions</h2>
+        <ul class="gf-list">
+          {% for session in sessions %}<li><span>{{ session.starts_at|date:"D j M Y, g:i A" }}{% if session.note.summary %}<br><span class="gf-muted">{{ session.note.summary|truncatewords:25 }}</span>{% endif %}</span><span class="gf-chip">{{ session.get_status_display }}</span></li>
+          {% empty %}<li class="gf-muted">No sessions yet.</li>{% endfor %}
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

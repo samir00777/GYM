@@ -1,0 +1,13 @@
+{% load gainz_tags %}{% if user.is_authenticated and user.role != "FRONT_DESK" %}
+<nav class="gf-tabs" aria-label="Personal training">
+  {% if user.is_member %}
+  <a class="{% active_link 'training:sessions' 'training:session_request' 'training:session_note' %}" href="{% url 'training:sessions' %}">My sessions</a>
+  <a class="{% active_link 'training:packages' %}" href="{% url 'training:packages' %}">Packages</a>
+  <a class="{% active_link 'training:checkin' %}" href="{% url 'training:checkin' %}">Weekly check-in</a>
+  <a class="{% active_link 'training:inbox' 'training:conversation' %}" href="{% url 'training:inbox' %}">Messages</a>
+  {% else %}
+  <a class="{% active_link 'training:sessions' 'training:session_note' %}" href="{% url 'training:sessions' %}">Sessions</a>
+  <a class="{% active_link 'training:clients' 'training:client_detail' %}" href="{% url 'training:clients' %}">Clients</a>
+  {% if user.is_trainer %}<a class="{% active_link 'training:inbox' 'training:conversation' %}" href="{% url 'training:inbox' %}">Messages</a>{% else %}<a class="{% active_link 'training:packages' %}" href="{% url 'training:packages' %}">Packages</a>{% endif %}
+  {% endif %}
+</nav>{% endif %}

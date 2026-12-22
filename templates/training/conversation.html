@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Messages with {{ other }} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title=other %}
+  {% include "training/_tabs.html" %}
+  {% include "training/_messages.html" %}
+  <form class="gf-form mt-4" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}{{ form }}
+    <div class="gf-actions mt-0"><button class="btn btn-primary">Send message</button><a class="btn btn-link" href="{% url 'training:inbox' %}">All messages</a></div>
+  </form>
+</div>
+{% endblock %}

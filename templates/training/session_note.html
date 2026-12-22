@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{% if user.is_member %}Rate your session{% else %}Session notes{% endif %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% if user.is_member %}{% include "components/page_header.html" with title="Rate your session" text="Your trainer sees the rating." %}{% else %}{% include "components/page_header.html" with title="Session notes" text="Your client sees these notes." %}{% endif %}
+  {% include "training/_tabs.html" %}
+  <p>{{ session.starts_at|date:"D j M Y, g:i A" }}, {% if user.is_member %}with {{ session.trainer }}{% else %}{{ session.member.user }}{% endif %}</p>
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+    {% csrf_token %}{{ form }}
+    <div class="gf-actions"><button class="btn btn-primary">{% if user.is_member %}Send rating{% else %}Save notes{% endif %}</button><a class="btn btn-link" href="{% url 'training:sessions' %}?when=past">Back</a></div>
+  </form>
+</div>
+{% endblock %}

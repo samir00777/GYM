@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Personal training · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Personal training packages at {{ SITE_NAME }}, in person or online.{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Personal training" text="Buy a package, then book each session at a time that suits you. Prices include GST." %}
+  {% include "training/_tabs.html" %}
+  {% for trainer in chosen %}<p>Packages with <strong>{{ trainer }}</strong>. <a href="{% url 'training:packages' %}">Show every trainer</a></p>{% endfor %}
+  <nav class="gf-chips mb-4" aria-label="Where you train">
+    <a class="gf-chip{% if not mode %} is-active{% endif %}" href="{% query_string mode=None page=None %}">All</a>
+    <a class="gf-chip{% if mode == 'IN_PERSON' %} is-active{% endif %}" href="{% query_string mode='IN_PERSON' page=None %}">In person</a>
+    <a class="gf-chip{% if mode == 'ONLINE' %} is-active{% endif %}" href="{% query_string mode='ONLINE' page=None %}">Online</a>
+  </nav>
+  {% if packages %}
+  <div class="gf-grid">
+    {% for package in packages %}
+    <article class="gf-card gf-pad gf-static">
+      <h2>{{ package.title }}</h2>
+      <div class="gf-chips mb-3"><span class="gf-chip">{{ package.get_mode_display }}</span><span class="gf-chip">{{ package.session_minutes }} min</span>{% if package.includes_nutrition %}<span class="gf-chip">Nutrition coaching</span>{% endif %}</div>
+      <div class="gf-figure"><strong>{{ package.price|inr }}</strong><span>{{ package.sessions_count }} session{{ package.sessions_count|pluralize }} in {{ package.validity_days }} days, {{ package.price_per_session|inr }} each</span></div>
+      <p class="mt-3">{% if package.trainer %}With <a href="{{ package.trainer.get_absolute_url }}">{{ package.trainer }}</a>{% else %}With the trainer you choose{% endif %}</p>
+      {% if can_buy %}
+      {% if not package.choices %}<p class="gf-muted mb-0">No trainer is taking new clients for this package right now.</p>
+      {% elif not user.is_authenticated %}<a class="btn btn-primary" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">Log in to buy</a>
+      {% else %}
+      <form class="gf-form" method="post" action="{% url 'training:purchase' package.pk %}">
+        {% csrf_token %}
+        {% if not package.trainer %}
+        <div class="gf-field"><label for="trainer-{{ package.pk }}">Trainer</label><select id="trainer-{{ package.pk }}" name="trainer" required>{% for trainer in package.choices %}<option value="{{ trainer.pk }}"{% if chosen.0.pk == trainer.pk %} selected{% endif %}>{{ trainer }}</option>{% endfor %}</select></div>
+        {% endif %}
+        {% if is_desk %}
+        <div class="gf-field"><label for="member-{{ package.pk }}">Member code</label><input id="member-{{ package.pk }}" name="member" required placeholder="GF-000123" autocomplete="off"></div>
+        <div class="gf-field"><label for="method-{{ package.pk }}">Pay with</label><select id="method-{{ package.pk }}" name="method"><option value="CASH">Cash</option><option value="UPI">Online</option></select></div>
+        {% endif %}
+        <button class="btn btn-primary" aria-label="{% if is_desk %}Sell{% else %}Buy{% endif %} {{ package.title }}">{% if is_desk %}Sell this package{% else %}Buy this package{% endif %}</button>
+      </form>
+      {% endif %}
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% include "components/pagination.html" %}
+  {% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="No packages match. Try another filter." %}</div>{% endif %}
+</div>
+{% endblock %}

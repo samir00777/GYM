@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Book a session · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Book a session" %}
+  {% include "training/_tabs.html" %}
+  <p>{% if not user.is_member %}For <strong>{{ purchase.member.user }}</strong>, {{ purchase.member.member_code }}. {% endif %}{{ purchase.package.title }} with <strong>{{ purchase.trainer }}</strong>. {{ to_book }} session{{ to_book|pluralize }} left to book, valid until {{ purchase.expires_on|date:"j M Y" }}.</p>
+  {% if not to_book %}<div class="gf-card gf-static">{% url 'training:packages' as packages_url %}{% include "components/empty_state.html" with text="There are no sessions left to book on this package." url=packages_url action="See packages" %}</div>
+  {% elif not form.slots and not user.is_member %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="The trainer has no open times in the next two weeks." %}</div>
+  {% elif not form.slots %}<div class="gf-card gf-static">{% url 'training:conversation' purchase.trainer.user_id as chat_url %}{% include "components/empty_state.html" with text="Your trainer has no open times in the next two weeks." url=chat_url action="Message your trainer" %}</div>
+  {% else %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+    {% csrf_token %}{{ form }}
+    <p class="gf-muted">Each session takes {{ purchase.package.session_minutes }} minutes. Your trainer confirms the request.</p>
+    <div class="gf-actions"><button class="btn btn-primary">Request this time</button>{% if user.is_member %}<a class="btn btn-link" href="{% url 'training:sessions' %}">Back</a>{% endif %}</div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

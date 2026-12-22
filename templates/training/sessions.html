@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}{% if user.is_member %}My sessions{% else %}PT sessions{% endif %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% if user.is_member %}{% include "components/page_header.html" with title="My sessions" %}{% else %}{% include "components/page_header.html" with title="PT sessions" %}{% endif %}
+  {% include "training/_tabs.html" %}
+
+  {% if user.is_member and not past %}
+  {% for purchase, left in purchases %}{% if forloop.first %}<section class="gf-grid mb-5" aria-label="Your packages">{% endif %}
+    <article class="gf-card gf-pad gf-static">
+      <h2>{{ purchase.package.title }}</h2>
+      <p class="mb-2">With {{ purchase.trainer }}, valid until {{ purchase.expires_on|date:"j M Y" }}</p>
+      <p class="gf-muted">{{ purchase.sessions_left }} of {{ purchase.package.sessions_count }} sessions left</p>
+      {% if left %}<a class="btn btn-primary" href="{% url 'training:session_request' purchase.pk %}">Book a session</a>{% else %}<p class="gf-muted mb-0">Every session is booked.</p>{% endif %}
+    </article>
+  {% if forloop.last %}</section>{% endif %}{% endfor %}
+  {% for assignment in assignments %}{% if assignment.program or assignment.meal_plan %}
+    <section class="gf-card gf-pad gf-static mb-4">
+      <h2>Your plan from {{ assignment.trainer }}</h2>
+      <ul class="gf-list">
+        {% if assignment.program %}<li><span>Program: {{ assignment.program }}</span><a class="btn btn-outline-light btn-sm" href="{{ assignment.program.get_absolute_url }}">Open the program</a></li>{% endif %}
+        {% if assignment.meal_plan %}<li><span>Meal plan: {{ assignment.meal_plan }}</span><a class="btn btn-outline-light btn-sm" href="{{ assignment.meal_plan.get_absolute_url }}">Open the meal plan</a></li>{% endif %}
+      </ul>
+    </section>
+  {% endif %}{% endfor %}
+  {% endif %}
+
+  <nav class="gf-chips mb-4" aria-label="Which sessions"><a class="gf-chip{% if not past %} is-active{% endif %}" href="{% url 'training:sessions' %}">Open</a><a class="gf-chip{% if past %} is-active{% endif %}" href="?when=past">Finished</a></nav>
+  {% if sessions %}
+  <div class="gf-card gf-pad gf-static"><ul class="gf-list">
+    {% for session in sessions %}
+    <li>
+      <div>
+        <strong>{{ session.starts_at|date:"D j M, g:i A" }}</strong> <span class="gf-muted">to {{ session.ends_at|date:"g:i A" }}</span>
+        <div>{% if user.is_member %}With {{ session.trainer }}{% elif user.is_trainer %}<a href="{% url 'training:client_detail' session.member_id %}">{{ session.member.user }}</a>{% else %}{{ session.member.user }} with {{ session.trainer }}{% endif %}, {% if session.mode == "ONLINE" %}online{% else %}{{ session.branch|default:"in person" }}{% endif %}</div>
+        <div class="gf-chips mt-1"><span class="gf-chip{% if session.status == 'CONFIRMED' or session.status == 'COMPLETED' %} is-ok{% elif session.status == 'REQUESTED' %} is-warn{% endif %}">{{ session.get_status_display }}</span>{% if session.note.member_rating %}<span class="gf-chip">Rated {{ session.note.member_rating }} of 5</span>{% endif %}</div>
+        {% if session.note.summary %}<p class="mt-2 mb-0">{{ session.note.summary|linebreaksbr }}</p>{% endif %}
+        {% if session.note.next_focus %}<p class="gf-muted mb-0">Next time: {{ session.note.next_focus }}</p>{% endif %}
+      </div>
+      <div class="gf-chips">
+        {% if session.meeting_link and session.status == "CONFIRMED" %}<a class="btn btn-primary btn-sm" href="{{ session.meeting_link }}" rel="noopener" target="_blank">Join online</a>{% endif %}
+        {% if session.status == "REQUESTED" and not user.is_member and session.starts_at > now %}
+        <form class="gf-form gf-inline" method="post" action="{% url 'training:session_action' session.pk %}">{% csrf_token %}<input type="hidden" name="action" value="confirm">
+          {% if session.mode == "ONLINE" %}<input type="url" name="meeting_link" required aria-label="Meeting link" placeholder="https://">{% endif %}
+          <button class="btn btn-primary btn-sm">Confirm</button></form>
+        {% endif %}
+        {% if session.status == "CONFIRMED" and not user.is_member and session.starts_at <= now %}<form method="post" action="{% url 'training:session_action' session.pk %}">{% csrf_token %}<input type="hidden" name="action" value="complete"><button class="btn btn-primary btn-sm">Mark as completed</button></form>{% endif %}
+        {% if session.status == "REQUESTED" or session.status == "CONFIRMED" %}{% if not user.is_member or session.starts_at > now %}<form method="post" action="{% url 'training:session_action' session.pk %}" data-confirm="Cancel this session?">{% csrf_token %}<input type="hidden" name="action" value="cancel"><button class="btn btn-outline-light btn-sm">Cancel session</button></form>{% endif %}{% endif %}
+        {% if session.status == "COMPLETED" %}
+          {% if user.is_trainer %}<a class="btn btn-outline-light btn-sm" href="{% url 'training:session_note' session.pk %}">{% if session.note.summary %}Edit notes{% else %}Write notes{% endif %}</a>
+          {% elif user.is_member %}<a class="btn btn-outline-light btn-sm" href="{% url 'training:session_note' session.pk %}">{% if session.note.member_rating %}Change rating{% else %}Rate this session{% endif %}</a>{% endif %}
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul></div>
+  {% include "components/pagination.html" %}
+  {% else %}
+  <div class="gf-card gf-static">
+    {% if past %}{% include "components/empty_state.html" with text="No finished sessions yet." %}
+    {% elif user.is_member and not purchases %}{% url 'training:packages' as packages_url %}{% include "components/empty_state.html" with text="You have no personal training yet." url=packages_url action="See packages" %}
+    {% elif user.is_member %}{% include "components/empty_state.html" with text="No sessions booked. Pick a package above and book one." %}
+    {% else %}{% include "components/empty_state.html" with text="No requested or confirmed sessions right now." %}{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
