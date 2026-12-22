@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Posture result · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% with day=check.date|date:"j F Y" %}{% include "components/page_header.html" with title="Posture result" text=check.member.user|stringformat:"s"|add:", "|add:day %}{% endwith %}
+  {% include "assessments/_tabs.html" %}
+  {% with severity=check.severity %}
+  <p class="gf-chips"><span class="gf-chip {% if severity == 'Good' %}is-ok{% elif severity == 'Mild' %}is-warn{% else %}is-bad{% endif %}">{{ severity }}</span><span class="gf-chip">{{ check.get_method_display }}{% if check.assessor %}: {{ check.assessor }}{% endif %}</span></p>
+  {% endwith %}
+  <div class="gf-grid mb-4">
+    {% for finding in findings %}
+    <div class="gf-card gf-pad gf-static">
+      <h2>{{ finding.label }}</h2>
+      <div class="gf-figure"><strong>{{ finding.degrees|floatformat:1 }}&deg;</strong><span>Fine up to {{ finding.limit }}&deg; either way</span></div>
+      <p class="mt-3 mb-1"><span class="gf-chip {% if finding.level == 'ok' %}is-ok{% elif finding.level == 'mild' %}is-warn{% else %}is-bad{% endif %}">{% if finding.level == 'ok' %}Fine{% elif finding.level == 'mild' %}A little out{% else %}Well out{% endif %}</span></p>
+      <p class="mb-0">{{ finding.text }}</p>
+      {% if finding.before is not None %}<p class="gf-help mb-0">Last time ({{ previous.date|date:"j M Y" }}): {{ finding.before|floatformat:1 }}&deg;</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <section class="gf-card gf-pad gf-static mb-4" aria-labelledby="advice-title">
+    <h2 id="advice-title">What to do</h2>
+    <ul class="gf-list">{% for line in advice %}<li>{{ line }}</li>{% endfor %}</ul>
+  </section>
+  {% include "assessments/_disclaimer.html" %}
+  <div class="gf-actions"><a class="btn btn-primary" href="{% url 'assessments:posture' %}">Check again</a><a class="btn btn-outline-light" href="{% url 'assessments:list' %}">All results</a></div>
+</div>
+{% endblock %}

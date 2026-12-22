@@ -1,0 +1,9 @@
+{% load gainz_tags %}<nav class="gf-tabs" aria-label="Assessments">
+  <a class="{% active_link 'assessments:list' 'assessments:posture_report' 'assessments:rehab_detail' %}" href="{% url 'assessments:list' %}">Results</a>
+  <a class="{% active_link 'assessments:posture' %}" href="{% url 'assessments:posture' %}">Posture check</a>
+  {% if user.is_member %}<a class="{% active_link 'assessments:injury_report' %}" href="{% url 'assessments:injury_report' %}">Report an injury</a>{% endif %}
+  {% if user.is_trainer %}
+  <a class="{% active_link 'assessments:fitness_create' %}" href="{% url 'assessments:fitness_create' %}">New fitness test</a>
+  <a class="{% active_link 'assessments:rehab_create' %}" href="{% url 'assessments:rehab_create' %}">New rehab plan</a>
+  {% endif %}
+</nav>

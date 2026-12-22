@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Posture check · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/assessments.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Posture check" text="Your camera measures four angles, from the front and from the side. You can also type them in." %}
+  {% include "assessments/_tabs.html" %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <section class="gf-card gf-pad gf-static" id="posture-camera" aria-labelledby="camera-title"
+               data-library="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35"
+               data-model="https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task">
+        <h2 id="camera-title">With the camera</h2>
+        <div data-consent>
+          <p>Before you start:</p>
+          <ul>
+            <li>The video stays on this device. It is never recorded, sent or stored.</li>
+            <li>Only the four angles in the form are saved, and only when you press Save result.</li>
+            <li>When you press Start, your browser downloads the pose software from jsDelivr and Google, about 17 MB the first time. Those services see your IP address, as with any download.</li>
+            <li>You need a full-body view: stand about 2 to 3 metres away, in fitted clothes, with nobody else in the picture.</li>
+          </ul>
+          {% include "assessments/_disclaimer.html" %}
+          <div class="gf-form"><label class="gf-check" for="posture-consent"><input type="checkbox" id="posture-consent"> <span>I have read this and want to use my camera</span></label></div>
+          <div class="gf-actions"><button type="button" class="btn btn-primary" data-start disabled>Start the camera</button></div>
+          <noscript><p>The camera check needs JavaScript. You can type the angles in the form.</p></noscript>
+        </div>
+        <div data-stage hidden>
+          <div class="gf-posture-stage"><video playsinline muted></video><canvas aria-hidden="true"></canvas></div>
+          <p class="mt-3 mb-2"><strong data-step>Starting</strong></p>
+          <div class="gf-bar" role="progressbar" aria-label="Measuring" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress><i style="width: 0"></i></div>
+          <div class="gf-actions"><button type="button" class="btn btn-outline-light" data-stop>Stop the camera</button></div>
+        </div>
+        <p class="mt-3 mb-0" data-status role="status"></p>
+      </section>
+    </div>
+    <div class="col-lg-5">
+      <form class="gf-form gf-card gf-pad gf-static" method="post" id="posture-form" novalidate>
+        {% csrf_token %}
+        <h2>The four angles</h2>
+        <p class="gf-muted">The camera fills these in. Without a camera, measure them from a photo with an angle app, or ask your trainer.</p>
+        {{ form }}
+        <div class="gf-actions"><button class="btn btn-primary">Save result</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script type="module" src="{% static 'js/assessments-posture.js' %}"></script>{% endblock %}

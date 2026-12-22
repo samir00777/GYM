@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}New rehab plan · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="New rehab plan" text="Home exercises for a client with an open injury. The client is told when you save it." %}
+  {% include "assessments/_tabs.html" %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    {% if not form.fields.injury.queryset.exists %}<p class="gf-muted">None of your clients has an open injury. A client reports one under Assessments first.</p>{% endif %}
+    <h2>Exercises</h2>
+    <p class="gf-muted">Fill in the rows you need and leave the others empty.</p>
+    {{ formset.management_form }}
+    {{ formset.non_form_errors }}
+    {% for row in formset %}
+    <fieldset class="border-top py-3">
+      <legend>Exercise {{ forloop.counter }}</legend>
+      {{ row.non_field_errors }}
+      {% for hidden in row.hidden_fields %}{{ hidden }}{% endfor %}
+      <div class="row g-3">
+        <div class="col-md-5">{{ row.exercise.as_field_group }}</div>
+        <div class="col-4 col-md-2">{{ row.sets.as_field_group }}</div>
+        <div class="col-4 col-md-2">{{ row.reps.as_field_group }}</div>
+        <div class="col-4 col-md-3">{{ row.times_per_week.as_field_group }}</div>
+      </div>
+    </fieldset>
+    {% endfor %}
+    <div class="gf-actions"><button class="btn btn-primary">Save rehab plan</button><a class="btn btn-link" href="{% url 'assessments:list' %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

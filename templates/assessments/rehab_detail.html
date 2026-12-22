@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Rehab plan · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Rehab plan" text=plan %}
+  {% include "assessments/_tabs.html" %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <section class="gf-card gf-pad gf-static" aria-labelledby="exercises-title">
+        <h2 id="exercises-title">Home exercises</h2>
+        <ol class="gf-list">
+          {% for item in plan.exercises.all %}
+          <li><div><a href="{{ item.exercise.get_absolute_url }}">{{ item.exercise }}</a><br><small class="gf-muted">{{ item.exercise.primary_muscle }}</small></div>
+            <span>{{ item.sets }} set{{ item.sets|pluralize }} of {{ item.reps }}, {{ item.times_per_week }} time{{ item.times_per_week|pluralize }} a week</span></li>
+          {% empty %}<li>No exercises in this plan.</li>{% endfor %}
+        </ol>
+        {% if plan.notes %}<h3 class="mt-4">Notes</h3>{{ plan.notes|linebreaks }}{% endif %}
+        <p class="gf-muted mb-0 mt-3">Stop an exercise that makes the pain worse, and tell your trainer.</p>
+      </section>
+    </div>
+    <div class="col-lg-4">
+      <section class="gf-card gf-pad gf-static text-center" aria-label="Time passed">
+        {% with percent=plan.progress_percent %}{% include "components/progress_ring.html" with percent=percent label="Time passed" %}{% endwith %}
+        <p class="gf-muted mt-2 mb-0">{{ plan.start_date|date:"j M Y" }} to {{ end_date|date:"j M Y" }}{% if plan.created_by %}<br>Made by {{ plan.created_by }}{% endif %}</p>
+      </section>
+      <section class="gf-card gf-pad gf-static mt-4" aria-labelledby="pain-title">
+        <h2 id="pain-title">Pain</h2>
+        {% if not plan.injury.is_active %}<p><span class="gf-chip is-ok">Healed</span></p>
+        {% elif is_pain_check_due and user.is_member %}<p><strong>Your weekly pain check is due.</strong></p>{% endif %}
+        <ul class="gf-list">
+          {% for checkin in checkins %}
+          <li><span>{{ checkin.date|date:"j M" }}</span><strong>{{ checkin.pain_level }} of 10</strong>
+            <div class="gf-bar w-100" aria-hidden="true"><i style="width: {{ checkin.pain_level }}0%; --bar: {% if checkin.pain_level >= 7 %}var(--gf-danger){% elif checkin.pain_level >= 4 %}var(--gf-warning){% else %}var(--gf-success){% endif %}"></i></div>
+            {% if checkin.notes %}<small class="gf-muted">{{ checkin.notes }}</small>{% endif %}</li>
+          {% endfor %}
+          <li><span>{{ plan.injury.started_on|date:"j M" }} (start)</span><strong>{{ plan.injury.pain_level }} of 10</strong></li>
+        </ul>
+        {% if plan.injury.is_active %}
+        <div class="gf-actions">
+          {% if user.is_member %}<a class="btn btn-primary" href="{% url 'assessments:pain_checkin' plan.injury_id %}">Log pain</a>{% endif %}
+          {% if can_clear %}<form method="post" action="{% url 'assessments:injury_resolve' plan.injury_id %}" data-confirm="Mark this injury as healed? Programs can then load this muscle again.">{% csrf_token %}<button class="btn btn-outline-light">Mark as healed</button></form>{% endif %}
+        </div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

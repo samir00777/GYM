@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Report an injury · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Report an injury" text="New programs leave out exercises for this area until the injury is cleared. Your trainer is told." %}
+  {% include "assessments/_tabs.html" %}
+  <div class="row g-4">
+    {% if body_map %}
+    <div class="col-lg-6">
+      <div class="gf-card gf-pad gf-static text-center">
+        <p class="gf-muted">Pick the area on the map, or use the list in the form.</p>
+        {% include body_map with map_target="id_muscle_group" map_label="Body map, front and back: pick where it hurts" %}
+      </div>
+    </div>
+    {% endif %}
+    <div class="{% if body_map %}col-lg-6{% else %}col-lg-8{% endif %}">
+      <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+        {% csrf_token %}
+        {{ form }}
+        <div class="gf-actions"><button class="btn btn-primary">Save injury</button><a class="btn btn-link" href="{% url 'assessments:list' %}">Cancel</a></div>
+      </form>
+      <p class="gf-muted mt-3">Get medical help straight away for severe pain, numbness, a joint that looks out of place, or if you cannot put weight on it.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}{% if body_map %}<script src="{% static 'js/exercises-body-map.js' %}"></script>{% endif %}{% endblock %}

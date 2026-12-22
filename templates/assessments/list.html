@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Assessments · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% if user.is_trainer %}{% include "components/page_header.html" with title="Assessments" text="Fitness tests, posture checks, injuries and rehab plans of the clients you coach." %}
+  {% else %}{% include "components/page_header.html" with title="Assessments" text="Your fitness tests, posture checks, injuries and rehab plans." %}{% endif %}
+  {% include "assessments/_tabs.html" %}
+
+  {% if user.is_trainer %}
+  <form class="gf-form gf-filters gf-card gf-static" method="get">
+    <div class="gf-field"><label for="id_member">Client</label>
+      <select name="member" id="id_member"><option value="">All clients</option>
+        {% for client in clients %}<option value="{{ client.pk }}"{% if request.GET.member == client.pk|stringformat:"s" %} selected{% endif %}>{{ client.user }}</option>{% endfor %}
+      </select></div>
+    <div class="gf-field"><button class="btn btn-outline-light w-100">Show results</button></div>
+  </form>
+  {% elif next_test %}
+  <div class="gf-card gf-pad gf-static mb-4">
+    {% if is_test_due %}<strong>Your next fitness test is due.</strong> It was planned for {{ next_test|date:"j F" }}. Ask your trainer to repeat it.
+    {% else %}<strong>Next fitness test: {{ next_test|date:"j F Y" }}.</strong> A test every 6 weeks shows your progress.{% endif %}
+  </div>
+  {% endif %}
+
+  <section class="mb-5" aria-labelledby="injuries-title">
+    <div class="gf-section-head"><h2 id="injuries-title">Injuries</h2>
+      {% if user.is_member %}<a class="btn btn-outline-light" href="{% url 'assessments:injury_report' %}">Report an injury</a>{% endif %}</div>
+    {% if avoided_muscles %}<p>New programs leave out exercises for: {% for muscle in avoided_muscles %}{{ muscle }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+    {% if open_injuries %}
+    <div class="gf-grid">
+      {% for injury in open_injuries %}{% with record=injury.record last=injury.record.pain_checkins.all.0 %}
+      <div class="gf-card gf-pad gf-static">
+        <h3>{{ record.muscle_group }}</h3>
+        {% if user.is_trainer %}<p class="mb-1">{{ record.member.user }}</p>{% endif %}
+        <p class="gf-muted">Since {{ record.started_on|date:"j M Y" }}. Pain {{ record.pain_level }} of 10 at the start{% if last %}, {{ last.pain_level }} of 10 on {{ last.date|date:"j M" }}{% endif %}.</p>
+        {% if record.description %}<p>{{ record.description }}</p>{% endif %}
+        <div class="gf-actions">
+          {% if user.is_member %}<a class="btn btn-primary" href="{% url 'assessments:pain_checkin' record.pk %}">Log pain</a>
+          {% else %}<a class="btn btn-primary" href="{% url 'assessments:rehab_create' %}?injury={{ record.pk }}">Make a rehab plan</a>{% endif %}
+          {% if injury.can_clear %}
+          <form method="post" action="{% url 'assessments:injury_resolve' record.pk %}" data-confirm="Mark this injury as healed? Programs can then load this muscle again.">{% csrf_token %}<button class="btn btn-outline-light">Mark as healed</button></form>
+          {% endif %}
+        </div>
+        {% if user.is_member and not injury.can_clear %}<p class="gf-help mb-0">Your trainer clears this injury once it has healed.</p>{% endif %}
+      </div>
+      {% endwith %}{% endfor %}
+    </div>
+    {% else %}<p class="gf-muted">No open injuries.</p>{% endif %}
+    {% if healed_injuries %}
+    <details class="mt-3"><summary>Healed injuries</summary>
+      <ul class="gf-list">{% for record in healed_injuries %}<li><span>{{ record.muscle_group }}{% if user.is_trainer %}, {{ record.member.user }}{% endif %}</span><small class="gf-muted">Started {{ record.started_on|date:"j M Y" }}{% if record.cleared_by %}, cleared by {{ record.cleared_by }}{% endif %}</small></li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+  </section>
+
+  <section class="mb-5" aria-labelledby="rehab-title">
+    <h2 id="rehab-title" class="mb-3">Rehab plans</h2>
+    {% if rehab_plans %}
+    <div class="gf-grid">
+      {% for plan in rehab_plans %}
+      <div class="gf-card gf-pad position-relative">
+        <h3><a class="stretched-link" href="{% url 'assessments:rehab_detail' plan.pk %}">{{ plan.injury.muscle_group }}</a></h3>
+        <p class="gf-muted">{% if user.is_trainer %}{{ plan.member.user }}. {% endif %}{{ plan.weeks }} week{{ plan.weeks|pluralize }} from {{ plan.start_date|date:"j M Y" }}</p>
+        <div class="gf-bar" role="img" aria-label="{{ plan.progress_percent }}% of the time has passed"><i style="width: {{ plan.progress_percent }}%"></i></div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="gf-muted">{% if user.is_trainer %}No rehab plans yet. You can make one for a client with an open injury.{% else %}No rehab plan yet. Your trainer can make one after you report an injury.{% endif %}</p>{% endif %}
+  </section>
+
+  <section class="mb-5" aria-labelledby="posture-title">
+    <div class="gf-section-head"><h2 id="posture-title">Posture checks</h2><a class="btn btn-outline-light" href="{% url 'assessments:posture' %}">Check posture</a></div>
+    {% if postures %}
+    <ul class="gf-list">
+      {% for check in postures %}
+      <li><a href="{% url 'assessments:posture_report' check.pk %}">{{ check.date|date:"j M Y" }}{% if user.is_trainer %}, {{ check.member.user }}{% endif %}</a>
+        <span class="gf-chips"><span class="gf-chip">{{ check.get_method_display }}</span>
+        {% with severity=check.severity %}<span class="gf-chip {% if severity == 'Good' %}is-ok{% elif severity == 'Mild' %}is-warn{% else %}is-bad{% endif %}">{{ severity }}</span>{% endwith %}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="gf-muted">No posture checks yet.</p>{% endif %}
+  </section>
+
+  <section aria-labelledby="fitness-title">
+    <div class="gf-section-head"><h2 id="fitness-title">Fitness tests</h2>
+      {% if user.is_trainer %}<a class="btn btn-outline-light" href="{% url 'assessments:fitness_create' %}">New fitness test</a>{% endif %}</div>
+    {% if fitness_assessments %}
+    <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Fitness tests">
+      <table class="gf-table">
+        <thead><tr><th scope="col">Date</th>{% if user.is_trainer %}<th scope="col">Client</th>{% endif %}<th scope="col" class="num">Score</th><th scope="col" class="num">Resting heart rate</th><th scope="col" class="num">Blood pressure</th><th scope="col" class="num">Push-ups</th><th scope="col" class="num">Plank</th><th scope="col" class="num">Sit and reach</th><th scope="col">Notes</th></tr></thead>
+        <tbody>
+          {% for test in fitness_assessments %}
+          <tr><td class="text-nowrap">{{ test.date|date:"j M Y" }}</td>{% if user.is_trainer %}<td>{{ test.member.user }}</td>{% endif %}
+            <td class="num text-nowrap"><strong>{{ test.fitness_score }}</strong> / 100</td><td class="num">{{ test.resting_hr }}</td><td class="num">{{ test.blood_pressure }}</td><td class="num">{{ test.pushups }}</td><td class="num">{{ test.plank_seconds }} s</td><td class="num">{{ test.sit_reach_cm }} cm</td><td>{{ test.notes|default:"None" }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="gf-help">The score gives up to 25 points each for heart rate, push-ups, plank and reach. It compares you with yourself over time.</p>
+    {% include "components/pagination.html" %}
+    {% elif user.is_trainer %}<p class="gf-muted">No fitness tests yet.</p>
+    {% else %}<p class="gf-muted">No fitness tests yet. A trainer who coaches you can do one.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

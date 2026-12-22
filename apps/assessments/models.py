@@ -63,6 +63,7 @@ class PostureAssessment(TimeStampedModel):
     class Method(models.TextChoices):
         CAMERA = "CAMERA", "Camera check"
         TRAINER = "TRAINER", "Checked by a trainer"
+        MANUAL = "MANUAL", "Entered by hand"
 
     member = models.ForeignKey(
         "members.MemberProfile",

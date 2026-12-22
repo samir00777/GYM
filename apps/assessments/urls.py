@@ -17,6 +17,11 @@ urlpatterns = [
     path(
         "injuries/<int:pk>/pain/", views.PainCheckInView.as_view(), name="pain_checkin"
     ),
+    path(
+        "injuries/<int:pk>/clear/",
+        views.InjuryResolveView.as_view(),
+        name="injury_resolve",
+    ),
     path("rehab/new/", views.RehabPlanCreateView.as_view(), name="rehab_create"),
     path("rehab/<int:pk>/", views.RehabPlanDetailView.as_view(), name="rehab_detail"),
 ]
