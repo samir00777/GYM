@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Meal plans · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Meal plans" text="Everyday Indian meals with approximate calories. General ideas, not a medical diet." %}
+  {% include "nutrition/_tabs.html" %}
+  {% if coach_plans %}
+  <section class="mb-5" aria-labelledby="coach-title"><h2 id="coach-title" class="mb-3">From your trainer</h2>
+    <div class="gf-grid">{% for plan in coach_plans %}{% include "nutrition/_plan_card.html" %}{% endfor %}</div></section>
+  {% endif %}
+  <form class="gf-form gf-filters gf-card gf-static" method="get" hx-get="{% url 'nutrition:meal_plans' %}" hx-target="#plans" hx-push-url="true" hx-trigger="submit, change">
+    <div class="gf-field"><label for="id_diet">Diet</label><select name="diet" id="id_diet"><option value="">Every diet</option>{% for value, label in diets %}<option value="{{ value }}"{% if request.GET.diet == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="gf-field"><label for="id_goal">Goal</label><select name="goal" id="id_goal"><option value="">Every goal</option>{% for value, label in goals %}<option value="{{ value }}"{% if request.GET.goal == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="gf-field"><button class="btn btn-outline-light w-100">Show plans</button></div>
+  </form>
+  <div id="plans" class="gf-swap" aria-live="polite">{% include "nutrition/_meal_plans.html" %}</div>
+  {% if recipes %}
+  <section class="gf-section pb-0" aria-labelledby="recipes-title"><h2 id="recipes-title" class="mb-3">Recipes</h2>
+    <div class="gf-grid">
+      {% for recipe in recipes %}
+      <div class="gf-card position-relative">
+        {% if recipe.image %}<img class="gf-card-img" src="{{ recipe.image.url }}" alt="" loading="lazy">{% endif %}
+        <div class="gf-pad"><h3><a class="stretched-link" href="{{ recipe.get_absolute_url }}">{{ recipe }}</a></h3>
+          <p class="gf-muted mb-0">{{ recipe.calories }} kcal, {{ recipe.protein_g }} g protein, {{ recipe.prep_minutes }} min</p></div>
+      </div>
+      {% endfor %}
+    </div></section>
+  {% endif %}
+</div>
+{% endblock %}

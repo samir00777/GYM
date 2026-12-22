@@ -1,0 +1,65 @@
+<div class="row g-4">
+  <div class="col-lg-8">
+    <section class="gf-card gf-pad gf-static" aria-label="Totals of the day">
+      {% if target %}
+      <div class="d-flex flex-wrap justify-content-around gap-3">
+        {% for ring in rings %}{% include "components/progress_ring.html" with percent=ring.percent label=ring.label value=ring.value caption=ring.caption color=ring.color %}{% endfor %}
+      </div>
+      <p class="text-center mt-3 mb-0">{% if calories_left > 0 %}{{ calories_left }} kcal left.{% elif calories_left == 0 %}You are exactly at your calories.{% else %}You are over your calories for the day.{% endif %} Fibre: {{ totals.fibre_g }} g.
+        {% if not target.pk %}<br><span class="gf-muted">These targets come from your profile. <a href="{% url 'nutrition:targets' %}">Check and save them</a>.</span>{% endif %}</p>
+      {% else %}
+      <div class="row g-3">
+        <div class="col-6 col-md-3 gf-figure"><strong>{{ totals.calories }}</strong><span>kcal</span></div>
+        <div class="col-6 col-md-3 gf-figure"><strong>{{ totals.protein_g }} g</strong><span>Protein</span></div>
+        <div class="col-6 col-md-3 gf-figure"><strong>{{ totals.carbs_g }} g</strong><span>Carbs</span></div>
+        <div class="col-6 col-md-3 gf-figure"><strong>{{ totals.fat_g }} g</strong><span>Fat</span></div>
+      </div>
+      <p class="mt-3 mb-0">You have no daily targets yet. <a href="{% url 'nutrition:targets' %}">Set your targets</a></p>
+      {% endif %}
+    </section>
+
+    {% for meal in meals %}
+    <section class="gf-card gf-pad gf-static mt-3" aria-labelledby="meal-{{ meal.value }}">
+      <div class="gf-section-head mb-0"><h3 id="meal-{{ meal.value }}">{{ meal.label }}</h3>
+        <span>{% if meal.items %}{{ meal.calories }} kcal {% endif %}<a class="ms-2" href="{% url 'nutrition:food_search' %}?meal={{ meal.value }}&amp;date={{ day|date:'Y-m-d' }}">Add food<span class="visually-hidden"> to {{ meal.label }}</span></a></span></div>
+      {% if meal.items %}
+      <ul class="gf-list">
+        {% for item in meal.items %}
+        <li>
+          <div><strong>{{ item.log.food }}</strong><br><small class="gf-muted">{{ item.log.amount }}, protein {{ item.protein_g }} g, carbs {{ item.carbs_g }} g, fat {{ item.fat_g }} g</small></div>
+          <form method="post" action="{% url 'nutrition:diary' %}?date={{ day|date:'Y-m-d' }}" hx-post="{% url 'nutrition:diary' %}?date={{ day|date:'Y-m-d' }}" hx-target="#diary">{% csrf_token %}
+            <span class="me-2">{{ item.calories }} kcal</span><button class="btn btn-sm btn-outline-light" name="remove" value="{{ item.log.pk }}">Remove<span class="visually-hidden"> {{ item.log.food }}</span></button></form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="gf-muted mb-0">Nothing logged.</p>{% endif %}
+    </section>
+    {% endfor %}
+  </div>
+
+  <div class="col-lg-4">
+    <section class="gf-card gf-pad gf-static" aria-labelledby="water-title">
+      <h3 id="water-title">Water</h3>
+      <div class="gf-figure"><strong>{{ water_ml }} ml</strong><span>{% if target %}of {{ target.water_ml }} ml{% else %}so far{% endif %}</span></div>
+      {% if target %}<div class="gf-bar my-3" role="img" aria-label="{{ water_percent }}% of your water target"><i style="width: {% if water_percent > 100 %}100{% else %}{{ water_percent }}{% endif %}%; --bar: var(--gf-accent)"></i></div>{% endif %}
+      <form class="gf-actions mt-3" method="post" action="{% url 'nutrition:diary' %}?date={{ day|date:'Y-m-d' }}" hx-post="{% url 'nutrition:diary' %}?date={{ day|date:'Y-m-d' }}" hx-target="#diary">
+        {% csrf_token %}
+        {% for ml in water_steps %}<button class="btn btn-sm {% if ml > 0 %}btn-primary{% else %}btn-outline-light{% endif %}" id="water-{{ forloop.counter }}" name="water" value="{{ ml }}">{% if ml > 0 %}Add {{ ml }} ml{% else %}Take away 250 ml{% endif %}</button>{% endfor %}
+      </form>
+    </section>
+    <section class="gf-card gf-pad gf-static mt-3" aria-labelledby="recent-title">
+      <h3 id="recent-title">Add again</h3>
+      {% if recent %}
+      <p class="gf-help">Goes to {% for value, label in meal_choices %}{% if value == meal %}{{ label|lower }}{% endif %}{% endfor %}, with the servings of last time.</p>
+      <ul class="gf-list">
+        {% for log in recent %}
+        <li><span>{{ log.food }} <small class="gf-muted">x {{ log.servings }}</small></span>
+          <form method="post" action="{% url 'nutrition:add_food' %}" hx-post="{% url 'nutrition:add_food' %}" hx-swap="none">{% csrf_token %}
+            <input type="hidden" name="food" value="{{ log.food_id }}"><input type="hidden" name="quantity" value="{{ log.quantity|stringformat:'s' }}"><input type="hidden" name="meal" value="{{ meal }}"><input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+            <button class="btn btn-sm btn-outline-light">Add<span class="visually-hidden"> {{ log.food }}</span></button></form></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="gf-muted mb-0">Foods you log show up here, ready to add again.</p>{% endif %}
+    </section>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<li>
+  <div class="flex-grow-1">
+    <strong>{{ food.name }}</strong>{% if food.name_hi %} <span lang="hi" class="gf-muted">{{ food.name_hi }}</span>{% endif %}
+    <div class="gf-muted"><small>{{ food.serving_size|floatformat:"-1" }} {{ food.serving_unit }}: {{ food.calories }} kcal, protein {{ food.protein_g|floatformat:"-1" }} g, carbs {{ food.carbs_g|floatformat:"-1" }} g, fat {{ food.fat_g|floatformat:"-1" }} g</small></div>
+    <div class="gf-chips mt-1">{% if food.is_veg %}<span class="gf-chip is-ok">Veg</span>{% else %}<span class="gf-chip is-bad">Non-veg</span>{% endif %}{% if food.is_jain %}<span class="gf-chip">Jain</span>{% endif %}</div>
+  </div>
+  {% if can_log %}
+  <form class="gf-form gf-inline flex-nowrap" method="post" action="{% url 'nutrition:add_food' %}" hx-post="{% url 'nutrition:add_food' %}" hx-swap="none">
+    {% csrf_token %}
+    <input type="hidden" name="food" value="{{ food.pk }}"><input type="hidden" name="meal" value="{{ meal }}"><input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+    <div style="flex: 0 0 96px"><label for="quantity-{{ food.pk }}">Servings</label><input type="number" name="quantity" id="quantity-{{ food.pk }}" value="{{ quantity|default:1|stringformat:'s' }}" min="0.25" max="20" step="0.25" inputmode="decimal"></div>
+    <button class="btn btn-primary">Add<span class="visually-hidden"> {{ food.name }}</span></button>
+  </form>
+  {% endif %}
+</li>

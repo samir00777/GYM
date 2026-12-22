@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Log from a photo · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Log from a photo" %}
+  {% include "nutrition/_tabs.html" %}
+  {% if photo_enabled %}
+  <div class="gf-narrow">
+    <form class="gf-form gf-card gf-pad gf-static mb-4" method="post" action="?date={{ day|date:'Y-m-d' }}" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {{ form }}
+      <div class="gf-actions"><button class="btn btn-primary">Find the foods</button></div>
+    </form>
+  </div>
+  {% else %}
+  <div class="gf-card gf-pad gf-static mb-4"><strong>Photo estimates are switched off at this gym.</strong> Look at your plate and pick each food here instead. No photo is taken or stored.</div>
+  {% endif %}
+
+  {% if is_checked %}
+  <section class="mb-4" aria-live="polite" aria-labelledby="found-title">
+    <h2 id="found-title">Foods found</h2>
+    {% if guesses %}
+    <p>These are guesses. Check each food and its servings before you add it.</p>
+    <ul class="gf-list">{% for guess in guesses %}{% include "nutrition/_food_row.html" with food=guess.food quantity=guess.quantity %}{% endfor %}</ul>
+    {% elif is_unavailable %}<p>No photo service is available right now, so your photo was not checked and not stored. Pick the foods by name below.</p>
+    {% else %}<p>We did not recognise any food from our list. Your photo was not stored. Pick the foods by name below.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <h2 class="mb-3">Pick by name</h2>
+  {% include "nutrition/_search_form.html" with embedded=True %}
+  <div id="food-results" class="gf-swap" aria-live="polite"><p class="gf-muted">Choose the meal, search for each food on your plate and press Add.</p></div>
+  <p class="mt-3"><a href="{% url 'nutrition:diary' %}?date={{ day|date:'Y-m-d' }}">Back to the diary</a></p>
+</div>
+{% endblock %}

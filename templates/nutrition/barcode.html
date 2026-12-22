@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Barcode · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Barcode" text="Scan or type the number under the bars. It is looked up in the gym's own food list." %}
+  {% include "nutrition/_tabs.html" %}
+  <section class="gf-card gf-pad gf-static mb-4" id="scanner" hidden aria-label="Camera scanner">
+    <div id="scanner-view"></div>
+    <p class="gf-muted" data-status role="status">The camera is off. The picture stays on this device.</p>
+    <div class="gf-actions mt-0"><button type="button" class="btn btn-primary" data-start>Start the camera</button><button type="button" class="btn btn-outline-light" data-stop hidden>Stop the camera</button></div>
+  </section>
+  <form class="gf-form gf-card gf-pad gf-static mb-4" method="get" id="barcode-form" hx-get="{% url 'nutrition:barcode' %}" hx-target="#barcode-result">
+    <input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+    <div class="gf-inline">
+      <div><label for="id_code">Barcode number</label><input type="text" inputmode="numeric" name="code" id="id_code" value="{{ code }}" maxlength="20" autocomplete="off" required></div>
+      <div><label for="id_meal">Add to</label><select name="meal" id="id_meal">{% for value, label in meal_choices %}<option value="{{ value }}"{% if value == meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <button class="btn btn-primary">Look up</button>
+    </div>
+  </form>
+  <div id="barcode-result" class="gf-swap" aria-live="polite">{% include "nutrition/_barcode_result.html" %}</div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'vendor/html5-qrcode.min.js' %}"></script><script src="{% static 'js/nutrition-barcode.js' %}"></script>{% endblock %}

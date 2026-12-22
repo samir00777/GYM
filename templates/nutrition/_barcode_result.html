@@ -1,0 +1,12 @@
+{% if food %}
+<ul class="gf-list gf-card gf-pad gf-static">{% include "nutrition/_food_row.html" %}</ul>
+<p class="gf-help">Values are approximate.</p>
+{% elif code and not is_code %}
+<p>A barcode has 8 to 14 digits. Check the number and look it up again.</p>
+{% elif code %}
+<div class="gf-card gf-pad gf-static">
+  <p><strong>No food has the barcode {{ code }}.</strong></p>
+  <p>Only foods that our staff gave a barcode can be found this way. Ask the front desk to add this product, or search for a similar food by name.</p>
+  <a class="btn btn-primary" href="{% url 'nutrition:food_search' %}?meal={{ meal }}&amp;date={{ day|date:'Y-m-d' }}">Search by name</a>
+</div>
+{% endif %}

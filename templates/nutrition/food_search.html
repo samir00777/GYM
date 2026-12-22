@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Foods · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Foods" text="Mostly Indian food, with approximate values per serving." %}
+  {% include "nutrition/_tabs.html" %}
+  {% if can_log %}
+  <p>Food you add goes to {{ day|date:"j F Y" }}. <a href="{% url 'nutrition:diary' %}?date={{ day|date:'Y-m-d' }}">Back to the diary</a></p>
+  <div class="gf-chips mb-3"><a class="gf-chip" href="{% url 'nutrition:barcode' %}?date={{ day|date:'Y-m-d' }}">Scan a barcode</a><a class="gf-chip" href="{% url 'nutrition:meal_photo' %}?date={{ day|date:'Y-m-d' }}">Log from a photo</a></div>
+  {% endif %}
+  {% include "nutrition/_search_form.html" %}
+  <div id="food-results" class="gf-swap" aria-live="polite">{% include "nutrition/_food_results.html" %}</div>
+</div>
+{% endblock %}

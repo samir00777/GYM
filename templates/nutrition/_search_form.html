@@ -1,0 +1,15 @@
+{% comment %}Live food search. Shows results in #food-results. Only the lists listen to change: leaving the text field must not reload the rows, because that would undo the servings just typed. embedded=1 is for pages other than the food list.{% endcomment %}
+<form class="gf-form gf-filters gf-card gf-static" method="get" action="{% url 'nutrition:food_search' %}" role="search"
+      hx-get="{% url 'nutrition:food_search' %}" hx-target="#food-results"{% if not embedded %} hx-push-url="true"{% endif %}
+      hx-trigger="submit, change from:#id_diet, change from:#id_meal, input changed delay:300ms from:#id_q">
+  {% if embedded %}<input type="hidden" name="embedded" value="1">{% endif %}
+  <div class="gf-field"><label for="id_q">Food, in English or Hindi</label><input type="search" name="q" id="id_q" value="{{ request.GET.q }}" autocomplete="off"></div>
+  <div class="gf-field"><label for="id_diet">Diet</label>
+    <select name="diet" id="id_diet"><option value="">All foods</option><option value="veg"{% if request.GET.diet == "veg" %} selected{% endif %}>Vegetarian</option><option value="jain"{% if request.GET.diet == "jain" %} selected{% endif %}>Jain</option></select></div>
+  {% if can_log %}
+  <div class="gf-field"><label for="id_meal">Add to</label>
+    <select name="meal" id="id_meal">{% for value, label in meal_choices %}<option value="{{ value }}"{% if value == meal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+  {% endif %}
+  <div class="gf-field"><button class="btn btn-outline-light w-100">Search</button></div>
+</form>

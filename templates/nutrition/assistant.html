@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Nutrition assistant · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Nutrition assistant" text="Ask about your targets, your day so far or everyday food." %}
+  {% include "nutrition/_tabs.html" %}
+  <form class="gf-form gf-card gf-pad gf-static mb-4" method="post" id="ask" hx-post="{% url 'nutrition:assistant' %}" hx-target="#answer" novalidate>
+    {% csrf_token %}
+    {{ form.question.as_field_group }}
+    <div class="gf-actions mt-0"><button class="btn btn-primary">Ask</button></div>
+  </form>
+  <div id="answer" class="gf-swap mb-4" aria-live="polite">{% include "nutrition/_answer.html" %}</div>
+  <h2 class="h5">Try one of these</h2>
+  <form class="gf-chips" method="post" hx-post="{% url 'nutrition:assistant' %}" hx-target="#answer">
+    {% csrf_token %}
+    {% for example in examples %}<button class="gf-chip py-1" name="question" value="{{ example }}">{{ example }}</button>{% endfor %}
+  </form>
+  <p class="gf-muted mt-4">Answers come from fixed rules, your targets and your diary. Your questions are not stored. This is general information, not medical advice: for a health condition, see a doctor or dietitian.</p>
+</div>
+{% endblock %}

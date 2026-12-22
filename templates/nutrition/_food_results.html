@@ -1,0 +1,9 @@
+{% load gainz_tags %}{% if foods %}
+<ul class="gf-list">{% for food in foods %}{% include "nutrition/_food_row.html" %}{% endfor %}</ul>
+<p class="gf-help">Values are approximate and depend on the recipe. Jain means the usual recipe has no onion, garlic, root vegetables, eggs or meat. Check how your dish was made.</p>
+{% if request.GET.embedded %}
+{% if page_obj.has_next %}<p><a href="{% url 'nutrition:food_search' %}{% query_string embedded=None page=None %}">See all {{ page_obj.paginator.count }} results</a></p>{% endif %}
+{% else %}{% include "components/pagination.html" %}{% endif %}
+{% else %}
+{% include "components/empty_state.html" with text="No food matches. Try one word, for example dal or poha, or ask the front desk to add it." %}
+{% endif %}

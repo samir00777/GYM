@@ -20,6 +20,11 @@ def macro_field(**kwargs):
     return models.DecimalField(max_digits=6, decimal_places=1, default=0, **kwargs)
 
 
+def plain_number(value):
+    """1.50 as "1.5" and 100.00 as "100"."""
+    return f"{Decimal(str(value)).normalize():f}"
+
+
 class Food(TimeStampedModel):
     name = models.CharField(max_length=100, unique=True)
     name_hi = models.CharField("Hindi name", max_length=100, blank=True)
@@ -52,6 +57,12 @@ class Food(TimeStampedModel):
             "fibre_g": round(self.fibre_g * quantity, 1),
         }
 
+    def amount_text(self, quantity):
+        """ "1 katori (150 g)" for one serving, "1.5 x 1 katori (150 g)" for more."""
+        serving = f"{plain_number(self.serving_size)} {self.serving_unit}"
+        number = plain_number(quantity)
+        return serving if number == "1" else f"{number} x {serving}"
+
 
 class FoodLog(TimeStampedModel):
     member = models.ForeignKey(
@@ -76,6 +87,12 @@ class FoodLog(TimeStampedModel):
 
     def calories(self):
         return self.food.macros_for(self.quantity)["calories"]
+
+    def servings(self):
+        return plain_number(self.quantity)
+
+    def amount(self):
+        return self.food.amount_text(self.quantity)
 
 
 class NutritionTarget(TimeStampedModel):
@@ -191,6 +208,12 @@ class MealPlanItem(TimeStampedModel):
 
     def __str__(self):
         return f"Day {self.day} {self.get_meal_display()}: {self.food or self.recipe}"
+
+    def amount(self):
+        if self.food:
+            return self.food.amount_text(self.quantity)
+        number = plain_number(self.quantity)
+        return f"{number} serving{'' if number == '1' else 's'}"
 
 
 class WaterLog(TimeStampedModel):

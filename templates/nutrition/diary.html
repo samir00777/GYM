@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Food diary · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Food diary" text="What you ate and drank, compared with your daily targets." %}
+  {% include "nutrition/_tabs.html" %}
+  <nav class="gf-section-head" aria-label="Day">
+    <a class="btn btn-outline-light" href="{% url 'nutrition:diary' %}?date={{ previous_day|date:'Y-m-d' }}">Day before</a>
+    <h2>{% if is_today %}Today, {% endif %}{{ day|date:"j F" }}</h2>
+    {% if next_day %}<a class="btn btn-outline-light" href="{% url 'nutrition:diary' %}?date={{ next_day|date:'Y-m-d' }}">Day after</a>{% else %}<span></span>{% endif %}
+  </nav>
+  <div id="diary" class="gf-swap" hx-get="{% url 'nutrition:diary' %}?date={{ day|date:'Y-m-d' }}" hx-trigger="gainz:diary from:body">{% include "nutrition/_diary.html" %}</div>
+
+  <section class="gf-section pb-0" id="add-food" aria-labelledby="add-title">
+    <div class="gf-section-head"><h2 id="add-title">Add food</h2>
+      <div class="gf-chips"><a class="gf-chip" href="{% url 'nutrition:barcode' %}?date={{ day|date:'Y-m-d' }}">Scan a barcode</a><a class="gf-chip" href="{% url 'nutrition:meal_photo' %}?date={{ day|date:'Y-m-d' }}">Log from a photo</a></div></div>
+    {% include "nutrition/_search_form.html" with embedded=True %}
+    <div id="food-results" class="gf-swap" aria-live="polite"><p class="gf-muted">Search for a food, set the servings and press Add.</p></div>
+  </section>
+</div>
+{% endblock %}

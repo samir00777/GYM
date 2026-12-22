@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ plan }} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title=plan text=plan.description %}
+  {% include "nutrition/_tabs.html" %}
+  <div class="gf-chips mb-4"><span class="gf-chip">{{ plan.get_diet_type_display }}</span><span class="gf-chip">{{ plan.get_goal_display }}</span><span class="gf-chip">About {{ plan.calories }} kcal a day</span>{% if plan.author %}<span class="gf-chip">By {{ plan.author }}</span>{% endif %}{% if not plan.is_published %}<span class="gf-chip is-warn">Not published</span>{% endif %}</div>
+  {% for day in days %}
+  <section class="mb-5" aria-labelledby="day-{{ day.number }}">
+    <div class="gf-section-head"><h2 id="day-{{ day.number }}">Day {{ day.number }}</h2><span class="gf-muted">{{ day.calories }} kcal, {{ day.protein }} g protein</span></div>
+    <div class="gf-grid">
+      {% for meal in day.meals %}
+      <div class="gf-card gf-pad gf-static"><h3>{{ meal.label }}</h3>
+        <ul class="gf-list">
+          {% for row in meal.items %}
+          <li><div>{% if row.item.food %}{{ row.item.food }}{% else %}<a href="{{ row.item.recipe.get_absolute_url }}">{{ row.item.recipe }}</a>{% endif %}<br>
+            <small class="gf-muted">{{ row.item.amount }}, {{ row.calories }} kcal</small>{% if row.item.food and row.item.recipe %}<br><a href="{{ row.item.recipe.get_absolute_url }}">Recipe</a>{% endif %}</div>
+            {% if can_log and row.item.food %}<form method="post" action="{% url 'nutrition:add_food' %}" hx-post="{% url 'nutrition:add_food' %}" hx-swap="none">{% csrf_token %}<input type="hidden" name="food" value="{{ row.item.food_id }}"><input type="hidden" name="quantity" value="{{ row.item.quantity|stringformat:'s' }}"><input type="hidden" name="meal" value="{{ row.item.meal }}"><input type="hidden" name="date" value="{{ today|date:'Y-m-d' }}"><button class="btn btn-sm btn-outline-light">Add to today<span class="visually-hidden">: {{ row.item.food }}</span></button></form>{% endif %}</li>
+          {% endfor %}
+        </ul></div>
+      {% endfor %}
+    </div>
+  </section>
+  {% empty %}{% include "components/empty_state.html" with text="This plan has no meals yet." %}{% endfor %}
+  <p class="gf-muted">Values are approximate. With diabetes, kidney disease, a pregnancy or an allergy, ask your doctor or dietitian first.</p>
+</div>
+{% endblock %}

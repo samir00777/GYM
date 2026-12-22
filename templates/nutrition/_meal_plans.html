@@ -1,0 +1,5 @@
+{% if plans %}
+<div class="gf-grid">{% for plan in plans %}{% include "nutrition/_plan_card.html" %}{% endfor %}</div>
+{% include "components/pagination.html" %}
+{% elif request.GET.diet or request.GET.goal %}{% url 'nutrition:meal_plans' as all_plans %}{% include "components/empty_state.html" with text="No meal plan matches these filters." url=all_plans action="Show all plans" %}
+{% else %}{% include "components/empty_state.html" with text="No meal plans have been published yet." %}{% endif %}
