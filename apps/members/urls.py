@@ -1,3 +1,16 @@
+from django.urls import path
+
+from . import views
+
 app_name = "members"
 
-urlpatterns = []  # filled in week 3
+urlpatterns = [
+    path("", views.MemberDashboardView.as_view(), name="dashboard"),
+    path("profile/", views.MemberProfileView.as_view(), name="profile"),
+    path("profile/edit/", views.MemberProfileUpdateView.as_view(), name="profile_edit"),
+    path("goals/new/", views.GoalCreateView.as_view(), name="goal_create"),
+    path("health/", views.HealthDeclarationView.as_view(), name="health"),
+    path("qr.svg", views.MemberQRCodeView.as_view(), name="qr"),
+    path("staff/", views.MemberListView.as_view(), name="list"),
+    path("staff/<int:pk>/", views.MemberStaffDetailView.as_view(), name="staff_detail"),
+]

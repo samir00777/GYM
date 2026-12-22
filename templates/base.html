@@ -1,32 +1,39 @@
-{% load static %}<!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+{% load static i18n %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" data-bs-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Your gym, all in one place · {{ SITE_NAME }}{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}{{ SITE_NAME }} brings your gym membership, classes, coaching, workouts and nutrition into one place.{% endblock %}">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{% translate "Your gym, all in one place" %} · {{ SITE_NAME }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{% blocktranslate %}{{ SITE_NAME }} brings your gym membership, classes, coaching, workouts and nutrition into one place.{% endblocktranslate %}{% endblock %}">
   <meta name="theme-color" content="#0B0F14">
+  <link rel="manifest" href="{% url 'core:manifest' %}">
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
-
+  <link rel="apple-touch-icon" href="{% static 'img/icon-192.png' %}">
+  <link rel="alternate" type="application/rss+xml" title="{{ SITE_NAME }} blog" href="{% url 'blog:feed' %}">
+  <script>
+    document.documentElement.classList.add("js");
+    document.documentElement.dataset.bsTheme = localStorage.getItem("gf-theme") || "dark";
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/main.css' %}">
   {% block extra_css %}{% endblock %}
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  {% include "partials/navbar.html" %}
+<body{% if user.is_authenticated and user.is_member %} class="has-tabbar"{% endif %} hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' data-confetti="{% static 'vendor/confetti.browser.min.js' %}">
+  <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
+  {% block navbar %}{% include "partials/navbar.html" %}{% endblock %}
   {% include "partials/messages.html" %}
   <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
-  {% include "partials/footer.html" %}
+  {% block footer %}{% include "partials/footer.html" %}{% endblock %}
+  {% if user.is_authenticated and user.is_member %}{% include "partials/tabbar.html" %}{% endif %}
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js" integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg" crossorigin="anonymous"></script>
+  <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'vendor/htmx.min.js' %}"></script>
   <script src="{% static 'js/main.js' %}"></script>
   {% block extra_js %}{% endblock %}
 </body>

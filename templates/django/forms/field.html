@@ -1,0 +1,6 @@
+<div class="gf-field{% if field.errors %} has-error{% endif %}">
+  {% if field.use_fieldset %}<fieldset{% if field.aria_describedby %} aria-describedby="{{ field.aria_describedby }}"{% endif %}><legend>{{ field.label }}</legend>{{ field }}{% elif field.field.widget.input_type == "checkbox" %}<label class="gf-check" for="{{ field.id_for_label }}">{{ field }} <span>{{ field.label }}</span></label>{% else %}{% if field.label %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <small>(optional)</small>{% endif %}</label>{% endif %}{{ field }}{% endif %}
+  {% if field.help_text %}<div class="gf-help" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
+  {{ field.errors }}
+  {% if field.use_fieldset %}</fieldset>{% endif %}
+</div>

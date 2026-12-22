@@ -1,3 +1,14 @@
+from django.urls import path
+
+from . import views
+
 app_name = "attendance"
 
-urlpatterns = []  # filled in week 7
+urlpatterns = [
+    path("", views.MyAttendanceView.as_view(), name="my_attendance"),
+    path("scan/", views.QRScanView.as_view(), name="scan"),
+    path("scan/check-in/", views.QRCheckInView.as_view(), name="qr_checkin"),
+    path("kiosk/", views.KioskCheckInView.as_view(), name="kiosk"),
+    path("manual/", views.ManualCheckInView.as_view(), name="manual"),
+    path("crowd/", views.CrowdMeterView.as_view(), name="crowd"),
+]

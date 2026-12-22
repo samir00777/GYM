@@ -1,0 +1,5 @@
+<div class="gf-gauge {% if percent < 50 %}is-ok{% elif percent <= 80 %}is-busy{% else %}is-full{% endif %}" role="img" aria-label="{{ percent }}% full">
+  <svg viewBox="0 0 120 68"><path class="track" d="M10 60a50 50 0 0 1 100 0"/><path class="fill" d="M10 60a50 50 0 0 1 100 0" pathLength="100" stroke-dasharray="{{ percent }} 100"/></svg>
+  <strong><span data-count="{{ percent }}">{{ percent }}</span>%</strong>
+  <span>{% if percent < 50 %}Plenty of room{% elif percent <= 80 %}Getting busy{% else %}Very busy{% endif %}</span>
+</div>
