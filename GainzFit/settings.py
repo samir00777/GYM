@@ -194,6 +194,10 @@ EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="GainzFit <noreply@localhost>")
 
+# Start of the links in reminders, which are often sent without a web request
+
+SITE_URL = env("SITE_URL", default="http://127.0.0.1:8000" if DEBUG else "")
+
 # Outside services. Each one starts with a dummy that works offline.
 
 PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", default="dummy")  # "dummy" or "razorpay"
