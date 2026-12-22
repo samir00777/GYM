@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Leaderboard · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Leaderboard" text="Finished workouts, kilos lifted and gym visits, counted from what members log." %}
+  {% include "community/_tabs.html" %}
+  <form class="gf-form gf-card gf-filters gf-static" method="get" hx-get="{% url 'community:leaderboard' %}" hx-trigger="change, submit" hx-target="#board" hx-push-url="true">
+    {{ form }}
+    <noscript><div class="gf-field"><button class="btn btn-primary">Show</button></div></noscript>
+  </form>
+  <div id="board" aria-live="polite">{% include "community/_leaderboard.html" %}</div>
+</div>
+{% endblock %}

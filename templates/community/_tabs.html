@@ -1,0 +1,9 @@
+{% load gainz_tags %}<nav class="gf-tabs" aria-label="Community">
+  <a class="{% active_link 'community:feed' %}" href="{% url 'community:feed' %}">Feed</a>
+  <a class="{% active_link 'community:challenges' 'community:challenge_detail' %}" href="{% url 'community:challenges' %}">Challenges</a>
+  <a class="{% active_link 'community:leaderboard' %}" href="{% url 'community:leaderboard' %}">Leaderboard</a>
+  {% if user.role == "MEMBER" %}
+  <a class="{% active_link 'community:badges' %}" href="{% url 'community:badges' %}">Badges</a>
+  <a class="{% active_link 'community:buddies' %}" href="{% url 'community:buddies' %}">Gym buddies</a>
+  {% endif %}
+</nav>

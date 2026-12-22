@@ -1,0 +1,15 @@
+/* Feed: one readable column */
+.gf-feed { display: grid; gap: 1.25rem; max-width: 680px; }
+.gf-post-head { display: flex; align-items: center; gap: .875rem; margin-bottom: 1rem; }
+.gf-post-head > div { flex: 1; min-width: 0; }
+.gf-post img:not(.gf-avatar) { display: block; width: 100%; max-height: 560px; margin-bottom: 1rem; object-fit: contain; border-radius: 12px; background: var(--gf-surface-2); }
+.gf-post p { overflow-wrap: anywhere; }
+.gf-post summary { min-height: 44px; padding: .625rem 0; color: var(--gf-text-muted); cursor: pointer; }
+
+/* Medals turn once when the page opens; locked ones stay grey */
+.gf-medal { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 1rem; border-radius: 50%; border: 3px solid var(--gf-warning); background: var(--gf-surface-2); font-family: var(--gf-font-head); font-size: 1.625rem; line-height: 1; animation: gf-flip .8s ease-out; }
+.gf-medal.is-locked { border-color: var(--gf-border); filter: grayscale(1); opacity: .6; animation: none; }
+@keyframes gf-flip { from { transform: rotateY(-180deg); } }
+
+/* The reader's own row on a leaderboard */
+.gf-table tr.is-own { box-shadow: inset 4px 0 0 var(--gf-primary); background: var(--gf-surface-2); }

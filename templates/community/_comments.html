@@ -1,0 +1,23 @@
+{% load community_tags %}{% with count=comments|length %}
+<details id="comments-{{ post.pk }}"{% if is_open %} open{% endif %}>
+  <summary>{% if count %}{{ count }} comment{{ count|pluralize }}{% else %}No comments yet{% endif %}</summary>
+  {% if comments %}
+  <ul class="gf-list">
+    {% for comment in comments %}
+    <li class="d-block"><strong>{{ comment.author|public_name }}</strong> <small class="gf-muted">{{ comment.created_at|timesince }} ago</small><br>{{ comment.text }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if can_post %}
+  <form class="gf-form gf-inline mt-2" method="post" action="{% url 'community:comment' post.pk %}" hx-post="{% url 'community:comment' post.pk %}" hx-target="#comments-{{ post.pk }}" hx-swap="outerHTML">
+    {% csrf_token %}
+    <div>
+      <label class="visually-hidden" for="comment-{{ post.pk }}">Your comment</label>
+      <input id="comment-{{ post.pk }}" type="text" name="text" maxlength="500" required placeholder="Write a comment" value="{{ post.comment_text|default:'' }}"{% if post.comment_error %} aria-invalid="true" aria-describedby="comment-error-{{ post.pk }}"{% endif %}>
+    </div>
+    <button class="btn btn-outline-light">Send</button>
+    {% if post.comment_error %}<p class="errorlist w-100" id="comment-error-{{ post.pk }}" role="alert">{{ post.comment_error }}</p>{% endif %}
+  </form>
+  {% endif %}
+</details>
+{% endwith %}

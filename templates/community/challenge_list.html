@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Challenges · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Challenges" text="Join one and your check-ins, workouts and habits count by themselves." %}
+  {% include "community/_tabs.html" %}
+  <div class="gf-chips mb-4" role="group" aria-label="Show">
+    {% for value, label in states %}<a class="gf-chip{% if value == state %} is-active{% endif %}" href="?state={{ value }}"{% if value == state %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+  </div>
+  {% if challenges %}
+  <div class="gf-grid">
+    {% for challenge in challenges %}
+    <article class="gf-card position-relative">
+      {% if challenge.cover %}<img class="gf-card-img" src="{{ challenge.cover.url }}" alt="" loading="lazy">{% endif %}
+      <div class="gf-pad">
+        <h2 class="h3"><a class="stretched-link" href="{{ challenge.get_absolute_url }}">{{ challenge.title }}</a></h2>
+        <p class="gf-muted">{{ challenge.start_date|date:"j M" }} to {{ challenge.end_date|date:"j M Y" }}</p>
+        <div class="gf-chips">
+          <span class="gf-chip">{{ challenge.get_challenge_type_display }}</span>
+          <span class="gf-chip">{{ challenge.branch|default:"All branches" }}</span>
+          <span class="gf-chip">{{ challenge.entries }} taking part</span>
+          {% if challenge.joined %}<span class="gf-chip is-ok">You are in</span>{% endif %}
+        </div>
+        {% if challenge.prize %}<p class="mt-3 mb-0">Prize: {{ challenge.prize }}</p>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% include "components/pagination.html" %}
+  {% elif state == "live" %}
+  {% include "components/empty_state.html" with text="No challenge runs right now." url="?state=upcoming" action="See what starts soon" %}
+  {% else %}
+  {% include "components/empty_state.html" with text="No challenges here yet." %}
+  {% endif %}
+</div>
+{% endblock %}

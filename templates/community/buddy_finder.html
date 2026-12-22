@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load community_tags gainz_tags %}
+{% block title %}Gym buddies · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Gym buddies" text="Members of your branch with the same goal who train at about the same hour." %}
+  {% include "community/_tabs.html" %}
+
+  {% if received %}
+  <section class="mb-5" aria-labelledby="received">
+    <h2 id="received" class="mb-3">They asked you</h2>
+    <div class="gf-card gf-pad gf-static"><ul class="gf-list">
+      {% for item in received %}
+      <li>
+        <div><strong>{{ item.from_member.user|public_name }}</strong>{% if item.message %}<br>{{ item.message }}{% endif %}</div>
+        <form class="gf-chips" method="post" action="{% url 'community:buddy_request' item.from_member_id %}">{% csrf_token %}
+          <button class="btn btn-sm btn-primary" name="answer" value="accept" aria-label="Accept {{ item.from_member.user|public_name }}">Accept</button>
+          <button class="btn btn-sm btn-outline-light" name="answer" value="decline" aria-label="Decline {{ item.from_member.user|public_name }}">Decline</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul></div>
+    <p class="gf-help">If you accept, you both see each other's phone number.</p>
+  </section>
+  {% endif %}
+
+  {% if buddies %}
+  <section class="mb-5" aria-labelledby="buddies">
+    <h2 id="buddies" class="mb-3">Your buddies</h2>
+    <div class="gf-card gf-pad gf-static"><ul class="gf-list">
+      {% for buddy in buddies %}
+      <li><strong>{{ buddy.user|public_name }}</strong>{% if buddy.user.phone %}<a class="btn btn-sm btn-outline-light" href="{{ buddy.user.phone|whatsapp }}" target="_blank" rel="noopener">WhatsApp {{ buddy.user.phone }}</a>{% else %}<span class="gf-muted">No phone number on their profile</span>{% endif %}</li>
+      {% endfor %}
+    </ul></div>
+  </section>
+  {% endif %}
+
+  <section class="mb-5" aria-labelledby="matches">
+    <h2 id="matches" class="mb-3">Matches</h2>
+    {% if not member.branch %}
+    {% url 'members:profile_edit' as profile_url %}
+    {% include "components/empty_state.html" with text="Choose your home branch first, so we can look for people who train there." url=profile_url action="Edit my profile" %}
+    {% else %}
+    <p class="gf-muted">{{ member.branch }} · {{ member.get_goal_display }}{% if own_hour is not None %} · you usually start around {{ own_hour }}:00{% else %}. Once you check in or log workouts, we match on your usual hour too{% endif %}.</p>
+    {% if matches %}
+    <div class="gf-grid">
+      {% for match in matches %}
+      <article class="gf-card gf-pad gf-static">
+        <div class="d-flex align-items-center gap-3 mb-3">{% include "community/_avatar.html" with person=match.user %}<h3 class="mb-0">{{ match.user|public_name }}</h3></div>
+        <div class="gf-chips mb-3"><span class="gf-chip">{{ match.get_experience_level_display }}</span>{% if match.usual_hour is not None %}<span class="gf-chip">Usually around {{ match.usual_hour }}:00</span>{% endif %}</div>
+        <a class="btn btn-outline-light" href="{% url 'community:buddy_request' match.pk %}">Ask {{ match.user|public_name }}</a>
+      </article>
+      {% endfor %}
+    </div>
+    {% include "components/pagination.html" %}
+    {% else %}
+    {% include "components/empty_state.html" with text="No match right now. New members join your branch all the time, so look again later." %}
+    {% endif %}
+    {% endif %}
+  </section>
+
+  {% if sent %}
+  <section aria-labelledby="sent">
+    <h2 id="sent" class="mb-3">You asked</h2>
+    <div class="gf-card gf-pad gf-static"><ul class="gf-list">
+      {% for item in sent %}<li><strong>{{ item.to_member.user|public_name }}</strong><span class="gf-chip">{% if item.status == "PENDING" %}Waiting for an answer{% else %}Not this time{% endif %}</span></li>{% endfor %}
+    </ul></div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

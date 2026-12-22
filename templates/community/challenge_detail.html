@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load humanize static %}
+{% block title %}{{ challenge.title }} · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title=challenge.title %}
+  {% include "community/_tabs.html" %}
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <section class="gf-card gf-static" aria-label="About this challenge"{% if own and request.GET.joined %} data-celebrate{% endif %}>
+        {% if challenge.cover %}<img class="gf-card-img" src="{{ challenge.cover.url }}" alt="">{% endif %}
+        <div class="gf-pad">
+          <div class="gf-chips mb-3">
+            {% if has_ended %}<span class="gf-chip">Ended</span>{% elif has_started %}<span class="gf-chip is-ok">Live now</span>{% else %}<span class="gf-chip is-warn">Starts {{ challenge.start_date|date:"j M" }}</span>{% endif %}
+            <span class="gf-chip">{{ challenge.get_challenge_type_display }}</span>
+            <span class="gf-chip">{{ challenge.branch|default:"All branches" }}</span>
+          </div>
+          <div>{{ challenge.description|linebreaks }}</div>
+          <ul class="gf-list">
+            <li><span class="gf-muted">Dates</span><span>{{ challenge.start_date|date:"j M" }} to {{ challenge.end_date|date:"j M Y" }}</span></li>
+            {% if challenge.prize %}<li><span class="gf-muted">Prize</span><span>{{ challenge.prize }}</span></li>{% endif %}
+            <li><span class="gf-muted">Taking part</span><span>{{ total }}</span></li>
+          </ul>
+          {% if challenge.challenge_type == "WEIGHT_LOSS" %}<p class="gf-help">Others see your score only, never your weight.</p>{% endif %}
+          {% if own %}
+          <div class="gf-figure mt-3"><strong>{{ own.score|floatformat|intcomma }}</strong><span>Your score, {{ challenge.metric }}. Place {{ own.rank }} of {{ total }}.</span></div>
+          {% elif can_join %}
+          <form class="mt-3" method="post" action="{% url 'community:join' challenge.slug %}">{% csrf_token %}<button class="btn btn-primary">Join this challenge</button></form>
+          <p class="gf-help">Your first name, the first letter of your last name, your branch and your score appear on the leaderboard.</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+    <section class="col-lg-7" aria-labelledby="board">
+      <h2 id="board" class="mb-3">Leaderboard</h2>
+      <div{% if has_started and not has_ended %} hx-get="{{ challenge.get_absolute_url }}" hx-trigger="every 60s"{% endif %}>{% include "community/_challenge_board.html" %}</div>
+    </section>
+  </div>
+</div>
+{% endblock %}

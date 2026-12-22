@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Badges · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Badges" text="You earn them by training. They arrive by themselves." %}
+  {% include "community/_tabs.html" %}
+  {% if badges %}
+  <section class="mb-5" aria-labelledby="earned">
+    <div class="gf-section-head"><h2 id="earned">Earned</h2><span class="gf-muted">{{ earned|length }} of {{ badges|length }} badges, {{ points }} points</span></div>
+    {% if earned %}
+    <div class="gf-grid">
+      {% for badge in earned %}
+      <article class="gf-card gf-pad gf-static"><span class="gf-medal" aria-hidden="true">{{ badge.icon }}</span><h3>{{ badge.name }}</h3><p>{{ badge.description }}</p><small class="gf-muted">Earned on {{ badge.awarded_at|date:"j M Y" }} · {{ badge.points }} points</small></article>
+      {% endfor %}
+    </div>
+    {% else %}
+    {% url 'workouts:start' as start_url %}
+    {% include "components/empty_state.html" with text="No badges yet. Your first finished workout or check-in gets you going." url=start_url action="Start a workout" %}
+    {% endif %}
+  </section>
+  {% if locked %}
+  <section aria-labelledby="locked">
+    <div class="gf-section-head"><h2 id="locked">Still to earn</h2></div>
+    <div class="gf-grid">
+      {% for badge in locked %}
+      <article class="gf-card gf-pad gf-static"><span class="gf-medal is-locked" aria-hidden="true">{{ badge.icon }}</span><h3>{{ badge.name }}</h3><p>{{ badge.description }}</p>
+        <div class="gf-bar" role="img" aria-label="{{ badge.progress.percent }}% done"><i style="width: {{ badge.progress.percent }}%"></i></div>
+        <small class="gf-muted">{{ badge.progress.value|floatformat }} of {{ badge.progress.target|floatformat }} · {{ badge.points }} points</small></article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  {% else %}
+  {% include "components/empty_state.html" with text="There are no badges to earn yet." %}
+  {% endif %}
+</div>
+{% endblock %}

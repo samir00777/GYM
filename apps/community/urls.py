@@ -9,6 +9,7 @@ urlpatterns = [
     path("posts/new/", views.PostCreateView.as_view(), name="post_create"),
     path("posts/<int:pk>/high-five/", views.HighFiveView.as_view(), name="high_five"),
     path("posts/<int:pk>/comment/", views.CommentCreateView.as_view(), name="comment"),
+    path("posts/<int:pk>/delete/", views.PostDeleteView.as_view(), name="post_delete"),
     path("challenges/", views.ChallengeListView.as_view(), name="challenges"),
     path(
         "challenges/<slug:slug>/",

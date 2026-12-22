@@ -76,7 +76,7 @@ class ChallengeParticipant(TimeStampedModel):
 
     def update_score(self):
         """Work the score out again from what the member did between the two dates."""
-        from django.db.models import F, Sum
+        from django.db.models import F, Q, Sum
 
         kind, types = self.challenge.challenge_type, Challenge.ChallengeType
         period = (self.challenge.start_date, self.challenge.end_date)
@@ -88,13 +88,16 @@ class ChallengeParticipant(TimeStampedModel):
                 .count()
             )
         elif kind == types.VOLUME:
-            score = (
-                self.member.workout_sessions.filter(
-                    ended_at__isnull=False, started_at__date__range=period
+            score = self.member.workout_sessions.filter(
+                ended_at__isnull=False, started_at__date__range=period
+            ).aggregate(
+                total=Sum(
+                    F("sets__weight_kg") * F("sets__reps"),
+                    filter=~Q(sets__set_type="WARM_UP"),
                 )
-                .exclude(sets__set_type="WARM_UP")
-                .aggregate(total=Sum(F("sets__weight_kg") * F("sets__reps")))["total"]
-            )
+            )[
+                "total"
+            ]
         elif kind == types.STEPS:
             score = self.member.habits.filter(
                 name__iexact="steps", logs__date__range=period

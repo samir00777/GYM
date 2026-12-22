@@ -1,0 +1,26 @@
+{% load community_tags humanize %}{% for post in posts %}
+<article class="gf-card gf-pad gf-static gf-post" aria-label="Post by {{ post.author|public_name }}">
+  <header class="gf-post-head">
+    {% include "community/_avatar.html" with person=post.author %}
+    <div><strong>{{ post.author|public_name }}</strong>{% if post.author.role == "TRAINER" %} <span class="gf-chip">Trainer</span>{% endif %}<br>
+      <small class="gf-muted">{{ post.created_at|timesince }} ago{% if post.visibility == "BRANCH" %} · branch only{% endif %}</small></div>
+    {% if post.can_delete %}
+    <form method="post" action="{% url 'community:post_delete' post.pk %}" data-confirm="Delete this post? This cannot be undone.">{% csrf_token %}<button class="btn btn-sm btn-outline-light" aria-label="Delete the post by {{ post.author|public_name }}">Delete</button></form>
+    {% endif %}
+  </header>
+  {% if post.text %}<p>{{ post.text|linebreaksbr }}</p>{% endif %}
+  {% if post.image %}<img src="{{ post.image.url }}" alt="Photo shared by {{ post.author|public_name }}" loading="lazy">{% endif %}
+  {% if post.workout_session %}
+  <div class="gf-chips mb-3">
+    <span class="gf-chip is-ok">{{ post.workout_session.title }}</span>
+    <span class="gf-chip">{{ post.workout_session.duration_minutes }} min</span>
+    {% if post.volume %}<span class="gf-chip">{{ post.volume|floatformat:0|intcomma }} kg lifted</span>{% endif %}
+  </div>
+  {% endif %}
+  {% include "community/_high_five.html" %}
+  {% include "community/_comments.html" with comments=post.comments.all %}
+</article>
+{% endfor %}
+{% if page_obj.has_next %}
+<a class="btn btn-outline-light gf-swap" href="?page={{ page_obj.next_page_number }}" hx-get="?page={{ page_obj.next_page_number }}" hx-trigger="revealed" hx-swap="outerHTML">Show older posts</a>
+{% endif %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Community feed · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Community feed" text="Workouts, photos and wins from members and trainers." %}
+  {% include "community/_tabs.html" %}
+  {% url 'community:post_create' as post_url %}
+  {% if can_post and posts %}<p class="mb-4"><a class="btn btn-primary" href="{{ post_url }}">Share a post</a></p>{% endif %}
+  {% if posts %}
+  <div class="gf-feed">{% include "community/_posts.html" %}</div>
+  {% elif can_post %}
+  {% include "components/empty_state.html" with text="Nobody has posted yet. Share your last workout to start." url=post_url action="Share a post" %}
+  {% else %}
+  {% include "components/empty_state.html" with text="Nobody has posted yet." %}
+  {% endif %}
+</div>
+{% endblock %}
