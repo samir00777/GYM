@@ -1,0 +1,12 @@
+{% load gainz_tags %}<nav class="gf-tabs" aria-label="Store">
+  <a class="{% active_link 'store:list' 'store:product_detail' %}" href="{% url 'store:list' %}">Shop</a>
+  {% if user.is_authenticated and user.is_staff_role %}
+  <a class="{% active_link 'store:pos' %}" href="{% url 'store:pos' %}">Point of sale</a>
+  <a class="{% active_link 'store:orders' %}" href="{% url 'store:orders' %}">Orders</a>
+  {% elif not user.is_authenticated or user.is_member %}
+  <a class="{% active_link 'store:cafe' %}" href="{% url 'store:cafe' %}">Café</a>
+  <a class="{% active_link 'store:gift_card' %}" href="{% url 'store:gift_card' %}">Gift cards</a>
+  <a class="{% active_link 'store:cart' 'store:checkout' %}" href="{% url 'store:cart' %}">Cart</a>
+  {% if user.is_authenticated %}<a class="{% active_link 'store:orders' %}" href="{% url 'store:orders' %}">My orders</a>{% endif %}
+  {% endif %}
+</nav>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Cart · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/store.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Cart" %}
+  {% include "store/_tabs.html" %}
+  <div id="cart">{% include "store/_cart.html" %}</div>
+</div>
+{% endblock %}

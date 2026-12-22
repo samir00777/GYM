@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.db.models import F
 from django.urls import reverse
 from django.utils import timezone
@@ -159,6 +159,19 @@ class Order(TimeStampedModel):
     address = models.TextField(max_length=400, blank=True)
     pincode = models.CharField(max_length=6, blank=True)
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    gift_card = models.ForeignKey(
+        "store.GiftCard",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
+    gift_card_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        help_text="Part of the total taken from the gift card",
+    )
     payment = models.OneToOneField(
         "billing.Payment",
         on_delete=models.SET_NULL,
@@ -178,11 +191,19 @@ class Order(TimeStampedModel):
             self.status = self.Status.PAID
             self.save(update_fields=["status", "updated_at"])
 
+    def payable(self):
+        """What is left to pay after the gift card."""
+        return self.total - self.gift_card_amount
+
+    @transaction.atomic
     def cancel(self):
-        """Cancel and put the items back in stock. False once the order is finished."""
+        """Cancel, and give back the stock and what the gift card paid.
+
+        False once the order is finished.
+        """
         updated = Order.objects.filter(
             pk=self.pk, status__in=[self.Status.PENDING, self.Status.PAID]
-        ).update(status=self.Status.CANCELLED)
+        ).update(status=self.Status.CANCELLED, updated_at=timezone.now())
         if not updated:
             return False
         for item in self.items.all():
@@ -190,6 +211,12 @@ class Order(TimeStampedModel):
                 stock=F("stock") + item.quantity
             )
         self.refresh_from_db()
+        if self.gift_card_id and self.gift_card_amount:
+            GiftCard.objects.filter(pk=self.gift_card_id).update(
+                balance=F("balance") + self.gift_card_amount
+            )
+            self.gift_card_amount = Decimal(0)
+            self.save(update_fields=["gift_card_amount", "updated_at"])
         return True
 
 

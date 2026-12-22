@@ -1,0 +1,8 @@
+{% load gainz_tags l10n %}<div data-items>
+  <ul class="gf-items">
+    {% for row in rows %}
+    <li><label for="{{ row.input }}">{{ row.product.name }} <small>{{ row.product.price|inr }}{% if row.product.stock <= 5 %}, {{ row.product.stock }} left{% endif %}</small></label><input type="number" id="{{ row.input }}" name="{{ row.input }}" value="{{ row.quantity }}" min="0" max="{{ row.max }}" inputmode="numeric" data-price="{{ row.product.price|unlocalize }}"></li>
+    {% endfor %}
+  </ul>
+  <p class="gf-sum" aria-live="polite"><span>Total, GST included</span><span data-sum></span></p>
+</div>

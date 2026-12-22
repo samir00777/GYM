@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Orders · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% if is_staff_view %}{% include "components/page_header.html" with title="Orders" text="Pack what is paid, then hand it over." %}{% else %}{% include "components/page_header.html" with title="My orders" %}{% endif %}
+  {% include "store/_tabs.html" %}
+  <div class="gf-chips mb-4" role="group" aria-label="Show">
+    <a class="gf-chip{% if not status %} is-active{% endif %}" href="?"{% if not status %} aria-current="true"{% endif %}>All</a>
+    {% for value, label in statuses %}<a class="gf-chip{% if value == status %} is-active{% endif %}" href="?status={{ value }}"{% if value == status %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+  </div>
+  {% if orders %}
+  <div class="gf-grid">
+    {% for order in orders %}
+    <article class="gf-card gf-pad gf-static">
+      <h2 class="h3">{{ order.number }}</h2>
+      <p class="gf-muted">{{ order.created_at|date:"j M Y, H:i" }}{% if is_staff_view %} · {% if order.member %}{{ order.member.user }}, {{ order.member.member_code }}{% else %}Visitor{% endif %}{% endif %}</p>
+      <span class="gf-chip {% if order.status == 'PENDING' %}is-warn{% elif order.status == 'CANCELLED' %}is-bad{% else %}is-ok{% endif %}">{{ order.get_status_display }}</span>
+      <ul class="gf-list mt-2">
+        {% for item in order.items.all %}<li><span>{{ item.product.name }} x {{ item.quantity }}</span><span>{{ item.line_total|inr }}</span></li>{% endfor %}
+        {% if order.gift_card_amount %}<li><span>Gift card</span><span>-{{ order.gift_card_amount|inr }}</span></li>{% endif %}
+        <li><strong>Total</strong><strong>{{ order.payable|inr }}</strong></li>
+      </ul>
+      <p class="gf-muted mb-0">{% if order.fulfilment == "DELIVERY" %}Deliver to {{ order.address }}, {{ order.pincode }}{% elif order.fulfilment == "COUNTER" %}Bought at the counter{% if order.pickup_branch %} of {{ order.pickup_branch }}{% endif %}{% else %}Pick up at {{ order.pickup_branch|default:"the gym" }}{% if order.pickup_time %} on {{ order.pickup_time|date:"j M, H:i" }}{% endif %}{% endif %}</p>
+      {% if is_staff_view %}
+      {% if order.status == "PAID" or order.status == "READY" %}
+      <form class="gf-actions" method="post">{% csrf_token %}<input type="hidden" name="order" value="{{ order.pk }}">
+        {% if order.status == "PAID" %}<button class="btn btn-sm btn-primary" name="action" value="ready">{% if order.fulfilment == "DELIVERY" %}Mark as sent{% else %}Mark as ready{% endif %}</button>{% endif %}
+        <button class="btn btn-sm btn-outline-light" name="action" value="completed">{% if order.fulfilment == "DELIVERY" %}Mark as delivered{% else %}Hand over{% endif %}</button>
+      </form>
+      {% endif %}
+      {% elif order.status == "PENDING" %}
+      <form class="gf-actions" method="post" data-confirm="Cancel this order?">{% csrf_token %}<input type="hidden" name="order" value="{{ order.pk }}">
+        {% if order.payment_id %}<a class="btn btn-sm btn-primary" href="{% url 'billing:success' order.payment_id %}">Pay now</a>{% endif %}
+        <button class="btn btn-sm btn-outline-light" name="action" value="cancel">Cancel order</button>
+      </form>
+      <p class="gf-help mb-0">We hold the items for {{ unpaid_minutes }} minutes after you order.</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% include "components/pagination.html" %}
+  {% elif status %}
+  {% include "components/empty_state.html" with text="No orders with this status." url="?" action="Show all orders" %}
+  {% elif is_staff_view %}
+  {% include "components/empty_state.html" with text="Your branch has no orders yet." %}
+  {% else %}
+  {% url 'store:list' as shop_url %}
+  {% include "components/empty_state.html" with text="You have not ordered anything yet." url=shop_url action="Go to the shop" %}
+  {% endif %}
+</div>
+{% endblock %}

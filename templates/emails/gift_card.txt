@@ -1,0 +1,9 @@
+{% load gainz_tags %}{% autoescape off %}Hello,
+
+{% if giver %}{{ giver }} gives you{% else %}You have received{% endif %} a {{ SITE_NAME }} gift card of {{ card.amount|inr }}.
+
+Your code: {{ card.code }}
+Valid until {{ card.expires_on|date:"j F Y" }}
+
+Type the code at the checkout of the {{ SITE_NAME }} store. What you do not spend stays on the card.
+{% endautoescape %}

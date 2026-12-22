@@ -1,0 +1,11 @@
+{% load gainz_tags %}<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#F7F8FA;font-family:Arial,sans-serif;color:#0B0F14">
+  <div style="max-width:520px;margin:0 auto;padding:24px;background:#FFFFFF;border:1px solid #D9DEE5;border-radius:12px">
+    <h1 style="margin:0 0 12px;font-size:20px">A gift card of {{ card.amount|inr }}</h1>
+    <p style="margin:0 0 20px;line-height:1.5">{% if giver %}{{ giver }} gives you{% else %}You have received{% endif %} a {{ SITE_NAME }} gift card.</p>
+    <p style="margin:0 0 20px;padding:16px;background:#EEF1F5;border-radius:10px;font-size:20px;font-weight:bold;text-align:center">{{ card.code }}</p>
+    <p style="margin:0;line-height:1.5">Valid until {{ card.expires_on|date:"j F Y" }}. Type the code at the checkout of the {{ SITE_NAME }} store. What you do not spend stays on the card.</p>
+  </div>
+</body>
+</html>

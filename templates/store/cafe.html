@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Café order · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/store.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Order from the café" text="Choose a time, for example right after your class. Your order is ready then." %}
+  {% include "store/_tabs.html" %}
+  {% if has_products %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <div class="gf-actions"><button class="btn btn-primary">Order and pay</button></div>
+  </form>
+  {% else %}
+  {% url 'store:list' as shop_url %}
+  {% include "components/empty_state.html" with text="The café has nothing to order right now." url=shop_url action="Go to the shop" %}
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/store-forms.js' %}"></script>{% endblock %}

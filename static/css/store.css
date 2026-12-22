@@ -1,0 +1,18 @@
+/* Number boxes per product, on the cafe and point-of-sale forms */
+.gf-items { margin: 0; padding: 0; list-style: none; }
+.gf-items li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .625rem 0; border-top: 1px solid var(--gf-border); }
+.gf-items li:first-child { border-top: 0; }
+.gf-items li[hidden] { display: none; }
+.gf-form .gf-items label { flex: 1; min-width: 0; margin: 0; }
+.gf-form .gf-items input[type=number] { flex: none; width: 84px; }
+.gf-sum { display: flex; justify-content: space-between; gap: 1rem; margin: 1rem 0 0; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.gf-price { font-family: var(--gf-font-head); font-size: 1.75rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.gf-price + s { color: var(--gf-text-muted); }
+.gf-product { display: flex; flex-direction: column; }
+.gf-product form { position: relative; z-index: 2; margin-top: auto; padding-top: 1rem; }
+.gf-qty { display: flex; gap: .5rem; align-items: center; }
+.gf-form.gf-qty input[type=number] { width: 84px; }
+
+/* Every filter is optional, so the labels need not say it */
+.gf-filters label small { display: none; }

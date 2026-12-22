@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Store · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/store.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Store" text="Supplements, clothing and accessories. Pick up at a branch or have it delivered." %}
+  {% include "store/_tabs.html" %}
+  <form class="gf-form gf-card gf-filters gf-static" method="get" hx-get="{% url 'store:list' %}" hx-trigger="change, submit, input delay:400ms from:[name=q]" hx-target="#products" hx-push-url="true">
+    {{ filter_form }}
+    <noscript><div class="gf-field"><button class="btn btn-primary">Filter</button></div></noscript>
+  </form>
+  <div id="products">{% include "store/_products.html" %}</div>
+</div>
+{% endblock %}

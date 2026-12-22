@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load gainz_tags static %}
+{% block title %}Checkout · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/store.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Checkout" text="We hold your items for 30 minutes while you pay." %}
+  {% include "store/_tabs.html" %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+        {% csrf_token %}
+        {{ form }}
+        <div class="gf-actions"><button class="btn btn-primary">Order and pay</button><a class="btn btn-link" href="{% url 'store:cart' %}">Back to cart</a></div>
+      </form>
+    </div>
+    <section class="col-lg-5" aria-labelledby="summary">
+      <div class="gf-card gf-pad gf-static">
+        <h2 id="summary">Your order</h2>
+        <ul class="gf-list">{% for item in items %}<li><span>{{ item.product.name }} x {{ item.quantity }}</span><span>{{ item.subtotal|inr }}</span></li>{% endfor %}</ul>
+        <p class="gf-sum"><span>Total, GST included</span><span>{{ total|inr }}</span></p>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/store-forms.js' %}"></script>{% endblock %}

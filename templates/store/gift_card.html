@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Gift cards · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Gift cards" text="Good for anything in the store, for one year. The code goes out by email." %}
+  {% include "store/_tabs.html" %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <div class="gf-actions"><button class="btn btn-primary">Buy this gift card</button></div>
+  </form>
+  {% if cards %}
+  <section class="mt-5" aria-labelledby="mine">
+    <h2 id="mine" class="mb-3">Cards you bought</h2>
+    <div class="gf-card gf-pad gf-static"><ul class="gf-list">
+      {% for card in cards %}
+      <li><div><strong>{{ card.amount|inr }}</strong> for {{ card.recipient_email }}<br><small class="gf-muted">Code {{ card.code }}, valid until {{ card.expires_on|date:"j M Y" }}</small></div><span class="gf-chip">{% if card.balance %}{{ card.balance|inr }} left{% else %}Used up{% endif %}</span></li>
+      {% endfor %}
+    </ul></div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

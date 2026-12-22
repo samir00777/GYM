@@ -1,0 +1,1 @@
+{% load gainz_tags %}<div class="d-flex flex-wrap align-items-baseline gap-2"><span class="gf-price">{{ product.price|inr }}</span>{% if product.discount_percent %}<s><span class="visually-hidden">MRP </span>{{ product.mrp|inr }}</s><span class="gf-chip is-ok">{{ product.discount_percent }}% off</span>{% endif %}</div>

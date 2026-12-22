@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load gainz_tags static %}
+{% block title %}Point of sale · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/store.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Point of sale" text="Cash is booked as paid straight away. UPI and card open the pay page." %}
+  {% include "store/_tabs.html" %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      {% if form.items.field.products %}
+      <div class="gf-form mb-3"><label for="find">Find a product</label><input id="find" type="search" data-items-search></div>
+      <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+        {% csrf_token %}
+        {{ form }}
+        <div class="gf-actions"><button class="btn btn-primary">Save sale</button></div>
+      </form>
+      {% else %}
+      {% include "components/empty_state.html" with text="No product is in stock. An admin can add stock." %}
+      {% endif %}
+    </div>
+    <section class="col-lg-5" aria-labelledby="sales">
+      <div class="gf-card gf-pad gf-static">
+        <h2 id="sales">Last sales today</h2>
+        {% if sales %}
+        <ul class="gf-list">{% for sale in sales %}<li><div><strong>{{ sale.number }}</strong><br><small class="gf-muted">{{ sale.created_at|date:"H:i" }}, {% if sale.member %}{{ sale.member.user }}{% else %}visitor{% endif %}</small></div><span>{{ sale.total|inr }}{% if sale.payment_id %} · <a href="{% url 'billing:success' sale.payment_id %}">Receipt<span class="visually-hidden"> of {{ sale.number }}</span></a>{% endif %}</span></li>{% endfor %}</ul>
+        {% else %}
+        <p class="gf-muted mb-0">Nothing sold at the counter yet today.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/store-forms.js' %}"></script>{% endblock %}

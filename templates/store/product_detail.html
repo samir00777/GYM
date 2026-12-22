@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load gainz_tags static %}
+{% block title %}{{ product.name }} · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ product.description|default:product.name|truncatechars:150 }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/store.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title=product.name %}
+  {% include "store/_tabs.html" %}
+  <div class="row g-4">
+    {% if product.image %}<div class="col-lg-6"><img class="gf-card-img rounded-4" src="{{ product.image.url }}" alt="{{ product.name }}"></div>{% endif %}
+    <div class="col-lg-6">
+      <div class="gf-card gf-pad gf-static">
+        <div class="gf-chips mb-3"><span class="gf-chip">{{ product.category }}</span>{% if product.stock > 5 %}<span class="gf-chip is-ok">In stock</span>{% elif product.stock %}<span class="gf-chip is-warn">Only {{ product.stock }} left</span>{% else %}<span class="gf-chip is-bad">Sold out</span>{% endif %}</div>
+        {% include "store/_price.html" %}
+        <p class="gf-help">Includes {{ product.gst_percent|floatformat }}% GST.</p>
+        {% if product.description %}<div class="mt-3">{{ product.description|linebreaks }}</div>{% endif %}
+        {% if not can_shop %}
+        <p class="gf-muted mb-0">Trainers and staff buy at the counter.</p>
+        {% elif product.is_cafe_item %}
+        {% if product.stock %}<a class="btn btn-primary" href="{% url 'store:cafe' %}?product={{ product.pk }}">Order for pick-up</a>{% endif %}
+        {% elif product.stock %}
+        <form class="gf-form gf-qty mt-3" method="post" action="{% url 'store:add_to_cart' %}" hx-post="{% url 'store:add_to_cart' %}" hx-swap="none" novalidate>
+          {% csrf_token %}{{ form.product }}
+          <label class="visually-hidden" for="{{ form.quantity.id_for_label }}">Quantity</label>{{ form.quantity }}
+          <button class="btn btn-primary">Add to cart</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% if related %}
+  <section class="mt-5" aria-labelledby="related">
+    <h2 id="related" class="mb-3">More in {{ product.category }}</h2>
+    <div class="gf-grid">
+      {% for other in related %}
+      <article class="gf-card gf-pad position-relative"><h3><a class="stretched-link" href="{{ other.get_absolute_url }}">{{ other.name }}</a></h3>{% include "store/_price.html" with product=other %}</article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
