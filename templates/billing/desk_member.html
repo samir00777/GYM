@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title=page_title text="Enter the member code from their app. The person needs an account first." %}
+  <form class="gf-form gf-card gf-pad gf-static" method="get">
+    {% for name, value in request.GET.items %}{% if name != "member" %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}{% endfor %}
+    <div class="gf-field"><label for="member">Member code</label><input id="member" name="member" required placeholder="GF-000123" autocomplete="off"></div>
+    <div class="gf-actions"><button class="btn btn-primary">{{ submit }}</button></div>
+  </form>
+</div>
+{% endblock %}

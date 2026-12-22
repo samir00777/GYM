@@ -1,0 +1,8 @@
+{% load gainz_tags %}Hello {{ payment.member.user.first_name|default:"there" }},
+
+We received {{ payment.amount|inr }} for {{ description|safe }}.
+Your invoice {{ invoice.number }} is attached to this email.
+{% if payment.gateway == "dummy" %}
+This was a test payment. No money was taken.
+{% endif %}
+{{ SITE_NAME|safe }}

@@ -1,1 +1,123 @@
-"""Plans, payments and membership changes: admin site. Built in week 8."""
+from django.contrib import admin
+
+from .models import (
+    ClassPack,
+    Coupon,
+    CreditWallet,
+    Invoice,
+    MembershipPlan,
+    MembershipTransfer,
+    Payment,
+    Referral,
+    Subscription,
+)
+
+MEMBER_SEARCH = ("member__member_code", "member__user__email")
+
+
+@admin.register(MembershipPlan)
+class MembershipPlanAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "tier",
+        "plan_type",
+        "duration_months",
+        "price",
+        "price_with_gst",
+        "access_scope",
+        "is_popular",
+        "is_active",
+    )
+    list_filter = ("is_active", "tier", "plan_type", "duration_months")
+    search_fields = ("name",)
+    prepopulated_fields = {"slug": ("name",)}
+
+
+@admin.register(Subscription)
+class SubscriptionAdmin(admin.ModelAdmin):
+    list_display = ("member", "plan", "branch", "start_date", "end_date", "status")
+    list_filter = ("status", "branch", "plan")
+    search_fields = MEMBER_SEARCH
+    list_select_related = ("member__user", "plan", "branch")
+    raw_id_fields = ("member", "payer", "payment")
+    date_hierarchy = "end_date"
+
+
+@admin.register(Coupon)
+class CouponAdmin(admin.ModelAdmin):
+    list_display = (
+        "code",
+        "discount_type",
+        "value",
+        "valid_from",
+        "valid_to",
+        "used_count",
+        "max_uses",
+    )
+    list_filter = ("discount_type", "valid_to")
+    search_fields = ("code",)
+    filter_horizontal = ("plans",)
+    readonly_fields = ("used_count",)
+
+
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "member",
+        "purpose",
+        "amount",
+        "method",
+        "status",
+        "branch",
+        "paid_at",
+    )
+    list_filter = ("status", "purpose", "method", "gateway", "branch")
+    search_fields = (*MEMBER_SEARCH, "gateway_order_id", "gateway_payment_id")
+    list_select_related = ("member__user", "branch")
+    raw_id_fields = ("member", "coupon", "class_pack")
+    date_hierarchy = "created_at"
+
+
+@admin.register(Invoice)
+class InvoiceAdmin(admin.ModelAdmin):
+    list_display = ("number", "payment", "taxable_amount", "gst_amount", "created_at")
+    list_filter = ("created_at", "payment__purpose")
+    search_fields = ("number", "payment__member__user__email")
+    list_select_related = ("payment",)
+    raw_id_fields = ("payment",)
+    readonly_fields = ("number", "pdf")
+
+
+@admin.register(ClassPack)
+class ClassPackAdmin(admin.ModelAdmin):
+    list_display = ("name", "credits", "price", "validity_days", "is_active")
+    list_filter = ("is_active",)
+    search_fields = ("name",)
+
+
+@admin.register(CreditWallet)
+class CreditWalletAdmin(admin.ModelAdmin):
+    list_display = ("member", "balance", "expires_on")
+    list_filter = ("expires_on",)
+    search_fields = MEMBER_SEARCH
+    list_select_related = ("member__user",)
+    raw_id_fields = ("member",)
+
+
+@admin.register(Referral)
+class ReferralAdmin(admin.ModelAdmin):
+    list_display = ("referrer", "referred", "reward_given", "created_at")
+    list_filter = ("reward_given",)
+    search_fields = ("referrer__user__email", "referred__user__email")
+    list_select_related = ("referrer__user", "referred__user")
+    raw_id_fields = ("referrer", "referred")
+
+
+@admin.register(MembershipTransfer)
+class MembershipTransferAdmin(admin.ModelAdmin):
+    list_display = ("subscription", "to_email", "fee", "status", "created_at")
+    list_filter = ("status",)
+    search_fields = ("to_email", "subscription__member__user__email")
+    list_select_related = ("subscription__member__user", "subscription__plan")
+    raw_id_fields = ("subscription", "payment")

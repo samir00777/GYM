@@ -359,9 +359,9 @@ class Invoice(TimeStampedModel):
         super().save(*args, **kwargs)
 
     def generate_number(self):
-        """Next number of this financial year's series, for example GF/2026-27/0001."""
-        today = timezone.localdate()
-        year = today.year if today.month >= 4 else today.year - 1
+        """Next number in the series of its financial year, for example GF/2026-27/0001."""
+        day = timezone.localdate(self.payment.paid_at)
+        year = day.year if day.month >= 4 else day.year - 1
         prefix = f"GF/{year}-{(year + 1) % 100:02d}/"
         numbers = Invoice.objects.filter(number__startswith=prefix).values_list(
             "number", flat=True
@@ -461,7 +461,16 @@ class MembershipTransfer(TimeStampedModel):
         Subscription, on_delete=models.CASCADE, related_name="transfers"
     )
     to_email = models.EmailField()
-    fee = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal("500"))
+    fee = models.DecimalField(
+        max_digits=8, decimal_places=2, default=Decimal("500"), help_text="Before GST"
+    )
+    payment = models.OneToOneField(
+        Payment,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="transfer",
+    )
     status = models.CharField(
         max_length=10, choices=Status.choices, default=Status.REQUESTED
     )

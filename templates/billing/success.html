@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static gainz_tags %}
+{% block title %}Payment received · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow text-center"{% if is_new %} data-celebrate{% endif %}>
+  {% include "components/check_mark.html" %}
+  <h1>{% if payment.status == "REFUNDED" %}Payment refunded{% else %}Payment received{% endif %}</h1>
+  <p>{{ payment.amount|inr }} for {{ description }}</p>
+  <p class="gf-muted">Paid by {{ payment.get_method_display }} on {{ payment.paid_at|date:"j M Y, g:i A" }}.{% if payment.gateway == "dummy" %} This was a test payment, no money was taken.{% endif %}{% if at_desk and payment.member %} Member: {{ payment.member.user }}, {{ payment.member.member_code }}.{% endif %}</p>
+  <div class="gf-actions justify-content-center">
+    {% if at_desk %}{% if payment.purpose == "PT" and payment.pt_purchase %}<a class="btn btn-primary" href="{% url 'training:session_request' payment.pt_purchase.pk %}">Book the first session</a>{% else %}<a class="btn btn-primary" href="{% url 'billing:plans' %}">Sell something else</a>{% endif %}
+    {% elif payment.purpose == "CLASS_PACK" %}<a class="btn btn-primary" href="{% url 'classes:schedule' %}">Book a class</a>
+    {% elif payment.purpose == "PT" %}<a class="btn btn-primary" href="{% url 'training:sessions' %}">Book your sessions</a>
+    {% elif payment.purpose == "STORE" or payment.purpose == "GIFT_CARD" %}<a class="btn btn-primary" href="{% url 'store:orders' %}">See your orders</a>
+    {% else %}<a class="btn btn-primary" href="{% url 'billing:subscription' %}">Go to my membership</a>{% endif %}
+    {% if invoice %}<a class="btn btn-outline-light" href="{% url 'billing:invoice' invoice.pk %}">Download invoice {{ invoice.number }}</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

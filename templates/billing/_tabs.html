@@ -1,0 +1,5 @@
+{% load gainz_tags %}{% if user.is_authenticated and user.is_member %}
+<nav class="gf-tabs" aria-label="Membership">
+  <a class="{% active_link 'billing:subscription' 'billing:transfer' %}" href="{% url 'billing:subscription' %}">My membership</a>
+  <a class="{% active_link 'billing:plans' 'billing:checkout' %}" href="{% url 'billing:plans' %}">Plans and class packs</a>
+</nav>{% endif %}

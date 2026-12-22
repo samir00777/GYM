@@ -1,40 +1,492 @@
-"""Placeholder, replaced by the app builder."""
+from datetime import timedelta
 
-from django.contrib.syndication.views import Feed
-from django.views.generic import View
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
+from django.utils import timezone
+from django.utils.functional import cached_property
+from django.views.generic import (
+    DetailView,
+    FormView,
+    ListView,
+    TemplateView,
+    View,
+)
 
+from apps.core.mixins import MemberRequiredMixin, RoleRequiredMixin
 
-class PlanListView(View):
-    pass
+from . import services
+from .forms import (
+    CancelForm,
+    CheckoutForm,
+    CoveredMemberForm,
+    FreezeForm,
+    TransferForm,
+)
+from .models import ClassPack, Invoice, MembershipPlan, Payment, Subscription
 
-
-class CheckoutView(View):
-    pass
-
-
-class PaymentCallbackView(View):
-    pass
-
-
-class PaymentSuccessView(View):
-    pass
-
-
-class MySubscriptionView(View):
-    pass
-
-
-class FreezeMembershipView(View):
-    pass
-
-
-class TransferMembershipView(View):
-    pass
-
-
-class CancelMembershipView(View):
-    pass
+BUYERS = ("MEMBER", "FRONT_DESK", "BRANCH_MANAGER", "ADMIN")
+YEAR = 12
 
 
-class InvoiceDownloadView(View):
-    pass
+class PlanListView(ListView):
+    template_name = "billing/plans.html"
+    context_object_name = "plans"
+
+    @cached_property
+    def period(self):
+        period = self.request.GET.get("period")
+        if period in ("monthly", "yearly"):
+            return period
+        yearly = MembershipPlan.objects.filter(is_active=True, duration_months__gte=12)
+        return "yearly" if yearly.exists() else "monthly"
+
+    def get_queryset(self):
+        plans = MembershipPlan.objects.filter(is_active=True)
+        if self.period == "yearly":
+            return plans.filter(duration_months__gte=YEAR)
+        return plans.filter(duration_months__lt=YEAR)
+
+    def get_context_data(self, **kwargs):
+        user = self.request.user
+        return super().get_context_data(
+            period=self.period,
+            packs=[
+                (pack, services.quote_pack(pack).total)
+                for pack in ClassPack.objects.filter(is_active=True)
+            ],
+            has_guest_passes=any(plan.guest_passes for plan in self.object_list),
+            can_buy=not user.is_authenticated or user.role in BUYERS,
+            **kwargs,
+        )
+
+
+class CheckoutView(RoleRequiredMixin, FormView):
+    """?plan=<slug or id>, ?pack=<id> or ?renew=<id>; staff add ?member=GF-000123."""
+
+    allowed_roles = BUYERS
+    form_class = CheckoutForm
+    template_name = "billing/checkout.html"
+
+    @cached_property
+    def at_desk(self):
+        return self.request.user.is_staff_role()
+
+    @cached_property
+    def member(self):
+        if self.at_desk:
+            return services.desk_member(self.request.user, self.request.GET["member"])
+        return self.request.user.member_profile
+
+    @cached_property
+    def pack(self):
+        pk = self.request.GET.get("pack")
+        if not pk:
+            return None
+        if not pk.isdigit():
+            raise Http404("There is no such class pack.")
+        return get_object_or_404(ClassPack, pk=pk, is_active=True)
+
+    @cached_property
+    def renewal(self):
+        """An unpaid renewal that the daily command prepared for this member."""
+        pk = self.request.GET.get("renew", "")
+        if not pk.isdigit():
+            return None
+        return get_object_or_404(
+            self.member.subscriptions.select_related("plan"),
+            pk=pk,
+            status=Subscription.Status.PENDING,
+            payment=None,
+        )
+
+    def get(self, request, *args, **kwargs):
+        if self.at_desk and not request.GET.get("member"):
+            return render(
+                request,
+                "billing/desk_member.html",
+                {"page_title": "Sell to a member", "submit": "Open checkout"},
+            )
+        if request.headers.get("HX-Request"):
+            return render(request, "billing/_summary.html", self._summary())
+        return super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        if self.at_desk and not request.GET.get("member"):
+            return redirect("billing:checkout")
+        return super().post(request, *args, **kwargs)
+
+    def _chosen_plan(self):
+        plans = MembershipPlan.objects.filter(is_active=True)
+        value = self.request.POST.get("plan") or self.request.GET.get("plan") or ""
+        if value.isdigit():
+            plan = plans.filter(pk=value).first()
+        else:
+            plan = plans.filter(slug=value).first()
+        if plan is None and self.renewal:
+            plan = self.renewal.plan
+        return plan or plans.filter(is_popular=True).first() or plans.first()
+
+    def _summary(self):
+        if self.pack:
+            return {"quote": services.quote_pack(self.pack), "pack": self.pack}
+        plan, coupon, error = self._chosen_plan(), None, ""
+        code = self.request.POST.get("coupon_code") or self.request.GET.get(
+            "coupon_code"
+        )
+        try:
+            coupon = services.find_coupon(code, plan)
+        except ValidationError as problem:
+            error = problem.message
+        return {
+            "plan": plan,
+            "quote": services.quote_plan(plan, self.member, coupon) if plan else None,
+            "coupon": coupon,
+            "coupon_error": error,
+        }
+
+    def get_initial(self):
+        if self.pack:
+            return {"method": Payment.Method.UPI}
+        start = self.renewal.start_date if self.renewal else None
+        return {
+            "plan": self._chosen_plan(),
+            "branch": self.member.branch,
+            "start_date": max(
+                start or timezone.localdate(), services.next_start_date(self.member)
+            ),
+            "method": Payment.Method.UPI,
+        }
+
+    def get_form_kwargs(self):
+        return {
+            **super().get_form_kwargs(),
+            "member": self.member,
+            "at_desk": self.at_desk,
+            "pack": self.pack,
+        }
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            at_desk=self.at_desk, member=self.member, **self._summary(), **kwargs
+        )
+
+    def form_valid(self, form):
+        data = form.cleaned_data
+        try:
+            if self.pack:
+                payment = services.start_pack_purchase(
+                    self.member, self.pack, method=data["method"]
+                )
+            else:
+                payment = services.start_membership(
+                    self.member,
+                    data["plan"],
+                    data["branch"],
+                    data["start_date"],
+                    coupon_code=data["coupon_code"],
+                    method=data["method"],
+                    replaces=self.renewal,
+                )
+        except ValidationError as error:
+            form.add_error(None, error)
+            return self.form_invalid(form)
+        if payment.method == Payment.Method.CASH:
+            services.settle_cash(payment)
+        return services.payment_page(self.request, payment)
+
+
+class PaymentCallbackView(RoleRequiredMixin, View):
+    """The pay page posts the gateway's answer here. Posting twice is harmless."""
+
+    allowed_roles = BUYERS
+    http_method_names = ["post"]
+
+    def post(self, request):
+        order_id = request.POST.get("order_id", "")
+        payment = get_object_or_404(
+            services.payments_for(request.user).exclude(gateway_order_id=""),
+            gateway_order_id=order_id,
+        )
+        if not services.confirm_payment(payment, request.POST):
+            messages.error(
+                request,
+                "The payment did not go through. Try again, or pay at the front desk.",
+            )
+        return redirect("billing:success", pk=payment.pk)
+
+
+class PaymentSuccessView(RoleRequiredMixin, DetailView):
+    """The receipt. A payment that is still open shows the pay page again."""
+
+    allowed_roles = BUYERS
+    template_name = "billing/success.html"
+    context_object_name = "payment"
+
+    def get_queryset(self):
+        return services.payments_for(self.request.user)
+
+    def get(self, request, *args, **kwargs):
+        payment = self.get_object()
+        if payment.status in (Payment.Status.CREATED, Payment.Status.FAILED):
+            return services.payment_page(request, payment)
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        paid_at = self.object.paid_at
+        return super().get_context_data(
+            description=services.describe_payment(self.object),
+            invoice=getattr(self.object, "invoice", None),
+            is_new=bool(paid_at and paid_at > timezone.now() - timedelta(minutes=2)),
+            at_desk=self.request.user.is_staff_role(),
+            **kwargs,
+        )
+
+
+class MySubscriptionView(MemberRequiredMixin, TemplateView):
+    """Everything about the member's plan, credits, referrals and payments."""
+
+    template_name = "billing/subscription.html"
+
+    @cached_property
+    def member(self):
+        return self.request.user.member_profile
+
+    def get_context_data(self, **kwargs):
+        member, today = self.member, timezone.localdate()
+        subscription = member.active_subscription()
+        others = member.subscriptions.select_related("plan", "branch", "payer")
+        context = {
+            "member": member,
+            "subscription": subscription,
+            "upcoming": others.filter(
+                status=Subscription.Status.ACTIVE, start_date__gt=today
+            ).order_by("start_date"),
+            "renewals": others.filter(
+                status=Subscription.Status.PENDING, payment=None
+            ).order_by("start_date"),
+            "wallet": getattr(member, "credit_wallet", None),
+            "referrals": member.referrals_made.count(),
+            "rewards": member.referrals_made.filter(reward_given=True).count(),
+            "reward_days": services.REFERRAL_FREE_DAYS,
+            "reward_credits": services.REFERRAL_CREDITS,
+            "signup_link": self.request.build_absolute_uri(
+                f"{reverse('accounts:signup')}?ref={member.referral_code}"
+            ),
+            "page_obj": Paginator(
+                services.payments_for(self.request.user).exclude(
+                    status__in=[Payment.Status.CREATED, Payment.Status.FAILED]
+                ),
+                12,
+            ).get_page(self.request.GET.get("page")),
+        }
+        if subscription:
+            length = (subscription.end_date - subscription.start_date).days or 1
+            plan = subscription.plan
+            context |= {
+                "is_owner": services.is_owner(subscription),
+                "days_percent": min(
+                    100, round(subscription.days_left() * 100 / length)
+                ),
+                "freeze_left": max(
+                    0, plan.freeze_days_allowed - subscription.freeze_days_used
+                ),
+                "covered": services.covered_subscriptions(subscription),
+                "covered_form": CoveredMemberForm(),
+            }
+        else:
+            context["last"] = (
+                others.exclude(status=Subscription.Status.PENDING)
+                .order_by("-end_date")
+                .first()
+            )
+        return super().get_context_data(**(context | kwargs))
+
+    def post(self, request):
+        """Resume, renewal reminder, and people on a shared plan."""
+        subscription = self.member.active_subscription()
+        if subscription is None:
+            raise Http404("There is no running membership.")
+        action = request.POST.get("action")
+        try:
+            if action == "resume":
+                services.resume_membership(subscription)
+                messages.success(request, "Your membership is active again.")
+            elif action == "auto_renew" and services.is_owner(subscription):
+                subscription.auto_renew = not subscription.auto_renew
+                subscription.save(update_fields=["auto_renew", "updated_at"])
+                messages.success(
+                    request,
+                    (
+                        "We will prepare your renewal a week before the end."
+                        if subscription.auto_renew
+                        else "We will not prepare a renewal."
+                    ),
+                )
+            elif action == "add_member":
+                form = CoveredMemberForm(request.POST)
+                if not form.is_valid():
+                    return self.render_to_response(
+                        self.get_context_data(covered_form=form)
+                    )
+                try:
+                    services.add_covered_member(
+                        subscription, form.cleaned_data["email"]
+                    )
+                except ValidationError as error:
+                    form.add_error("email", error)
+                    return self.render_to_response(
+                        self.get_context_data(covered_form=form)
+                    )
+                messages.success(request, "They are on your plan now.")
+            elif action == "remove_member" and services.is_owner(subscription):
+                pk = request.POST.get("covered", "")
+                if not pk.isdigit():
+                    raise Http404("There is no such person on this plan.")
+                services.remove_covered_member(subscription, pk)
+                messages.success(request, "They are off your plan.")
+            else:
+                raise Http404("There is no such action.")
+        except Subscription.DoesNotExist as error:
+            raise Http404("There is no such person on this plan.") from error
+        except ValidationError as error:
+            messages.error(request, error.message)
+        return redirect("billing:subscription")
+
+
+class MembershipChangeMixin(MemberRequiredMixin):
+    """Freeze, transfer and cancel: only for the payer of a running membership."""
+
+    template_name = "components/form_page.html"
+    success_url = reverse_lazy("billing:subscription")
+    needs_active = True
+
+    @cached_property
+    def subscription(self):
+        return self.request.user.member_profile.active_subscription()
+
+    def dispatch(self, request, *args, **kwargs):
+        user = request.user
+        if user.is_authenticated and user.role == "MEMBER":
+            problem = self.why_not()
+            if problem:
+                messages.error(request, problem)
+                return redirect(self.success_url)
+        return super().dispatch(request, *args, **kwargs)
+
+    def why_not(self):
+        subscription = self.subscription
+        if subscription is None:
+            return "You have no running membership."
+        if not services.is_owner(subscription):
+            return "Only the person who pays for this plan can change it."
+        if self.needs_active and subscription.status != Subscription.Status.ACTIVE:
+            return "Your membership is frozen. Resume it first."
+        return ""
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(cancel_url=self.success_url, **kwargs)
+
+
+class FreezeMembershipView(MembershipChangeMixin, FormView):
+    form_class = FreezeForm
+    extra_context = {
+        "page_title": "Freeze your membership",
+        "page_text": "You cannot check in during a freeze. The end date moves back by "
+        "the same number of days, also for the people on your plan. Classes booked "
+        "in that time are cancelled.",
+        "submit_label": "Freeze membership",
+    }
+
+    def why_not(self):
+        problem = super().why_not()
+        if problem:
+            return problem
+        plan = self.subscription.plan
+        if self.subscription.freeze_days_used >= plan.freeze_days_allowed:
+            return (
+                "You have used all your freeze days."
+                if plan.freeze_days_allowed
+                else "This plan has no freeze days."
+            )
+        return ""
+
+    def get_initial(self):
+        return {"start_date": timezone.localdate()}
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "subscription": self.subscription}
+
+    def form_valid(self, form):
+        start, days = form.cleaned_data["start_date"], form.cleaned_data["days"]
+        try:
+            services.freeze_membership(self.subscription, start, days)
+        except ValidationError as error:
+            form.add_error(None, error)
+            return self.form_invalid(form)
+        messages.success(
+            self.request,
+            f"Frozen from {start:%d %b %Y} for {days} day{'' if days == 1 else 's'}.",
+        )
+        return super().form_valid(form)
+
+
+class TransferMembershipView(MembershipChangeMixin, FormView):
+    form_class = TransferForm
+    template_name = "billing/transfer.html"
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "subscription": self.subscription}
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            subscription=self.subscription,
+            quote=services.transfer_quote(self.subscription),
+            **kwargs,
+        )
+
+    def form_valid(self, form):
+        try:
+            transfer = services.request_transfer(
+                self.subscription, form.cleaned_data["to_email"]
+            )
+        except ValidationError as error:
+            form.add_error(None, error)
+            return self.form_invalid(form)
+        return services.payment_page(self.request, transfer.payment)
+
+
+class CancelMembershipView(MembershipChangeMixin, FormView):
+    form_class = CancelForm
+    needs_active = False
+    extra_context = {
+        "page_title": "Cancel your membership",
+        "page_text": "Your access ends today, also for the people on your plan, and "
+        "your booked classes are cancelled. If you only need a break, freeze it.",
+        "submit_label": "Cancel membership",
+    }
+
+    def form_valid(self, form):
+        services.cancel_membership(self.subscription, form.cleaned_data["reason"])
+        messages.success(self.request, "Your membership is cancelled.")
+        return super().form_valid(form)
+
+
+class InvoiceDownloadView(RoleRequiredMixin, View):
+    allowed_roles = BUYERS
+
+    def get(self, request, pk):
+        invoice = get_object_or_404(
+            Invoice.objects.select_related("payment__member__user", "payment__branch"),
+            pk=pk,
+            payment__in=services.payments_for(request.user),
+        )
+        response = HttpResponse(
+            services.invoice_pdf(invoice), content_type="application/pdf"
+        )
+        name = services.invoice_filename(invoice)
+        response["Content-Disposition"] = f'attachment; filename="{name}"'
+        return response

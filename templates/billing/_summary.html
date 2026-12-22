@@ -1,0 +1,14 @@
+{% load gainz_tags %}
+{% if quote %}
+<h2>{% if pack %}{{ pack.name }}{% else %}{{ plan.name }}{% endif %}</h2>
+<dl class="gf-total">
+  <dt>Price</dt><dd>{{ quote.price|inr }}</dd>
+  {% if quote.discount %}<dt>Coupon {{ coupon.code }}</dt><dd>-{{ quote.discount|inr }}</dd>{% endif %}
+  {% if quote.joining_fee %}<dt>Joining fee, first time only</dt><dd>{{ quote.joining_fee|inr }}</dd>{% endif %}
+  <dt>GST {% if pack %}{{ pack.gst_percent|floatformat }}{% else %}{{ plan.gst_percent|floatformat }}{% endif %}%</dt><dd>{{ quote.gst|inr }}</dd>
+  <dt class="is-sum">To pay</dt><dd class="is-sum">{{ quote.total|inr }}</dd>
+</dl>
+{% if coupon_error %}<p class="gf-notice mt-3 mb-0">{{ coupon_error }}</p>{% endif %}
+{% if plan.max_members > 1 %}<p class="gf-muted mt-3 mb-0">Covers {{ plan.max_members }} people. Add the others on the membership page after you pay.</p>{% endif %}
+{% if plan.plan_type == "STUDENT" %}<p class="gf-muted mt-3 mb-0">Bring a valid student ID to the front desk on the first visit.</p>{% endif %}
+{% else %}<p class="mb-0">No plan is on sale right now.</p>{% endif %}
