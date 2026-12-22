@@ -1,3 +1,5 @@
+import os
+
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage
 from django.core.validators import MinValueValidator
@@ -6,11 +8,24 @@ from django.urls import reverse
 from django.utils import timezone
 
 
+class PrivateStorage(FileSystemStorage):
+    """Files outside MEDIA_ROOT, with addresses that go through ProtectedMediaView."""
+
+    @property
+    def base_location(self):
+        return settings.PRIVATE_MEDIA_ROOT
+
+    @property
+    def location(self):
+        return os.path.abspath(self.base_location)
+
+    @property
+    def base_url(self):
+        return "/private-media/"
+
+
 def private_storage():
-    """Storage for files only ProtectedMediaView may serve."""
-    return FileSystemStorage(
-        location=settings.PRIVATE_MEDIA_ROOT, base_url="/private-media/"
-    )
+    return PrivateStorage()
 
 
 class TimeStampedModel(models.Model):

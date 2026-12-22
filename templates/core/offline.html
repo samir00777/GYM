@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}You are offline · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow text-center">
+  <h1>You are offline</h1>
+  <p class="gf-muted">This page needs a connection. Sets you logged are saved on this phone and will be sent when you are back online.</p>
+  <button class="btn btn-primary" type="button" onclick="location.reload()">Try again</button>
+</div>
+{% endblock %}

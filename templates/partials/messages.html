@@ -1,6 +1,6 @@
 <div class="toast-container position-fixed top-0 end-0 p-3 gf-toasts" id="toasts" aria-live="polite">
   {% for message in messages %}
-  <div class="toast show" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}" data-bs-delay="4000">
+  <div class="toast show" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}" data-bs-delay="{% if message.level_tag == 'error' %}9000{% else %}4000{% endif %}">
     <div class="toast-body gf-toast-{{ message.level_tag }}">{{ message }}</div>
   </div>
   {% endfor %}

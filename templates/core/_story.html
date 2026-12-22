@@ -1,0 +1,10 @@
+<article class="gf-card gf-pad gf-static h-100">
+  <div class="row g-3">
+    {% if story.before_image and story.after_image %}<div class="col-sm-5">{% include "components/before_after.html" with before=story.before_image.url after=story.after_image.url %}</div>{% endif %}
+    <div class="col">
+      <h3>{{ story.name }}</h3>
+      <div class="gf-chips mb-3">{% if story.kg_change %}<span class="gf-chip">{% if story.kg_change > 0 %}+{% endif %}{{ story.kg_change|floatformat }} kg</span>{% endif %}{% if story.months %}<span class="gf-chip">{{ story.months }} month{{ story.months|pluralize }}</span>{% endif %}</div>
+      <p class="mb-0">{{ story.story }}</p>
+    </div>
+  </div>
+</article>

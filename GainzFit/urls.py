@@ -1,10 +1,30 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.contrib.sitemaps import GenericSitemap
+from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
+
+from apps.blog.views import ArticleSitemap
+from apps.core.models import Branch
+from apps.programs.models import Program
+from apps.trainers.models import TrainerProfile
+
+sitemaps = {
+    "articles": ArticleSitemap,
+    "branches": GenericSitemap({"queryset": Branch.objects.all()}),
+    "programs": GenericSitemap(
+        {"queryset": Program.objects.filter(is_published=True, generated_for=None)}
+    ),
+    "trainers": GenericSitemap(
+        {"queryset": TrainerProfile.objects.filter(user__is_active=True)}
+    ),
+}
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("i18n/", include("django.conf.urls.i18n")),
+    path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
     path("", include("apps.core.urls")),
     path("accounts/", include("apps.accounts.urls")),
     path("members/", include("apps.members.urls")),
@@ -28,6 +48,10 @@ urlpatterns = [
     path("notifications/", include("apps.notifications.urls")),
     path("tools/", include("apps.tools.urls")),
 ]
+
+handler403 = "apps.core.views.custom_403"
+handler404 = "apps.core.views.custom_404"
+handler500 = "apps.core.views.custom_500"
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

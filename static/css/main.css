@@ -51,7 +51,6 @@ main:focus { outline: none; }
 .gf-navbar .nav-link { color: var(--gf-text-muted); font-weight: 500; padding: .75rem; }
 .gf-navbar .nav-link:hover, .gf-navbar .nav-link.active { color: var(--gf-text); }
 .gf-navbar .navbar-toggler { min-width: 48px; min-height: 44px; border-color: var(--gf-border); }
-.gf-soon { font-size: .75rem; font-weight: 400; color: var(--gf-text-muted); white-space: nowrap; }
 
 /* Buttons */
 .btn { border-radius: 12px; font-weight: 600; transition: transform .2s, box-shadow .2s, background-color .2s; }
@@ -108,7 +107,6 @@ main:focus { outline: none; }
 .gf-footer-title { font-size: 1.375rem; margin-bottom: .75rem; }
 .gf-footer li a { display: inline-block; padding: .375rem 0; color: var(--gf-text); text-decoration: none; }
 .gf-footer li a:hover { text-decoration: underline; }
-.gf-copyright { margin: 2.5rem 0 0; font-size: .875rem; }
 
 /* Page frame */
 .gf-page { padding-top: 7.5rem; padding-bottom: 4rem; }
@@ -269,6 +267,38 @@ a.gf-chip:hover { border-color: var(--gf-text-muted); color: var(--gf-text); }
 @media (max-width: 991px) { .has-tabbar { padding-bottom: 64px; } }
 [data-bs-theme="light"] .gf-brand span, [data-bs-theme="light"] .gf-tabbar a.active svg { color: #5F7A00; stroke: #5F7A00; }
 [data-bs-theme="light"] .gf-gauge .fill { stroke: var(--level); }
+
+/* Public pages */
+.gf-band { background: var(--gf-surface); border-block: 1px solid var(--gf-border); }
+.gf-band .gf-card { background: var(--gf-bg); }
+.gf-measure { max-width: 42rem; }
+.gf-banner { width: 100%; height: clamp(200px, 36vw, 420px); margin-bottom: 2rem; border-radius: 16px; object-fit: cover; }
+.gf-map { height: 340px; margin-bottom: 2rem; border: 1px solid var(--gf-border); border-radius: 16px; z-index: 0; }
+.gf-map .leaflet-popup-content a { color: #006E88; }
+.gf-scroller { display: flex; gap: 1.25rem; padding: .5rem 0 1rem; overflow-x: auto; scroll-snap-type: x proximity; }
+.gf-scroller > * { flex: 0 0 270px; scroll-snap-align: start; }
+.gf-trainer { overflow: hidden; }
+.gf-trainer .gf-avatar { margin-bottom: 1rem; transition: transform .2s; }
+.gf-trainer:hover .gf-avatar { transform: scale(1.05); }
+.gf-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 1.5rem; align-items: center; }
+.gf-plan .gf-chip { margin-bottom: .75rem; }
+.gf-plan.is-popular { border: 2px solid var(--gf-primary); }
+@media (min-width: 992px) { .gf-plan.is-popular { transform: scale(1.05); } .gf-plan.is-popular:hover { transform: scale(1.05) translateY(-4px); } }
+.gf-price { font-family: var(--gf-font-head); font-size: 2.5rem; line-height: 1.1; }
+.gf-price small { display: block; font-family: var(--gf-font-body); font-size: .9375rem; color: var(--gf-text-muted); }
+.gf-ticks { margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.gf-ticks li { padding: .3rem 0 .3rem 1.75rem; background: no-repeat 0 .65rem / 16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2322C55E' stroke-width='2.5'%3E%3Cpath d='M2 9l4 4 8-10'/%3E%3C/svg%3E"); }
+.gf-details { margin-bottom: .75rem; }
+.gf-details summary { padding: 1rem 1.25rem; font-weight: 500; cursor: pointer; }
+.gf-details > div { padding: 0 1.25rem .25rem; }
+.gf-hours { margin: 0; padding: 0; list-style: none; }
+.gf-hours li { display: flex; justify-content: space-between; padding: .25rem 0; color: var(--gf-text-muted); }
+.gf-hours .today { color: var(--gf-text); font-weight: 600; }
+.gf-footer-end { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin-top: 2.5rem; font-size: .875rem; }
+.gf-enquire { position: fixed; right: 1rem; bottom: 1rem; z-index: 1020; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+[data-bs-theme="light"] .gf-hero { background: linear-gradient(135deg, #F7F8FA 0%, #EEF1F5 60%, rgba(198, 255, 0, .35) 100%); }
+[data-bs-theme="light"] .gf-lime { color: #5F7A00; }
+@media (min-width: 1200px) { .gf-navbar .nav-link { padding-inline: .7rem; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

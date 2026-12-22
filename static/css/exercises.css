@@ -1,0 +1,17 @@
+/* Body map levels, shared by the exercise pages and the workout summary */
+.gf-body-map [data-heat] { cursor: default; }
+.gf-body-map [data-heat="0"]:hover { fill: var(--gf-surface-2); }
+.gf-body-map [data-heat="1"], .gf-body-map [data-heat="1"]:hover { fill: color-mix(in srgb, var(--gf-secondary) 25%, var(--gf-surface-2)); }
+.gf-body-map [data-heat="2"], .gf-body-map [data-heat="2"]:hover { fill: color-mix(in srgb, var(--gf-secondary) 50%, var(--gf-surface-2)); }
+.gf-body-map [data-heat="3"], .gf-body-map [data-heat="3"]:hover { fill: color-mix(in srgb, var(--gf-secondary) 75%, var(--gf-surface-2)); }
+.gf-body-map [data-heat="4"], .gf-body-map [data-heat="4"]:hover { fill: var(--gf-secondary); }
+.gf-heat-dot { display: inline-block; width: 12px; height: 12px; margin-right: .375rem; border-radius: 3px; border: 1px solid var(--gf-text-muted); background: var(--gf-surface-2); }
+.gf-heat-dot[data-heat="1"] { background: color-mix(in srgb, var(--gf-secondary) 25%, var(--gf-surface-2)); }
+.gf-heat-dot[data-heat="2"] { background: color-mix(in srgb, var(--gf-secondary) 50%, var(--gf-surface-2)); }
+.gf-heat-dot[data-heat="3"] { background: color-mix(in srgb, var(--gf-secondary) 75%, var(--gf-surface-2)); }
+.gf-heat-dot[data-heat="4"] { background: var(--gf-secondary); }
+
+.gf-steps { padding-left: 1.25rem; }
+.gf-steps li { padding: .25rem 0; }
+.gf-steps li::marker { font-weight: 600; }
+.gf-video { border-radius: 16px; }

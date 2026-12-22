@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}About · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="About us" text="A gym that keeps your training, coaching, classes and food in one place, so you always know what to do next." %}
+  <div class="row g-4">
+    <div class="col-md-4"><section class="gf-card gf-pad gf-static h-100"><h2>Train with a plan</h2><p class="mb-0">Pick a program or let the generator build one around your goal, your equipment and any injury. Log each set and see what to lift next time.</p></section></div>
+    <div class="col-md-4"><section class="gf-card gf-pad gf-static h-100"><h2>Know before you go</h2><p class="mb-0">Every branch page shows how full the gym is right now, which hours are quiet, and which classes still have spots.</p></section></div>
+    <div class="col-md-4"><section class="gf-card gf-pad gf-static h-100"><h2>Manage it yourself</h2><p class="mb-0">Freeze, transfer or cancel your membership online. Prices include GST and every payment comes with an invoice.</p></section></div>
+  </div>
+  <section class="gf-section pb-0">
+    <h2>Your data</h2>
+    <p class="gf-measure">Progress photos can only be opened by you and the trainer you work with. Health answers are used to keep your training safe. You can download or delete your data from your profile at any time.</p>
+    <div class="gf-actions"><a class="btn btn-primary" href="{% url 'tours:list' %}">Book a tour</a>{% if branch_count %}<a class="btn btn-outline-light" href="{% url 'core:branches' %}">See {{ branch_count }} branch{{ branch_count|pluralize:"es" }}</a>{% endif %}</div>
+  </section>
+</div>
+{% endblock %}

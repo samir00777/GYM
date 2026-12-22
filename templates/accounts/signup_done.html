@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Check your email · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  <header class="gf-page-header"><h1>Check your email</h1><p>We sent a link to <strong>{{ email }}</strong>. Open it to confirm your address, then log in.</p></header>
+  {% if debug_link %}<section class="gf-card gf-pad gf-static"><h2>Development mode</h2><p>Emails are not really sent on this computer. Use this link instead:</p><a class="btn btn-primary" href="{{ debug_link }}">Confirm the email</a></section>
+  {% else %}<p>Nothing there? Look in the spam folder, or log in to get a new link.</p>{% endif %}
+</div>
+{% endblock %}

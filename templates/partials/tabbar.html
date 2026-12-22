@@ -1,1 +1,8 @@
-<nav></nav>
+{% load i18n gainz_tags %}
+<nav class="gf-tabbar d-lg-none" aria-label="{% translate 'Member' %}">
+  <a class="{% active_link 'members:dashboard' %}" href="{% url 'members:dashboard' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>{% translate "Home" %}</a>
+  <a class="{% active_link 'workouts' 'programs:my_program' %}" href="{% url 'programs:my_program' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6.500 6.500v11M17.500 6.500v11M21 9v6M6.500 12h11"/></svg>{% translate "Workout" %}</a>
+  <a class="{% active_link 'classes' %}" href="{% url 'classes:schedule' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>{% translate "Classes" %}</a>
+  <a class="{% active_link 'progress' %}" href="{% url 'progress:dashboard' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9M20 7h-5M20 7v5"/></svg>{% translate "Progress" %}</a>
+  <a class="{% active_link 'members:profile' 'members:profile_edit' %}" href="{% url 'members:profile' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.500-4 4.500-5.500 8-5.500s6.500 1.500 8 5.500"/></svg>{% translate "Profile" %}</a>
+</nav>

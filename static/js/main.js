@@ -73,6 +73,15 @@
   }), { rootMargin: "0px 0px -40px" });
   document.querySelectorAll(".gf-reveal").forEach((element) => seen.observe(element));
 
+  // The footer's install button appears when the browser offers to install the app.
+  addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    const button = document.getElementById("install-app");
+    if (!button) return;
+    button.hidden = false;
+    button.addEventListener("click", () => { event.prompt(); button.hidden = true; }, { once: true });
+  });
+
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js").catch(() => {});
 
   // Counters roll from 0 to their value in 1.5s when they come into view.

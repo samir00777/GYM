@@ -1,0 +1,17 @@
+{% load static %}
+<div class="gf-grid">
+  {% for branch in branches %}
+  <article class="gf-card position-relative">
+    {% if branch.cover %}<img class="gf-card-img" src="{{ branch.cover.url }}" alt="" loading="lazy">{% endif %}
+    <div class="gf-pad">
+      <h2><a class="stretched-link" href="{{ branch.get_absolute_url }}">{{ branch.name }}</a></h2>
+      <p class="gf-muted">{{ branch.area }}, {{ branch.city }}</p>
+      <div class="gf-chips mb-3">{% if branch.is_open_now %}<span class="gf-chip is-ok">{% if branch.is_24x7 %}Open 24 hours{% else %}Open now{% endif %}</span>{% else %}<span class="gf-chip">Closed now</span>{% endif %}{% for amenity in branch.amenities.all|slice:":3" %}<span class="gf-chip">{{ amenity }}</span>{% endfor %}</div>
+      <div class="gf-bar" style="--bar: var({% if branch.crowd < 50 %}--gf-success{% elif branch.crowd <= 80 %}--gf-warning{% else %}--gf-danger{% endif %})"><i style="width: {{ branch.crowd }}%"></i></div>
+      <small class="gf-muted">{{ branch.crowd }}% full right now</small>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% if not branches %}{% include "components/empty_state.html" with text="No branch matches that search. Try a city, such as Mumbai." %}{% endif %}
+{{ map_points|json_script:"map-points" }}

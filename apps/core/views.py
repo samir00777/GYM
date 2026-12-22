@@ -1,22 +1,360 @@
-from django.http import HttpResponse
-from django.views.generic import TemplateView
+import mimetypes
+from datetime import timedelta
+from pathlib import PurePosixPath
+
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import connection
+from django.db.models import Count, Q
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
+from django.shortcuts import render
+from django.templatetags.static import static
+from django.urls import reverse, reverse_lazy
+from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.generic import DetailView, FormView, ListView, TemplateView, View
+
+from .forms import ContactForm
+from .mixins import HTMXTemplateMixin
+from .models import (
+    FAQ,
+    Branch,
+    CareerOpening,
+    SiteSetting,
+    Testimonial,
+    private_storage,
+)
+
+DAY_NAMES = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+]
+
+
+def branches_with_crowd():
+    """Branches with the number of people inside, counted in one query."""
+    return Branch.objects.annotate(
+        inside=Count("checkins", filter=Q(checkins__checked_out_at__isnull=True))
+    )
 
 
 class HomeView(TemplateView):
     template_name = "core/home.html"
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(
-            stats={"members": 0, "trainers": 0, "branches": 0}, **kwargs
+        from apps.billing.models import MembershipPlan
+        from apps.classes.models import ClassType
+        from apps.members.models import MemberProfile
+        from apps.programs.models import Program
+        from apps.trainers.models import TrainerProfile
+
+        context = super().get_context_data(**kwargs)
+        trainers = TrainerProfile.objects.filter(user__is_active=True)
+        plans = MembershipPlan.objects.filter(is_active=True, plan_type="REGULAR")
+        context.update(
+            stats={
+                "members": MemberProfile.objects.filter(user__is_active=True).count(),
+                "trainers": trainers.count(),
+                "branches": Branch.objects.count(),
+            },
+            plans=sorted(
+                plans.order_by("-is_popular", "price")[:3], key=lambda p: p.price
+            ),
+            programs=Program.objects.filter(is_published=True, generated_for=None)[:3],
+            trainers=trainers.select_related("user", "branch").prefetch_related(
+                "specializations"
+            )[:6],
+            class_types=ClassType.objects.all()[:4],
+            stories=Testimonial.objects.filter(is_published=True)[:2],
+            branches=Branch.objects.all()[:3],
         )
+        return context
 
 
-AboutView = BranchListView = BranchDetailView = ContactView = FAQView = HomeView
-CareersView = StoriesView = ProtectedMediaView = HomeView
+class AboutView(TemplateView):
+    template_name = "core/about.html"
+    extra_context = {"branch_count": Branch.objects.count}
 
 
-def healthcheck(request, **kwargs):
-    return HttpResponse("ok")
+class BranchListView(HTMXTemplateMixin, ListView):
+    template_name = "core/branch_list.html"
+    partial_template_name = "core/_branch_results.html"
+    context_object_name = "branches"
+
+    def get_queryset(self):
+        queryset = branches_with_crowd().prefetch_related("amenities")
+        search = self.request.GET.get("q", "").strip()
+        if search:
+            queryset = queryset.filter(
+                Q(city__icontains=search)
+                | Q(area__icontains=search)
+                | Q(name__icontains=search)
+            )
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        for branch in context["branches"]:
+            branch.crowd = min(100, round(branch.inside * 100 / branch.capacity))
+        context["search"] = self.request.GET.get("q", "")
+        context["map_points"] = [
+            {
+                "name": branch.name,
+                "area": f"{branch.area}, {branch.city}",
+                "url": branch.get_absolute_url(),
+                "lat": float(branch.latitude),
+                "lng": float(branch.longitude),
+            }
+            for branch in context["branches"]
+            if branch.latitude is not None and branch.longitude is not None
+        ]
+        return context
 
 
-manifest_view = service_worker_view = offline_view = robots_view = healthcheck
+class BranchDetailView(DetailView):
+    model = Branch
+    template_name = "core/branch_detail.html"
+    context_object_name = "branch"
+
+    def get_context_data(self, **kwargs):
+        from apps.classes.models import ClassSession
+        from apps.trainers.models import TrainerProfile
+
+        context = super().get_context_data(**kwargs)
+        branch = self.object
+        now = timezone.now()
+        today = timezone.localdate().weekday()
+        context.update(
+            crowd=branch.occupancy_percent(),
+            hours=[
+                {
+                    "day": name,
+                    "hours": branch.opening_hours.get(str(day)),
+                    "today": day == today,
+                }
+                for day, name in enumerate(DAY_NAMES)
+            ],
+            trainers=TrainerProfile.objects.filter(branch=branch, user__is_active=True)
+            .select_related("user", "branch")
+            .prefetch_related("specializations"),
+            sessions=ClassSession.objects.filter(
+                studio__branch=branch,
+                is_cancelled=False,
+                starts_at__gte=now,
+                starts_at__lte=now + timedelta(days=3),
+            ).select_related("class_type", "trainer__user")[:8],
+            virtual_tours=branch.virtual_tours.all(),
+            structured_data=self.structured_data(),
+        )
+        return context
+
+    def structured_data(self):
+        """schema.org details for search engines."""
+        branch = self.object
+        data = {
+            "@context": "https://schema.org",
+            "@type": "ExerciseGym",
+            "name": f"{SiteSetting.load().gym_name} {branch.name}",
+            "url": self.request.build_absolute_uri(branch.get_absolute_url()),
+            "telephone": branch.phone,
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": branch.address,
+                "addressLocality": branch.city,
+                "addressCountry": "IN",
+            },
+            "openingHours": (
+                "Mo-Su 00:00-23:59"
+                if branch.is_24x7
+                else [
+                    f"{DAY_NAMES[int(day)][:2]} {hours[0]}-{hours[1]}"
+                    for day, hours in branch.opening_hours.items()
+                    if hours
+                ]
+            ),
+        }
+        if branch.latitude is not None and branch.longitude is not None:
+            data["geo"] = {
+                "@type": "GeoCoordinates",
+                "latitude": float(branch.latitude),
+                "longitude": float(branch.longitude),
+            }
+        return data
+
+
+class ContactView(FormView):
+    template_name = "core/contact.html"
+    form_class = ContactForm
+    success_url = reverse_lazy("core:contact")
+
+    def get_initial(self):
+        if self.request.GET.get("topic") == "franchise":
+            return {
+                "message": "I would like to know more about opening a franchise in "
+            }
+        return {}
+
+    def form_valid(self, form):
+        if not form.cleaned_data["website"]:
+            form.save()
+        messages.success(
+            self.request, "Thank you. We will reply within one working day."
+        )
+        return super().form_valid(form)
+
+
+class FAQView(ListView):
+    template_name = "core/faq.html"
+    context_object_name = "faqs"
+
+    def get_queryset(self):
+        return FAQ.objects.order_by("category", "order", "id")
+
+
+class CareersView(ListView):
+    template_name = "core/careers.html"
+    context_object_name = "openings"
+
+    def get_queryset(self):
+        return CareerOpening.objects.filter(is_open=True).select_related("branch")
+
+
+class StoriesView(ListView):
+    template_name = "core/stories.html"
+    context_object_name = "stories"
+    paginate_by = 12
+
+    def get_queryset(self):
+        return Testimonial.objects.filter(is_published=True)
+
+
+class ProtectedMediaView(LoginRequiredMixin, View):
+    """Serves a private file only to the people who may see it; anyone else gets a 404."""
+
+    def get(self, request, path):
+        rule = getattr(self, f"may_see_{PurePosixPath(path).parts[0]}", None)
+        if rule is None or not rule(request.user, path):
+            raise Http404
+        storage = private_storage()
+        try:
+            file = storage.open(path)
+        except (FileNotFoundError, IsADirectoryError, PermissionError) as error:
+            raise Http404 from error
+        content_type = mimetypes.guess_type(path)[0] or "application/octet-stream"
+        response = FileResponse(
+            file,
+            content_type=content_type,
+            as_attachment=not content_type.startswith("image/"),
+            filename=PurePosixPath(path).name,
+        )
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+    def may_see_progress(self, user, path):
+        """Progress photos: the member and their own trainer. Never staff."""
+        from apps.progress.models import ProgressPhoto
+
+        return ProgressPhoto.objects.filter(
+            Q(member__user=user)
+            | Q(
+                member__trainer_assignments__trainer__user=user,
+                member__trainer_assignments__is_active=True,
+            ),
+            image=path,
+        ).exists()
+
+    def may_see_certificates(self, user, path):
+        from apps.trainers.models import Certification
+
+        certificates = Certification.objects.filter(document=path)
+        if user.role == "ADMIN":
+            return certificates.exists()
+        if user.role == "BRANCH_MANAGER" and user.home_branch_id:
+            return certificates.filter(trainer__branch=user.home_branch_id).exists()
+        return certificates.filter(trainer__user=user).exists()
+
+    def may_see_messages(self, user, path):
+        from apps.training.models import Message
+
+        return Message.objects.filter(
+            Q(sender=user) | Q(recipient=user), attachment=path
+        ).exists()
+
+    def may_see_reports(self, user, path):
+        from apps.administration.models import ReportExport
+
+        return ReportExport.objects.filter(requested_by=user, file=path).exists()
+
+
+def custom_403(request, exception=None):
+    return render(request, "403.html", {"reason": str(exception or "")}, status=403)
+
+
+def custom_404(request, exception=None):
+    return render(request, "404.html", status=404)
+
+
+def custom_500(request):
+    """Standalone page: the database or a context processor may be what broke."""
+    from django.template.loader import get_template
+
+    return HttpResponse(get_template("500.html").render(), status=500)
+
+
+@never_cache
+def healthcheck(request):
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1")
+    return JsonResponse({"status": "ok"})
+
+
+def manifest_view(request):
+    name = SiteSetting.load().gym_name
+    return JsonResponse(
+        {
+            "name": name,
+            "short_name": name[:12],
+            "description": "Your gym membership, classes and training in one place.",
+            "start_url": reverse("accounts:dashboard"),
+            "scope": "/",
+            "display": "standalone",
+            "background_color": "#0B0F14",
+            "theme_color": "#0B0F14",
+            "icons": [
+                {
+                    "src": static(f"img/icon-{size}.png"),
+                    "sizes": f"{size}x{size}",
+                    "type": "image/png",
+                    "purpose": "any maskable",
+                }
+                for size in (192, 512)
+            ],
+        },
+        content_type="application/manifest+json",
+    )
+
+
+def service_worker_view(request):
+    response = render(request, "core/service-worker.js", content_type="text/javascript")
+    response["Cache-Control"] = "no-cache"
+    return response
+
+
+def offline_view(request):
+    return render(request, "core/offline.html")
+
+
+def robots_view(request):
+    lines = [
+        "User-agent: *",
+        "Disallow: /admin/",
+        "Disallow: /staff/",
+        "Disallow: /private-media/",
+        f"Sitemap: {request.build_absolute_uri(reverse('sitemap'))}",
+    ]
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")

@@ -1,0 +1,20 @@
+/* Trainer directory, profile and weekly hours. Layout helpers come from members.css. */
+.gf-trainer { position: relative; display: flex; flex-direction: column; gap: 1rem; overflow: hidden; }
+.gf-trainer-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: var(--gf-surface-2); transition: transform .3s; }
+.gf-trainer:hover img.gf-trainer-photo { transform: scale(1.03); }
+.gf-trainer-initials { display: grid; place-items: center; font-family: var(--gf-font-head); font-size: 4rem; color: var(--gf-text-muted); }
+.gf-trainer h2 { margin: 0; }
+.gf-trainer-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: auto; padding-top: .75rem; border-top: 1px solid var(--gf-border); }
+
+.gf-weekgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.gf-weekgrid > li { min-width: 0; padding: .875rem; border: 1px solid var(--gf-border); border-radius: 12px; }
+.gf-weekgrid > .is-today { border-color: var(--gf-text-muted); background: var(--gf-surface-2); }
+.gf-weekgrid h3 { margin: 0 0 .5rem; font-family: var(--gf-font-body); font-size: .9375rem; font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.4; }
+.gf-weekgrid .slot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .5rem; padding-top: .5rem; font-variant-numeric: tabular-nums; }
+.gf-weekgrid .slot small { display: block; color: var(--gf-text-muted); }
+@media (min-width: 576px) { .gf-weekgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 992px) { .gf-weekgrid.is-wide { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+
+.gf-embed { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: var(--gf-surface-2); }
+.gf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; }
+.gf-cert { padding: 1rem 1rem 0; margin-bottom: 1rem; border: 1px solid var(--gf-border); border-radius: 12px; }

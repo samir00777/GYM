@@ -1,5 +1,13 @@
-from django.test import TestCase
+import json
+import tempfile
+
+from django.core.files.base import ContentFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
+
+from apps.core.models import FAQ, CareerOpening, ContactMessage, Testimonial
+from apps.core.testing import make_branch, make_member, make_trainer, make_user
 
 
 class CoreViewTests(TestCase):
@@ -11,8 +19,124 @@ class CoreViewTests(TestCase):
         self.assertTemplateUsed(response, "core/home.html")
         self.assertTemplateUsed(response, "base.html")
 
+    def test_home_shows_real_counts(self):
+        make_member()
+        make_trainer()
+        stats = self.client.get(reverse("core:home")).context["stats"]
+        self.assertEqual(stats, {"members": 1, "trainers": 1, "branches": 2})
+
     def test_unknown_url_returns_404(self):
-        self.assertEqual(self.client.get("/no-such-page/").status_code, 404)
+        response = self.client.get("/no-such-page/")
+        self.assertContains(response, "We cannot find that page", status_code=404)
 
     def test_admin_requires_login(self):
         self.assertEqual(self.client.get("/admin/").status_code, 302)
+
+    def test_information_pages_open_empty_and_filled(self):
+        names = ["about", "faq", "careers", "stories", "contact", "branches", "offline"]
+        for name in names:
+            self.assertEqual(
+                self.client.get(reverse(f"core:{name}")).status_code, 200, name
+            )
+        FAQ.objects.create(category="Plans", question="Can I freeze?", answer="Yes.")
+        CareerOpening.objects.create(title="Yoga coach", description="Teach.")
+        CareerOpening.objects.create(
+            title="Closed job", description="Old.", is_open=False
+        )
+        Testimonial.objects.create(name="Asha", story="Stronger.", is_published=True)
+        Testimonial.objects.create(name="Hidden", story="Not yet.")
+        self.assertContains(self.client.get(reverse("core:faq")), "Can I freeze?")
+        careers = self.client.get(reverse("core:careers"))
+        self.assertContains(careers, "Yoga coach")
+        self.assertNotContains(careers, "Closed job")
+        self.assertNotContains(self.client.get(reverse("core:stories")), "Hidden")
+
+    def test_branch_search_and_partial(self):
+        make_branch(name="Andheri West", city="Mumbai", area="Andheri")
+        make_branch(name="Koramangala", city="Bengaluru")
+        response = self.client.get(reverse("core:branches"), {"q": "mumbai"})
+        self.assertContains(response, "Andheri West")
+        self.assertNotContains(response, "Koramangala")
+        partial = self.client.get(
+            reverse("core:branches"), {"q": "nowhere"}, headers={"HX-Request": "true"}
+        )
+        self.assertContains(partial, "No branch matches")
+        self.assertNotContains(partial, "<html")
+
+    def test_branch_page_has_structured_data(self):
+        branch = make_branch(latitude="12.971900", longitude="77.641200")
+        response = self.client.get(branch.get_absolute_url())
+        self.assertEqual(response.context["structured_data"]["@type"], "ExerciseGym")
+        self.assertEqual(self.client.get("/branches/missing/").status_code, 404)
+
+    def test_contact_form(self):
+        url = reverse("core:contact")
+        data = {
+            "name": "Asha",
+            "email": "a@example.com",
+            "phone": "98765 43210",
+            "message": "Hi",
+        }
+        self.assertContains(self.client.post(url, {**data, "phone": "123"}), "10-digit")
+        self.assertContains(self.client.post(url, {}), "This field is required.")
+        self.assertRedirects(self.client.post(url, data), url)
+        self.assertEqual(ContactMessage.objects.get().phone, "9876543210")
+
+    def test_contact_honeypot_drops_spam(self):
+        data = {
+            "name": "Bot",
+            "email": "b@example.com",
+            "message": "Buy",
+            "website": "spam",
+        }
+        self.client.post(reverse("core:contact"), data)
+        self.assertFalse(ContactMessage.objects.exists())
+
+    def test_app_files(self):
+        manifest = json.loads(self.client.get(reverse("core:manifest")).content)
+        self.assertEqual(manifest["display"], "standalone")
+        worker = self.client.get(reverse("core:service_worker"))
+        self.assertEqual(worker["Content-Type"], "text/javascript")
+        self.assertEqual(
+            self.client.get(reverse("core:healthcheck")).json(), {"status": "ok"}
+        )
+        self.assertContains(self.client.get(reverse("core:robots")), "Sitemap: http")
+        make_branch(slug="in-sitemap")
+        self.assertContains(self.client.get("/sitemap.xml"), "in-sitemap")
+
+    def test_hindi_page_language(self):
+        self.client.post(reverse("set_language"), {"language": "hi", "next": "/"})
+        self.assertContains(self.client.get("/"), '<html lang="hi"')
+
+    def test_progress_photo_only_for_owner_and_own_trainer(self):
+        from apps.progress.models import ProgressPhoto
+
+        with (
+            tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder,
+            override_settings(PRIVATE_MEDIA_ROOT=folder),
+        ):
+            member, trainer = make_member(), make_trainer()
+            photo = ProgressPhoto(member=member, date=timezone.localdate())
+            photo.image.save("front.png", ContentFile(b"image"))
+            url = reverse("core:private_media", args=[photo.image.name])
+            self.assertEqual(photo.image.url, url)
+            self.assertEqual(self.client.get(url).status_code, 302)
+            for user in (make_member().user, trainer.user, make_user("ADMIN")):
+                self.client.force_login(user)
+                self.assertEqual(self.client.get(url).status_code, 404, user.role)
+            trainer.client_assignments.create(member=member)
+            for user in (member.user, trainer.user):
+                self.client.force_login(user)
+                response = self.client.get(url)
+                self.assertEqual(b"".join(response.streaming_content), b"image")
+
+    def test_private_media_refuses_other_paths(self):
+        self.client.force_login(make_user("ADMIN"))
+        for path in (
+            "../.env",
+            "progress/../../.env",
+            "unknown/file.png",
+            "invoices/x.pdf",
+        ):
+            response = self.client.get(f"/private-media/{path}")
+            self.assertEqual(response.status_code, 404, path)

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Questions and answers · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Questions and answers" %}
+  {% regroup faqs by category as groups %}
+  {% for group in groups %}
+  <section class="mb-5"><h2 class="mb-3">{{ group.grouper }}</h2>
+    {% for faq in group.list %}<details class="gf-card gf-static gf-details"><summary>{{ faq.question }}</summary><div>{{ faq.answer|linebreaks }}</div></details>{% endfor %}
+  </section>
+  {% empty %}{% include "components/empty_state.html" with text="No questions have been added yet." %}{% endfor %}
+  <p>Not answered here? <a href="{% url 'core:contact' %}">Send us a message</a>.</p>
+</div>
+{% endblock %}

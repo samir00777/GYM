@@ -1,0 +1,7 @@
+Hello {{ user.first_name }},
+
+Please confirm your email address to finish creating your {{ SITE_NAME }} account:
+
+{{ link|safe }}
+
+The link works for 2 days. If you did not sign up, you can ignore this message.

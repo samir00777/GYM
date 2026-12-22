@@ -1,34 +1,108 @@
 {% extends "base.html" %}
-{% load humanize static %}
+{% load gainz_tags humanize i18n static %}
 
 {% block content %}
 <section class="gf-hero">
   <div class="container">
     <div class="row align-items-center gy-5">
       <div class="col-lg-7">
-        <h1 class="gf-hero-title" aria-label="Train hard. Track every rep.">
-          <span aria-hidden="true"><i>Train</i> <i>hard.</i> <br><i>Track</i> <i>every</i> <i class="gf-lime">rep.</i></span>
+        <h1 class="gf-hero-title" aria-label="{% translate 'Train hard. Track every rep.' %}">
+          <span aria-hidden="true"><i>{% translate "Train" context "hero" %}</i> <i>{% translate "hard." context "hero" %}</i> <br><i>{% translate "Track" context "hero" %}</i> <i>{% translate "every" context "hero" %}</i> <i class="gf-lime">{% translate "rep." context "hero" %}</i></span>
         </h1>
-        <p class="gf-hero-text">Your membership, classes, coaching, workouts and nutrition, all in {{ SITE_NAME }}.</p>
+        <p class="gf-hero-text">{% blocktranslate %}Your membership, classes, coaching, workouts and nutrition, all in {{ SITE_NAME }}.{% endblocktranslate %}</p>
         <div class="gf-hero-actions">
-          <a class="btn btn-primary btn-lg" href="#" data-soon="The free trial">Start free trial</a>
-          <a class="btn btn-outline-light btn-lg" href="#" data-soon="Tour booking">Book a tour</a>
+          <a class="btn btn-primary btn-lg" href="{% url 'enquiries:trial' %}">{% translate "Start free trial" %}</a>
+          <a class="btn btn-outline-light btn-lg" href="{% url 'tours:list' %}">{% translate "Book a tour" %}</a>
         </div>
       </div>
-      <div class="col-lg-5 d-none d-lg-block">
-        <img class="gf-plate" src="{% static 'img/plate.svg' %}" width="440" height="440" alt="">
-      </div>
+      <div class="col-lg-5 d-none d-lg-block"><img class="gf-plate" src="{% static 'img/plate.svg' %}" width="440" height="440" alt=""></div>
     </div>
   </div>
 </section>
 
-<section class="gf-stats" aria-label="GainzFit in numbers">
-  <div class="container">
-    <div class="row g-3 g-md-4">
-      <div class="col-md-4"><div class="gf-card gf-stat"><strong data-count="{{ stats.members }}">{{ stats.members|intcomma }}</strong><span>Members</span></div></div>
-      <div class="col-md-4"><div class="gf-card gf-stat"><strong data-count="{{ stats.trainers }}">{{ stats.trainers|intcomma }}</strong><span>Trainers</span></div></div>
-      <div class="col-md-4"><div class="gf-card gf-stat"><strong data-count="{{ stats.branches }}">{{ stats.branches|intcomma }}</strong><span>Branches</span></div></div>
-    </div>
-  </div>
+<section class="gf-stats" aria-label="{% translate 'In numbers' %}">
+  <div class="container"><div class="row g-3 g-md-4">
+    <div class="col-md-4"><div class="gf-card gf-stat gf-static"><strong data-count="{{ stats.members }}">{{ stats.members|intcomma }}</strong><span>{% translate "Members" %}</span></div></div>
+    <div class="col-md-4"><div class="gf-card gf-stat gf-static"><strong data-count="{{ stats.trainers }}">{{ stats.trainers|intcomma }}</strong><span>{% translate "Trainers" %}</span></div></div>
+    <div class="col-md-4"><div class="gf-card gf-stat gf-static"><strong data-count="{{ stats.branches }}">{{ stats.branches|intcomma }}</strong><span>{% translate "Branches" %}</span></div></div>
+  </div></div>
 </section>
+
+{% if class_types %}
+<section class="gf-section pt-0"><div class="container gf-reveal">
+  <div class="gf-section-head"><h2>{% translate "Classes" %}</h2><a href="{% url 'classes:schedule' %}">{% translate "See the timetable" %}</a></div>
+  <div class="gf-grid">
+    {% for type in class_types %}
+    <article class="gf-card gf-pad gf-card-strip position-relative" style="--strip: {{ type.colour }}">
+      <h3><a class="stretched-link" href="{% url 'classes:schedule' %}?class_type={{ type.pk }}">{{ type.name }}</a></h3>
+      <p class="gf-muted">{{ type.description|truncatewords:18 }}</p>
+      <div class="d-flex justify-content-between align-items-center">{% include "components/flames.html" with level=type.intensity %}<span class="gf-muted">{{ type.duration_minutes }} min</span></div>
+    </article>
+    {% endfor %}
+  </div>
+</div></section>
+{% endif %}
+
+{% if programs %}
+<section class="gf-section gf-band"><div class="container gf-reveal">
+  <div class="gf-section-head"><h2>{% translate "Training programs" %}</h2><a href="{% url 'programs:list' %}">{% translate "Find a program" %}</a></div>
+  <div class="gf-grid">
+    {% for program in programs %}
+    <article class="gf-card gf-pad position-relative">
+      <h3><a class="stretched-link" href="{{ program.get_absolute_url }}">{{ program.title }}</a></h3>
+      <p class="gf-muted">{{ program.summary|truncatewords:22 }}</p>
+      <div class="gf-chips"><span class="gf-chip">{{ program.get_goal_display }}</span><span class="gf-chip">{{ program.get_level_display }}</span><span class="gf-chip">{{ program.days_per_week }} days a week</span></div>
+    </article>
+    {% endfor %}
+  </div>
+</div></section>
+{% endif %}
+
+{% if plans %}
+<section class="gf-section"><div class="container gf-reveal">
+  <div class="gf-section-head"><h2>{% translate "Membership plans" %}</h2><a href="{% url 'billing:plans' %}">{% translate "Compare all plans" %}</a></div>
+  <div class="gf-plans">
+    {% for plan in plans %}
+    <article class="gf-card gf-pad gf-plan{% if plan.is_popular %} is-popular{% endif %}">
+      {% if plan.is_popular %}<span class="gf-chip is-hot">{% translate "Most popular" %}</span>{% endif %}
+      <h3>{{ plan.name }}</h3>
+      <p class="gf-price">{{ plan.monthly_equivalent|inr }} <small>{% translate "a month, GST included" %}</small></p>
+      <ul class="gf-ticks">{% for feature in plan.features|slice:":4" %}<li>{{ feature }}</li>{% endfor %}</ul>
+      <a class="btn {% if plan.is_popular %}btn-primary{% else %}btn-outline-light{% endif %} w-100" href="{% url 'billing:checkout' %}?plan={{ plan.slug }}">{% blocktranslate with name=plan.name %}Choose {{ name }}{% endblocktranslate %}</a>
+    </article>
+    {% endfor %}
+  </div>
+</div></section>
+{% endif %}
+
+{% if trainers %}
+<section class="gf-section gf-band"><div class="container gf-reveal">
+  <div class="gf-section-head"><h2>{% translate "Trainers" %}</h2><a href="{% url 'trainers:list' %}">{% translate "Meet all trainers" %}</a></div>
+  <div class="gf-scroller" tabindex="0" aria-label="{% translate 'Trainers' %}">
+    {% for trainer in trainers %}{% include "core/_trainer_card.html" %}{% endfor %}
+  </div>
+</div></section>
+{% endif %}
+
+{% if branches %}
+<section class="gf-section"><div class="container gf-reveal">
+  <div class="gf-section-head"><h2>{% translate "Find a branch" %}</h2><a href="{% url 'core:branches' %}">{% translate "See all branches" %}</a></div>
+  <div class="gf-grid">
+    {% for branch in branches %}
+    <article class="gf-card gf-pad position-relative">
+      <h3><a class="stretched-link" href="{{ branch.get_absolute_url }}">{{ branch.name }}</a></h3>
+      <p class="gf-muted mb-2">{{ branch.area }}, {{ branch.city }}</p>
+      {% if branch.is_open_now %}<span class="gf-chip is-ok">{% if branch.is_24x7 %}{% translate "Open 24 hours" %}{% else %}{% translate "Open now" %}{% endif %}</span>{% else %}<span class="gf-chip">{% translate "Closed now" %}</span>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</div></section>
+{% endif %}
+
+{% if stories %}
+<section class="gf-section gf-band"><div class="container gf-reveal">
+  <div class="gf-section-head"><h2>{% translate "Member stories" %}</h2><a href="{% url 'core:stories' %}">{% translate "Read all stories" %}</a></div>
+  <div class="row g-4">{% for story in stories %}<div class="col-lg-6">{% include "core/_story.html" %}</div>{% endfor %}</div>
+</div></section>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}You cannot open this page · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow text-center">
+  <h1>You cannot open this page</h1>
+  <p class="gf-muted">{% if reason %}{{ reason }}{% else %}Your account does not have access to it.{% endif %}</p>
+  <a class="btn btn-primary" href="{% if user.is_authenticated %}{% url 'accounts:dashboard' %}{% else %}{% url 'core:home' %}{% endif %}">{% if user.is_authenticated %}Go to your dashboard{% else %}Go to the home page{% endif %}</a>
+</div>
+{% endblock %}

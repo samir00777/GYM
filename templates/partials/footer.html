@@ -1,25 +1,56 @@
+{% load i18n gainz_tags %}{% get_current_language as LANGUAGE_CODE %}{% get_available_languages as LANGUAGES %}
 <footer class="gf-footer">
   <div class="container">
     <div class="row gy-4">
-      <div class="col-md-6">
-        <a class="gf-brand" href="{% url 'core:home' %}">Gainz<span>Fit</span></a>
-        <p class="gf-muted mt-2 mb-0">Membership, classes, coaching and training logs in one place.</p>
+      <div class="col-lg-4">
+        <a class="gf-brand" href="{% url 'core:home' %}">{% if SITE_NAME == "GainzFit" %}Gainz<span>Fit</span>{% else %}{{ SITE_NAME }}{% endif %}</a>
+        <p class="gf-muted mt-2">{% translate "Membership, classes, coaching and training logs in one place." %}</p>
+        <form class="gf-form gf-inline" method="post" action="{% url 'blog:newsletter' %}">
+          {% csrf_token %}
+          <div><label for="footer-email">{% translate "Training tips by email" %}</label><input type="email" name="email" id="footer-email" required autocomplete="email" placeholder="you@example.com"></div>
+          <button class="btn btn-outline-light">{% translate "Subscribe" %}</button>
+        </form>
       </div>
-      <div class="col-6 col-md-3">
-        <h2 class="gf-footer-title">Train</h2>
+      <div class="col-6 col-lg-2 offset-lg-1">
+        <h2 class="gf-footer-title">{% translate "Train" %}</h2>
         <ul class="list-unstyled mb-0">
-          <li><a href="#" data-soon="Exercises">Exercises <small class="gf-soon">coming soon</small></a></li>
-          <li><a href="#" data-soon="Calculators">Calculators <small class="gf-soon">coming soon</small></a></li>
+          <li><a href="{% url 'programs:list' %}">{% translate "Programs" %}</a></li>
+          <li><a href="{% url 'exercises:list' %}">{% translate "Exercises" %}</a></li>
+          <li><a href="{% url 'tools:index' %}">{% translate "Calculators" %}</a></li>
+          <li><a href="{% url 'classes:schedule' %}">{% translate "Timetable" %}</a></li>
         </ul>
       </div>
-      <div class="col-6 col-md-3">
-        <h2 class="gf-footer-title">Company</h2>
+      <div class="col-6 col-lg-2">
+        <h2 class="gf-footer-title">{% translate "Visit" %}</h2>
         <ul class="list-unstyled mb-0">
-          <li><a href="#" data-soon="About">About <small class="gf-soon">coming soon</small></a></li>
-          <li><a href="#" data-soon="Contact">Contact <small class="gf-soon">coming soon</small></a></li>
+          <li><a href="{% url 'core:branches' %}">{% translate "Branches" %}</a></li>
+          <li><a href="{% url 'tours:list' %}">{% translate "Book a tour" %}</a></li>
+          <li><a href="{% url 'enquiries:trial' %}">{% translate "Free trial" %}</a></li>
+          <li><a href="{% url 'store:gift_card' %}">{% translate "Gift cards" %}</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h2 class="gf-footer-title">{% translate "Company" %}</h2>
+        <ul class="list-unstyled mb-0">
+          <li><a href="{% url 'core:about' %}">{% translate "About" %}</a></li>
+          <li><a href="{% url 'core:stories' %}">{% translate "Member stories" %}</a></li>
+          <li><a href="{% url 'core:careers' %}">{% translate "Careers and franchise" %}</a></li>
+          <li><a href="{% url 'core:faq' %}">{% translate "Questions" %}</a></li>
+          <li><a href="{% url 'core:contact' %}">{% translate "Contact" %}</a></li>
         </ul>
       </div>
     </div>
-    <p class="gf-muted gf-copyright">© {% now "Y" %} {{ SITE_NAME }}</p>
+    <div class="gf-footer-end">
+      <span class="gf-muted">© {% now "Y" %} {{ SITE_NAME }}{% if site.gst_number %} · GSTIN {{ site.gst_number }}{% endif %}</span>
+      {% if site.instagram %}<a href="{{ site.instagram }}" rel="noopener">Instagram</a>{% endif %}
+      {% if site.facebook %}<a href="{{ site.facebook }}" rel="noopener">Facebook</a>{% endif %}
+      {% if site.youtube %}<a href="{{ site.youtube }}" rel="noopener">YouTube</a>{% endif %}
+      <button class="btn btn-sm btn-outline-light" type="button" id="install-app" hidden>{% translate "Install the app" %}</button>
+      <form method="post" action="{% url 'set_language' %}" class="ms-lg-auto">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% for code, name in LANGUAGES %}<button class="btn btn-sm {% if code == LANGUAGE_CODE %}btn-outline-light{% else %}btn-link{% endif %}" name="language" value="{{ code }}" lang="{{ code }}"{% if code == LANGUAGE_CODE %} aria-current="true"{% endif %}>{{ name }}</button>{% endfor %}
+      </form>
+    </div>
   </div>
 </footer>
+{% if not user.is_authenticated and request.resolver_match.namespace != "enquiries" %}<a class="btn btn-primary gf-enquire" href="{% url 'enquiries:create' %}">{% translate "Ask us" %}</a>{% endif %}

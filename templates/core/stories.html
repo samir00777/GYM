@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Member stories · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Member stories" text="Shared by members with their permission. Drag the slider to compare the photos." %}
+  {% if stories %}<div class="row g-4">{% for story in stories %}<div class="col-lg-6">{% include "core/_story.html" %}</div>{% endfor %}</div>{% include "components/pagination.html" %}
+  {% else %}{% url 'enquiries:trial' as trial %}{% include "components/empty_state.html" with text="No stories have been published yet." url=trial action="Start your own" %}{% endif %}
+</div>
+{% endblock %}

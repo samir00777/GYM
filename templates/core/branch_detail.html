@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load gainz_tags static %}
+{% block title %}{{ branch.name }}, {{ branch.city }} · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ SITE_NAME }} {{ branch.name }}: {{ branch.address }}. Opening hours, classes, trainers and how busy it is now.{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% if branch.cover %}<img class="gf-banner" src="{{ branch.cover.url }}" alt="Inside {{ branch.name }}">{% endif %}
+  {% include "components/page_header.html" with title=branch.name text=branch.address %}
+  <div class="gf-chips mb-4">{% if branch.is_open_now %}<span class="gf-chip is-ok">{% if branch.is_24x7 %}Open 24 hours{% else %}Open now{% endif %}</span>{% else %}<span class="gf-chip">Closed now</span>{% endif %}{% for amenity in branch.amenities.all %}<span class="gf-chip">{{ amenity }}</span>{% endfor %}</div>
+  <div class="row g-4">
+    <div class="col-lg-4"><section class="gf-card gf-pad gf-static h-100 text-center"><h2>How busy is it</h2>{% include "components/crowd_meter.html" with percent=crowd %}<a href="{% url 'attendance:crowd' %}?branch={{ branch.slug }}">See the quiet hours</a></section></div>
+    <div class="col-lg-4"><section class="gf-card gf-pad gf-static h-100"><h2>Opening hours</h2>
+      {% if branch.is_24x7 %}<p>Open 24 hours, every day.</p>{% else %}<ul class="gf-hours">{% for row in hours %}<li{% if row.today %} class="today"{% endif %}><span>{{ row.day }}</span><span>{% if row.hours %}{{ row.hours.0 }} to {{ row.hours.1 }}{% else %}Closed{% endif %}</span></li>{% endfor %}</ul>{% endif %}
+    </section></div>
+    <div class="col-lg-4"><section class="gf-card gf-pad gf-static h-100"><h2>Visit us</h2><p>{{ branch.address }}</p>
+      <div class="d-grid gap-2"><a class="btn btn-primary" href="{% url 'tours:list' %}?branch={{ branch.slug }}">Book a tour</a><a class="btn btn-outline-light" href="{% url 'enquiries:trial' %}?branch={{ branch.pk }}">Get a free trial pass</a>{% if branch.phone %}<a class="btn btn-link" href="tel:{{ branch.phone|cut:' ' }}">Call {{ branch.phone }}</a>{% endif %}{% if branch.latitude %}<a class="btn btn-link" href="https://www.openstreetmap.org/?mlat={{ branch.latitude }}&amp;mlon={{ branch.longitude }}#map=16/{{ branch.latitude }}/{{ branch.longitude }}" rel="noopener">Open the map</a>{% endif %}</div>
+    </section></div>
+  </div>
+
+  <section class="gf-section pb-0"><div class="gf-section-head"><h2>Classes in the next 3 days</h2><a href="{% url 'classes:schedule' %}?branch={{ branch.pk }}">Full timetable</a></div>
+    {% if sessions %}<div class="gf-table-wrap"><table class="gf-table"><thead><tr><th>When</th><th>Class</th><th>Trainer</th><th><span class="visually-hidden">Open</span></th></tr></thead><tbody>
+      {% for session in sessions %}<tr><td>{{ session.starts_at|date:"D j M, g:i A" }}</td><td>{{ session.class_type }}</td><td>{{ session.trainer }}</td><td><a href="{% url 'classes:session_detail' session.pk %}">View<span class="visually-hidden"> {{ session.class_type }}</span></a></td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="gf-muted">No classes are planned here in the next 3 days.</p>{% endif %}
+  </section>
+
+  {% if trainers %}<section class="gf-section pb-0"><h2 class="mb-3">Trainers here</h2><div class="gf-scroller" tabindex="0" aria-label="Trainers">{% for trainer in trainers %}{% include "core/_trainer_card.html" %}{% endfor %}</div></section>{% endif %}
+  {% if virtual_tours %}<section class="gf-section pb-0"><h2>Look around</h2><p><a href="{% url 'tours:virtual' %}?branch={{ branch.slug }}">Open the virtual tour</a></p></section>{% endif %}
+</div>
+{{ structured_data|json_script:"branch-data" }}
+<script>document.getElementById("branch-data").type = "application/ld+json";</script>
+{% endblock %}

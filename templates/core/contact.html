@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Contact · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Contact us" text="Send a message and we will reply within one working day." %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+        {% csrf_token %}{{ form.non_field_errors }}
+        {{ form.name.as_field_group }}{{ form.email.as_field_group }}{{ form.phone.as_field_group }}{{ form.message.as_field_group }}
+        <div class="gf-honeypot" aria-hidden="true"><label for="{{ form.website.id_for_label }}">{{ form.website.label }}</label><input type="text" name="website" id="{{ form.website.id_for_label }}" tabindex="-1" autocomplete="off"></div>
+        <div class="gf-actions"><button class="btn btn-primary">Send message</button></div>
+      </form>
+    </div>
+    <div class="col-lg-5"><section class="gf-card gf-pad gf-static"><h2>Reach us directly</h2>
+      <ul class="gf-list">
+        {% if site.phone %}<li><span>Phone</span><a href="tel:{{ site.phone }}">{{ site.phone }}</a></li>{% endif %}
+        {% if site.whatsapp %}<li><span>WhatsApp</span><a href="{{ site.whatsapp|whatsapp:'Hello, I have a question about the gym.' }}" rel="noopener">Start a chat</a></li>{% endif %}
+        {% if site.email %}<li><span>Email</span><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+        <li><span>Branches</span><a href="{% url 'core:branches' %}">Addresses and hours</a></li>
+      </ul></section></div>
+  </div>
+</div>
+{% endblock %}
