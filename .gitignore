@@ -9,3 +9,4 @@ staticfiles/
 .vscode/
 .idea/
 .DS_Store
+private_media/

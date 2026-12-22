@@ -1,3 +1,7 @@
+from .models import SiteSetting
+
+
 def site_settings(request):
-    """Values every template needs. Reads SiteSetting.load() from week 2."""
-    return {"SITE_NAME": "GainzFit"}
+    """Gym details for every template."""
+    site = SiteSetting.load()
+    return {"SITE_NAME": site.gym_name, "site": site}

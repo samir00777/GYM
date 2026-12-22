@@ -6,4 +6,23 @@ app_name = "core"
 
 urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),
+    path("about/", views.AboutView.as_view(), name="about"),
+    path("branches/", views.BranchListView.as_view(), name="branches"),
+    path(
+        "branches/<slug:slug>/", views.BranchDetailView.as_view(), name="branch_detail"
+    ),
+    path("contact/", views.ContactView.as_view(), name="contact"),
+    path("faq/", views.FAQView.as_view(), name="faq"),
+    path("careers/", views.CareersView.as_view(), name="careers"),
+    path("stories/", views.StoriesView.as_view(), name="stories"),
+    path(
+        "private-media/<path:path>",
+        views.ProtectedMediaView.as_view(),
+        name="private_media",
+    ),
+    path("health/", views.healthcheck, name="healthcheck"),
+    path("manifest.webmanifest", views.manifest_view, name="manifest"),
+    path("service-worker.js", views.service_worker_view, name="service_worker"),
+    path("offline/", views.offline_view, name="offline"),
+    path("robots.txt", views.robots_view, name="robots"),
 ]

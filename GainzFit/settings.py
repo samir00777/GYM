@@ -40,6 +40,7 @@ DJANGO_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.humanize",
     "django.contrib.sitemaps",
+    "django.forms",
 ]
 
 GAINZFIT_APPS = [
@@ -72,14 +73,23 @@ INSTALLED_APPS = DJANGO_APPS + [f"apps.{a}" for a in GAINZFIT_APPS]
 # Set before the first migration; Django cannot switch user models safely later.
 AUTH_USER_MODEL = "accounts.User"
 
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "accounts:dashboard"
+LOGOUT_REDIRECT_URL = "core:home"
+
+# Lets templates/django/forms/ decide how every form looks.
+FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "apps.administration.middleware.AuditLogMiddleware",
 ]
 
 ROOT_URLCONF = "GainzFit.urls"
@@ -95,6 +105,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.site_settings",
+                "apps.notifications.context_processors.unread_count",
             ],
         },
     },
@@ -138,7 +149,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = "en"
 
-LANGUAGES = [("en", "English"), ("hi", "Hindi")]
+LANGUAGES = [("en", "English"), ("hi", "हिन्दी")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 
 TIME_ZONE = "Asia/Kolkata"
 
@@ -159,9 +171,48 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Emails print to the console during development
+# Private uploads (progress photos, certificates, message attachments) live outside
+# MEDIA_ROOT and are only ever served by core.ProtectedMediaView.
+PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
 
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# Email prints to the console unless .env says otherwise
+
+EMAIL_BACKEND = env(
+    "EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_HOST = env("EMAIL_HOST", default="localhost")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="GainzFit <noreply@localhost>")
+
+# Outside services. Each one starts with a dummy that works offline.
+
+PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", default="dummy")  # "dummy" or "razorpay"
+RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", default="")
+RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", default="")
+SMS_BACKEND = env("SMS_BACKEND", default="console")
+WHATSAPP_BACKEND = env("WHATSAPP_BACKEND", default="console")
+AI_MEAL_PHOTO_ENABLED = env.bool("AI_MEAL_PHOTO_ENABLED", default=False)
+AI_NUTRITION_ENABLED = env.bool("AI_NUTRITION_ENABLED", default=False)
+
+# GainzFit rules
+
+CLASS_FREE_CANCEL_HOURS = 2
+VISIT_AUTO_CHECKOUT_HOURS = 4
+MAX_IMAGE_MB = 5
+MAX_DOCUMENT_MB = 10
+
+# Security for the live site
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=3600)
+    CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

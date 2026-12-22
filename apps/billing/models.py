@@ -1,1 +1,490 @@
-"""Plans, payments and membership changes: models. Built in week 8."""
+import calendar
+from datetime import date, timedelta
+from decimal import ROUND_HALF_UP, Decimal
+
+from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+from django.db.models import F
+from django.utils import timezone
+
+from apps.core.models import TimeStampedModel, private_storage
+
+PAISE = Decimal("0.01")
+
+
+def money(value) -> Decimal:
+    return Decimal(value).quantize(PAISE, rounding=ROUND_HALF_UP)
+
+
+def add_months(day: date, months: int) -> date:
+    index = day.month - 1 + months
+    year, month = day.year + index // 12, index % 12 + 1
+    return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
+
+
+class MembershipPlan(TimeStampedModel):
+    class Tier(models.TextChoices):
+        CLASSIC = "CLASSIC", "Classic"
+        PRO = "PRO", "Pro"
+        ELITE = "ELITE", "Elite"
+
+    class PlanType(models.TextChoices):
+        REGULAR = "REGULAR", "Regular"
+        STUDENT = "STUDENT", "Student"
+        COUPLE = "COUPLE", "Couple"
+        FAMILY = "FAMILY", "Family"
+        CORPORATE = "CORPORATE", "Corporate"
+
+    class AccessScope(models.TextChoices):
+        HOME = "HOME", "Home branch"
+        CITY = "CITY", "All branches in your city"
+        ALL = "ALL", "All branches"
+
+    name = models.CharField(max_length=80)
+    slug = models.SlugField(max_length=90, unique=True)
+    tier = models.CharField(max_length=10, choices=Tier.choices)
+    plan_type = models.CharField(
+        max_length=10, choices=PlanType.choices, default=PlanType.REGULAR
+    )
+    duration_months = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1)]
+    )
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(0)],
+        help_text="Before GST",
+    )
+    joining_fee = models.DecimalField(
+        max_digits=8, decimal_places=2, default=0, validators=[MinValueValidator(0)]
+    )
+    gst_percent = models.DecimalField(
+        "GST percent", max_digits=4, decimal_places=2, default=Decimal("18")
+    )
+    access_scope = models.CharField(
+        max_length=5, choices=AccessScope.choices, default=AccessScope.HOME
+    )
+    max_members = models.PositiveSmallIntegerField(
+        default=1, help_text="People covered, payer included"
+    )
+    includes_classes = models.BooleanField(default=False)
+    guest_passes = models.PositiveSmallIntegerField(default=0)
+    freeze_days_allowed = models.PositiveSmallIntegerField(default=0)
+    features = models.JSONField(
+        default=list, blank=True, help_text='["Locker", "Sauna"]'
+    )
+    is_popular = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["duration_months", "price"]
+
+    def __str__(self):
+        return self.name
+
+    def price_with_gst(self):
+        return money(self.price * (1 + self.gst_percent / 100))
+
+    def monthly_equivalent(self):
+        return money(self.price_with_gst() / self.duration_months)
+
+
+class Subscription(TimeStampedModel):
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Waiting for payment"
+        ACTIVE = "ACTIVE", "Active"
+        FROZEN = "FROZEN", "Frozen"
+        EXPIRED = "EXPIRED", "Expired"
+        CANCELLED = "CANCELLED", "Cancelled"
+
+    member = models.ForeignKey(
+        "members.MemberProfile", on_delete=models.CASCADE, related_name="subscriptions"
+    )
+    plan = models.ForeignKey(
+        MembershipPlan, on_delete=models.PROTECT, related_name="subscriptions"
+    )
+    branch = models.ForeignKey(
+        "core.Branch", on_delete=models.PROTECT, related_name="subscriptions"
+    )
+    payer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="paid_subscriptions",
+    )
+    payment = models.ForeignKey(
+        "billing.Payment",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="subscriptions",
+    )
+    start_date = models.DateField()
+    end_date = models.DateField(db_index=True)
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True
+    )
+    auto_renew = models.BooleanField(default=False)
+    freeze_days_used = models.PositiveSmallIntegerField(default=0)
+    frozen_from = models.DateField(null=True, blank=True)
+    frozen_until = models.DateField(null=True, blank=True)
+    cancel_reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["-end_date"]
+
+    def __str__(self):
+        return f"{self.member}: {self.plan}"
+
+    def days_left(self):
+        return max(0, (self.end_date - timezone.localdate()).days)
+
+    def is_frozen_today(self):
+        return bool(
+            self.frozen_from
+            and self.frozen_until
+            and self.frozen_from <= timezone.localdate() < self.frozen_until
+        )
+
+    def is_active(self):
+        today = timezone.localdate()
+        return (
+            self.status in (self.Status.ACTIVE, self.Status.FROZEN)
+            and self.start_date <= today <= self.end_date
+            and not self.is_frozen_today()
+        )
+
+    def freeze(self, start_date, days):
+        """Pause for days from start_date; the end date moves back by as much."""
+        if self.status != self.Status.ACTIVE:
+            raise ValueError("Only an active membership can be frozen.")
+        if days < 1 or self.freeze_days_used + days > self.plan.freeze_days_allowed:
+            left = max(0, self.plan.freeze_days_allowed - self.freeze_days_used)
+            raise ValueError(f"You have {left} freeze days left on this plan.")
+        self.frozen_from = start_date
+        self.frozen_until = start_date + timedelta(days=days)
+        self.freeze_days_used += days
+        self.end_date += timedelta(days=days)
+        self.status = self.Status.FROZEN
+        self.save()
+
+    def unfreeze(self):
+        """Resume today and give back the freeze days that were not used."""
+        if self.status != self.Status.FROZEN:
+            return
+        today = timezone.localdate()
+        unused = max(0, (self.frozen_until - max(today, self.frozen_from)).days)
+        self.freeze_days_used -= min(unused, self.freeze_days_used)
+        self.end_date -= timedelta(days=unused)
+        self.frozen_from = self.frozen_until = None
+        self.status = self.Status.ACTIVE
+        self.save()
+
+    def cancel(self, reason=""):
+        self.status = self.Status.CANCELLED
+        self.auto_renew = False
+        self.cancel_reason = reason
+        self.save()
+
+    def renew(self):
+        """A new pending subscription that starts when this one ends."""
+        start = max(timezone.localdate(), self.end_date + timedelta(days=1))
+        return Subscription.objects.create(
+            member=self.member,
+            plan=self.plan,
+            branch=self.branch,
+            payer=self.payer,
+            start_date=start,
+            end_date=add_months(start, self.plan.duration_months) - timedelta(days=1),
+        )
+
+
+class Coupon(TimeStampedModel):
+    class DiscountType(models.TextChoices):
+        PERCENT = "PERCENT", "Percent"
+        FLAT = "FLAT", "Rupees off"
+
+    code = models.CharField(max_length=20, unique=True)
+    discount_type = models.CharField(max_length=10, choices=DiscountType.choices)
+    value = models.DecimalField(
+        max_digits=8, decimal_places=2, validators=[MinValueValidator(0)]
+    )
+    valid_from = models.DateField()
+    valid_to = models.DateField()
+    max_uses = models.PositiveIntegerField(default=100)
+    used_count = models.PositiveIntegerField(default=0)
+    plans = models.ManyToManyField(
+        MembershipPlan,
+        blank=True,
+        related_name="coupons",
+        help_text="Empty means every plan",
+    )
+
+    class Meta:
+        ordering = ["-valid_to"]
+
+    def __str__(self):
+        return self.code
+
+    def is_valid(self, plan=None):
+        if not self.valid_from <= timezone.localdate() <= self.valid_to:
+            return False
+        if self.used_count >= self.max_uses:
+            return False
+        return (
+            plan is None
+            or not self.plans.exists()
+            or self.plans.filter(pk=plan.pk).exists()
+        )
+
+    def apply(self, amount):
+        """Amount after the discount, never below zero."""
+        if self.discount_type == self.DiscountType.PERCENT:
+            amount -= amount * min(self.value, Decimal(100)) / 100
+        else:
+            amount -= self.value
+        return money(max(amount, Decimal(0)))
+
+
+class Payment(TimeStampedModel):
+    class Purpose(models.TextChoices):
+        MEMBERSHIP = "MEMBERSHIP", "Membership"
+        CLASS_PACK = "CLASS_PACK", "Class pack"
+        PT = "PT", "Personal training"
+        STORE = "STORE", "Store order"
+        GIFT_CARD = "GIFT_CARD", "Gift card"
+        TRANSFER = "TRANSFER", "Membership transfer"
+
+    class Method(models.TextChoices):
+        UPI = "UPI", "UPI"
+        CARD = "CARD", "Card"
+        NET_BANKING = "NET_BANKING", "Net banking"
+        EMI = "EMI", "EMI"
+        CASH = "CASH", "Cash"
+
+    class Status(models.TextChoices):
+        CREATED = "CREATED", "Started"
+        PAID = "PAID", "Paid"
+        FAILED = "FAILED", "Failed"
+        REFUNDED = "REFUNDED", "Refunded"
+
+    member = models.ForeignKey(
+        "members.MemberProfile",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="payments",
+    )
+    branch = models.ForeignKey(
+        "core.Branch",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="payments",
+    )
+    purpose = models.CharField(max_length=12, choices=Purpose.choices)
+    amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(0)],
+        help_text="GST included",
+    )
+    gst_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    method = models.CharField(max_length=12, choices=Method.choices, default=Method.UPI)
+    gateway = models.CharField(max_length=20, default="dummy")
+    gateway_order_id = models.CharField(max_length=80, blank=True, db_index=True)
+    gateway_payment_id = models.CharField(max_length=80, blank=True)
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.CREATED, db_index=True
+    )
+    coupon = models.ForeignKey(
+        Coupon,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="payments",
+    )
+    class_pack = models.ForeignKey(
+        "billing.ClassPack",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="payments",
+    )
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return (
+            f"{self.get_purpose_display()} ₹{self.amount} ({self.get_status_display()})"
+        )
+
+    def mark_paid(self, gateway_payment_id=""):
+        """Mark as paid once. Returns False if it was already paid."""
+        now = timezone.now()
+        updated = (
+            Payment.objects.filter(pk=self.pk)
+            .exclude(status__in=[self.Status.PAID, self.Status.REFUNDED])
+            .update(
+                status=self.Status.PAID,
+                paid_at=now,
+                gateway_payment_id=gateway_payment_id,
+            )
+        )
+        self.refresh_from_db()
+        return bool(updated)
+
+
+class Invoice(TimeStampedModel):
+    payment = models.OneToOneField(
+        Payment, on_delete=models.PROTECT, related_name="invoice"
+    )
+    number = models.CharField(max_length=20, unique=True, editable=False)
+    taxable_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    gst_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    pdf = models.FileField(upload_to="invoices/", storage=private_storage, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.number
+
+    def save(self, *args, **kwargs):
+        if not self.number:
+            self.number = self.generate_number()
+        super().save(*args, **kwargs)
+
+    def generate_number(self):
+        """Next number of this financial year's series, for example GF/2026-27/0001."""
+        today = timezone.localdate()
+        year = today.year if today.month >= 4 else today.year - 1
+        prefix = f"GF/{year}-{(year + 1) % 100:02d}/"
+        numbers = Invoice.objects.filter(number__startswith=prefix).values_list(
+            "number", flat=True
+        )
+        last = max((int(number.rsplit("/", 1)[1]) for number in numbers), default=0)
+        return f"{prefix}{last + 1:04d}"
+
+
+class ClassPack(TimeStampedModel):
+    name = models.CharField(max_length=80)
+    credits = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
+    price = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        validators=[MinValueValidator(0)],
+        help_text="Before GST",
+    )
+    gst_percent = models.DecimalField(
+        "GST percent",
+        max_digits=4,
+        decimal_places=2,
+        default=Decimal("18"),
+        validators=[MaxValueValidator(100)],
+    )
+    validity_days = models.PositiveSmallIntegerField(default=60)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["price"]
+
+    def __str__(self):
+        return self.name
+
+
+class CreditWallet(TimeStampedModel):
+    member = models.OneToOneField(
+        "members.MemberProfile", on_delete=models.CASCADE, related_name="credit_wallet"
+    )
+    balance = models.PositiveIntegerField(default=0)
+    expires_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["member"]
+
+    def __str__(self):
+        return f"{self.member}: {self.balance} credits"
+
+    def available(self):
+        if self.expires_on and self.expires_on < timezone.localdate():
+            return 0
+        return self.balance
+
+    def add(self, credits, validity_days=None):
+        """Add credits. Expired ones are dropped first; the expiry only moves later."""
+        self.balance = self.available() + credits
+        if validity_days:
+            expiry = timezone.localdate() + timedelta(days=validity_days)
+            self.expires_on = max(self.expires_on or expiry, expiry)
+        self.save()
+
+    def spend(self, credits=1):
+        """Take credits. Returns False when there are not enough."""
+        if self.available() < credits:
+            return False
+        updated = CreditWallet.objects.filter(pk=self.pk, balance__gte=credits).update(
+            balance=F("balance") - credits
+        )
+        self.refresh_from_db()
+        return bool(updated)
+
+
+class Referral(TimeStampedModel):
+    referrer = models.ForeignKey(
+        "members.MemberProfile", on_delete=models.CASCADE, related_name="referrals_made"
+    )
+    referred = models.OneToOneField(
+        "members.MemberProfile",
+        on_delete=models.CASCADE,
+        related_name="referral_received",
+    )
+    reward_given = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.referrer} referred {self.referred}"
+
+
+class MembershipTransfer(TimeStampedModel):
+    class Status(models.TextChoices):
+        REQUESTED = "REQUESTED", "Requested"
+        APPROVED = "APPROVED", "Approved"
+        REJECTED = "REJECTED", "Rejected"
+
+    subscription = models.ForeignKey(
+        Subscription, on_delete=models.CASCADE, related_name="transfers"
+    )
+    to_email = models.EmailField()
+    fee = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal("500"))
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.REQUESTED
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.subscription} to {self.to_email}"
+
+    def approve(self):
+        """Move the membership to the member who has to_email."""
+        from apps.members.models import MemberProfile
+
+        if self.status != self.Status.REQUESTED:
+            return False
+        new_member = MemberProfile.objects.filter(
+            user__email__iexact=self.to_email
+        ).first()
+        if new_member is None or new_member.active_subscription():
+            return False
+        self.subscription.member = new_member
+        self.subscription.save(update_fields=["member", "updated_at"])
+        self.status = self.Status.APPROVED
+        self.save(update_fields=["status", "updated_at"])
+        return True

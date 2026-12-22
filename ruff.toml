@@ -1,5 +1,4 @@
 extend-exclude = ["migrations"]
 
-# The project package must be called GainzFit, as the spec asks.
-[lint.per-file-ignores]
-"GainzFit/__init__.py" = ["N999"]
+[lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "DJ"]

@@ -20,6 +20,6 @@ class CoreModelTests(TestCase):
 
     def test_new_user_is_member_by_default(self):
         user = get_user_model().objects.create_user(
-            username="asha", password="Strong#Pass123"
+            email="asha@example.com", password="Strong#Pass123"
         )
         self.assertEqual(user.role, "MEMBER")

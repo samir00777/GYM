@@ -1,0 +1,119 @@
+from decimal import Decimal
+from urllib.parse import quote
+
+from django.core.exceptions import ValidationError
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
+from django.utils.text import slugify
+
+IMAGE_TYPES = {"JPEG", "PNG", "WEBP"}
+DOCUMENT_TYPES = {
+    ".pdf": b"%PDF",
+    ".jpg": b"\xff\xd8",
+    ".jpeg": b"\xff\xd8",
+    ".png": b"\x89PNG",
+}
+
+
+def generate_unique_slug(model, text: str, field: str = "slug") -> str:
+    """Slug for text, with -2, -3... added until no row of model uses it."""
+    max_length = model._meta.get_field(field).max_length
+    base = slugify(text)[: max_length - 6] or "item"
+    slug, number = base, 2
+    while model._default_manager.filter(**{field: slug}).exists():
+        slug, number = f"{base}-{number}", number + 1
+    return slug
+
+
+def send_templated_email(
+    subject: str, template: str, context: dict, to: str, attachments=()
+):
+    """Send templates/emails/<template>.html with a plain-text copy (<template>.txt)."""
+    from .models import SiteSetting
+
+    context = {"SITE_NAME": SiteSetting.load().gym_name, **context}
+    message = EmailMultiAlternatives(
+        subject, render_to_string(f"emails/{template}.txt", context), to=[to]
+    )
+    message.attach_alternative(
+        render_to_string(f"emails/{template}.html", context), "text/html"
+    )
+    for attachment in attachments:
+        message.attach(*attachment)
+    message.send(fail_silently=True)
+
+
+def format_inr(value) -> str:
+    """Rupees with Indian digit grouping: 1234567.5 -> ₹12,34,567.50"""
+    amount = Decimal(str(value or 0)).quantize(Decimal("0.01"))
+    sign = "-" if amount < 0 else ""
+    whole, paise = f"{abs(amount):.2f}".split(".")
+    head, tail = whole[:-3], whole[-3:]
+    groups = []
+    while head:
+        groups.insert(0, head[-2:])
+        head = head[:-2]
+    text = ",".join([*groups, tail])
+    return f"{sign}₹{text}" + (f".{paise}" if paise != "00" else "")
+
+
+def whatsapp_link(phone: str, text: str = "") -> str:
+    digits = "".join(ch for ch in phone if ch.isdigit())
+    if len(digits) == 10:
+        digits = "91" + digits
+    return f"https://wa.me/{digits}" + (f"?text={quote(text)}" if text else "")
+
+
+def clean_indian_phone(value: str) -> str:
+    """Validate a 10-digit Indian mobile number; returns it as 10 digits."""
+    digits = "".join(ch for ch in value or "" if ch.isdigit())
+    if len(digits) == 12 and digits.startswith("91"):
+        digits = digits[2:]
+    elif len(digits) == 11 and digits.startswith("0"):
+        digits = digits[1:]
+    if len(digits) != 10 or digits[0] not in "6789":
+        raise ValidationError("Enter a 10-digit Indian mobile number.")
+    return digits
+
+
+def validate_image(upload):
+    """Images: real JPEG, PNG or WebP, up to MAX_IMAGE_MB."""
+    from django.conf import settings
+    from PIL import Image, UnidentifiedImageError
+
+    if upload.size > settings.MAX_IMAGE_MB * 1024 * 1024:
+        raise ValidationError(
+            f"The image must be {settings.MAX_IMAGE_MB} MB or smaller."
+        )
+    try:
+        upload.seek(0)
+        kind = Image.open(upload).format
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        kind = None
+    upload.seek(0)
+    if kind not in IMAGE_TYPES:
+        raise ValidationError("Upload a JPG, PNG or WebP image.")
+    return upload
+
+
+def validate_document(upload):
+    """Documents: PDF, JPG or PNG by extension and content, up to MAX_DOCUMENT_MB."""
+    from pathlib import PurePath
+
+    from django.conf import settings
+
+    if upload.size > settings.MAX_DOCUMENT_MB * 1024 * 1024:
+        raise ValidationError(
+            f"The file must be {settings.MAX_DOCUMENT_MB} MB or smaller."
+        )
+    magic = DOCUMENT_TYPES.get(PurePath(upload.name).suffix.lower())
+    upload.seek(0)
+    start = upload.read(8)
+    upload.seek(0)
+    if magic is None or not start.startswith(magic):
+        raise ValidationError("Upload a PDF, JPG or PNG file.")
+    return upload
+
+
+def client_ip(request) -> str | None:
+    return request.META.get("REMOTE_ADDR") or None

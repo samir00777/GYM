@@ -1,4 +1,16 @@
+from django.conf import settings
+from django.core.files.storage import FileSystemStorage
+from django.core.validators import MinValueValidator
 from django.db import models
+from django.urls import reverse
+from django.utils import timezone
+
+
+def private_storage():
+    """Storage for files only ProtectedMediaView may serve."""
+    return FileSystemStorage(
+        location=settings.PRIVATE_MEDIA_ROOT, base_url="/private-media/"
+    )
 
 
 class TimeStampedModel(models.Model):
@@ -9,3 +21,152 @@ class TimeStampedModel(models.Model):
 
     class Meta:
         abstract = True
+
+
+class SiteSetting(models.Model):
+    """One row of gym-wide details, edited in the admin."""
+
+    gym_name = models.CharField(max_length=80, default="GainzFit")
+    logo = models.ImageField(upload_to="site/", blank=True)
+    phone = models.CharField(max_length=20, blank=True)
+    whatsapp = models.CharField(
+        max_length=20,
+        blank=True,
+        help_text="With country code, for example 919876543210",
+    )
+    email = models.EmailField(blank=True)
+    gst_number = models.CharField("GST number", max_length=15, blank=True)
+    instagram = models.URLField(blank=True)
+    facebook = models.URLField(blank=True)
+    youtube = models.URLField(blank=True)
+
+    def __str__(self):
+        return self.gym_name
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        return cls.objects.get_or_create(pk=1)[0]
+
+
+class Amenity(TimeStampedModel):
+    name = models.CharField(max_length=60, unique=True)
+    icon = models.CharField(max_length=8, blank=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name_plural = "amenities"
+
+    def __str__(self):
+        return self.name
+
+
+class Branch(TimeStampedModel):
+    name = models.CharField(max_length=100)
+    slug = models.SlugField(max_length=120, unique=True)
+    city = models.CharField(max_length=60, db_index=True)
+    area = models.CharField(max_length=80)
+    address = models.CharField(max_length=250)
+    phone = models.CharField(max_length=20, blank=True)
+    latitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True
+    )
+    longitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True
+    )
+    opening_hours = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text='Weekday number (0 = Monday) to hours: {"0": ["05:00", "23:00"]}',
+    )
+    is_24x7 = models.BooleanField("open 24x7", default=False)
+    capacity = models.PositiveIntegerField(
+        default=100, validators=[MinValueValidator(1)]
+    )
+    amenities = models.ManyToManyField(Amenity, blank=True, related_name="branches")
+    cover = models.ImageField(upload_to="branches/", blank=True)
+
+    class Meta:
+        ordering = ["city", "name"]
+        verbose_name_plural = "branches"
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return reverse("core:branch_detail", args=[self.slug])
+
+    def is_open_now(self):
+        if self.is_24x7:
+            return True
+        now = timezone.localtime()
+        hours = self.opening_hours.get(str(now.weekday()))
+        return bool(hours) and hours[0] <= now.strftime("%H:%M") < hours[1]
+
+    def occupancy_percent(self):
+        inside = self.checkins.filter(checked_out_at__isnull=True).count()
+        return min(100, round(inside * 100 / self.capacity))
+
+
+class Testimonial(TimeStampedModel):
+    name = models.CharField(max_length=80)
+    before_image = models.ImageField(upload_to="stories/", blank=True)
+    after_image = models.ImageField(upload_to="stories/", blank=True)
+    story = models.TextField()
+    kg_change = models.DecimalField(
+        max_digits=5, decimal_places=1, null=True, blank=True
+    )
+    months = models.PositiveSmallIntegerField(null=True, blank=True)
+    is_published = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.name
+
+
+class FAQ(TimeStampedModel):
+    category = models.CharField(max_length=60)
+    question = models.CharField(max_length=200)
+    answer = models.TextField()
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["category", "order", "id"]
+        verbose_name = "FAQ"
+
+    def __str__(self):
+        return self.question
+
+
+class ContactMessage(TimeStampedModel):
+    name = models.CharField(max_length=80)
+    email = models.EmailField()
+    phone = models.CharField(max_length=15, blank=True)
+    message = models.TextField(max_length=2000)
+    is_resolved = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.name} ({self.created_at:%d %b %Y})"
+
+
+class CareerOpening(TimeStampedModel):
+    title = models.CharField(max_length=100)
+    branch = models.ForeignKey(
+        Branch, on_delete=models.CASCADE, null=True, blank=True, related_name="openings"
+    )
+    description = models.TextField()
+    is_open = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title
