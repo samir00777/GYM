@@ -123,6 +123,9 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": env("DATABASE_PATH", default=str(BASE_DIR / "db.sqlite3")),
+        # SQLite has one writer at a time. When two people book the last place together,
+        # the second waits for the first instead of getting "database is locked".
+        "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
     }
 }
 
