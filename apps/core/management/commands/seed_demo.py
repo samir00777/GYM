@@ -44,6 +44,8 @@ class Command(BaseCommand):
         if not settings.DEBUG:
             raise CommandError("Demo data is only for development (DEBUG=True).")
         ctx = SimpleNamespace(password=options["password"] or secrets.token_urlsafe(9))
+        # Sample payments and bookings must not send real messages.
+        settings.EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
         with transaction.atomic():
             for app in ORDER:
                 import_module(f"apps.{app}.demo").load(ctx)

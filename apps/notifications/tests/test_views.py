@@ -101,7 +101,7 @@ class NotificationsViewTests(TestCase):
         url = reverse("notifications:bell")
         self.assertNotContains(self.client.get(url), "gf-count")
         notify(self.user, "One")
-        self.assertContains(self.client.get(url), "1 unread")
+        self.assertContains(self.client.get(url), '<span class="gf-count">1</span>')
 
     def test_preferences_are_saved(self):
         self.user.phone = "9876543210"
