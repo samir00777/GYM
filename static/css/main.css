@@ -61,6 +61,7 @@ main:focus { outline: none; }
   --bs-btn-hover-bg: var(--gf-primary); --bs-btn-hover-border-color: var(--gf-primary); --bs-btn-hover-color: var(--gf-on-primary);
   --bs-btn-active-bg: var(--gf-primary); --bs-btn-active-border-color: var(--gf-primary); --bs-btn-active-color: var(--gf-on-primary);
 }
+.btn-primary:disabled { background: var(--gf-surface-2); border-color: var(--gf-border); color: var(--gf-text-muted); opacity: 1; }
 .btn-primary:hover { box-shadow: 0 8px 24px rgba(198, 255, 0, .25); }
 
 /* Hero */
@@ -113,7 +114,7 @@ main:focus { outline: none; }
 .gf-narrow { max-width: 680px; }
 .gf-page-header { margin-bottom: 2rem; }
 .gf-page-header p { max-width: 42rem; margin: .75rem 0 0; color: var(--gf-text-muted); }
-.gf-section { padding: 4rem 0; }
+.gf-section { padding-block: 4rem; }
 .gf-section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1.5rem; }
 .gf-section-head h2 { margin: 0; }
 .gf-pad { padding: 1.5rem; }
