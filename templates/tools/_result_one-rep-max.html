@@ -1,0 +1,4 @@
+<h2>Your one-rep max</h2>
+<div class="gf-figure"><strong>{{ result.one_rep_max }} kg</strong><span>estimated for one rep</span></div>
+<div class="gf-table-wrap mt-3"><table class="gf-table"><thead><tr><th scope="col">Reps</th><th scope="col" class="num">Weight to expect</th></tr></thead>
+<tbody>{% for row in result.table %}<tr><td>{{ row.reps }}</td><td class="num">{{ row.weight }} kg</td></tr>{% endfor %}</tbody></table></div>

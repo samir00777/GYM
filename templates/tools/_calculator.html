@@ -1,0 +1,30 @@
+<div class="row g-4">
+  <div class="col-lg-6">
+    <form class="gf-form gf-card gf-pad gf-static" method="post" action="{% url 'tools:calculator' tool.slug %}" hx-post="{% url 'tools:calculator' tool.slug %}" hx-target="#calculator" novalidate>
+      {% csrf_token %}
+      {{ form }}
+      <div class="gf-actions"><button class="btn btn-primary">Calculate</button></div>
+    </form>
+  </div>
+  <div class="col-lg-6">
+    <section class="gf-card gf-pad gf-static" aria-label="Result" aria-live="polite">
+      {% if result %}
+      {% include result_template %}
+      {% if user.is_authenticated %}
+      <form method="post" action="{% url 'tools:save' %}">
+        {% csrf_token %}
+        <input type="hidden" name="calculator" value="{{ tool.slug }}">
+        {% for field in form %}{% if field.value is not None %}<input type="hidden" name="{{ field.name }}" value="{{ field.value }}">{% endif %}{% endfor %}
+        <div class="gf-actions">
+          <button class="btn btn-primary">Save result</button>
+          {% if can_set_targets %}<button class="btn btn-outline-light" name="set_targets" value="1">Save and use as my food targets</button>{% endif %}
+        </div>
+      </form>
+      {% else %}
+      <p class="mt-4 mb-0"><a href="{% url 'accounts:login' %}?next={% url 'tools:calculator' tool.slug %}">Log in to save this result</a></p>
+      {% endif %}
+      {% else %}<h2>Result</h2><p class="gf-muted">Fill in the form and press Calculate.</p>{% endif %}
+      <p class="gf-help mt-4 mb-0">{{ tool.note }}</p>
+    </section>
+  </div>
+</div>

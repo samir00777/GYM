@@ -1,0 +1,9 @@
+<h2>Your calories</h2>
+<div class="gf-figure"><strong>{{ result.calories }}</strong><span>kcal a day for your goal{% if result.difference < 0 %}, less than you burn{% elif result.difference > 0 %}, {{ result.difference }} more than you burn{% endif %}</span></div>
+<ul class="gf-list mt-3">
+  <li><span>Burned in a normal day</span><strong>{{ result.tdee }} kcal</strong></li>
+  <li><span>Burned at rest</span><strong>{{ result.bmr }} kcal</strong></li>
+  <li><span>Protein</span><strong>{{ result.protein_g }} g</strong></li>
+  <li><span>Carbs</span><strong>{{ result.carbs_g }} g</strong></li>
+  <li><span>Fat</span><strong>{{ result.fat_g }} g</strong></li>
+</ul>

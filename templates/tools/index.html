@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Fitness calculators · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Free calculators for calories, macros, BMI, body fat, one-rep max, heart-rate zones and water.{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Calculators" text="Free for everybody. Log in to save your results." %}
+  <div class="gf-grid">
+    {% for tool in tools %}
+    <div class="gf-card gf-pad position-relative">
+      <h2><a class="stretched-link" href="{% url 'tools:calculator' tool.slug %}">{{ tool.title }}</a></h2>
+      <p class="gf-muted mb-0">{{ tool.text }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% if user.is_authenticated %}
+  <section class="gf-section pb-0" aria-labelledby="saved-title">
+    <h2 id="saved-title">Your saved results</h2>
+    {% include "tools/_saved.html" %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

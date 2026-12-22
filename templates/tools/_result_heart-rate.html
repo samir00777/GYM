@@ -1,0 +1,4 @@
+<h2>Your zones</h2>
+<div class="gf-figure"><strong>{{ result.max_hr }}</strong><span>estimated highest heart rate</span></div>
+<div class="gf-table-wrap mt-3"><table class="gf-table"><thead><tr><th scope="col">Zone</th><th scope="col" class="num">Beats a minute</th></tr></thead>
+<tbody>{% for zone in result.zones %}<tr><td>{{ zone.number }}. {{ zone.name }}</td><td class="num">{{ zone.low }} to {{ zone.high }}</td></tr>{% endfor %}</tbody></table></div>

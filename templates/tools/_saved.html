@@ -1,0 +1,10 @@
+{% if saved %}
+<ul class="gf-list">
+  {% for item in saved %}
+  <li>
+    <div><a href="{% url 'tools:calculator' item.tool.slug %}">{{ item.tool.title }}</a>: <strong>{{ item.headline }}</strong><br><small class="gf-muted">{{ item.created_at|date:"j M Y" }}</small></div>
+    <form method="post" action="{% url 'tools:save' %}" data-confirm="Delete this saved result?">{% csrf_token %}<button class="btn btn-sm btn-outline-light" name="delete" value="{{ item.pk }}">Delete<span class="visually-hidden"> {{ item.headline }}</span></button></form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="gf-muted">Nothing saved yet. Calculate something and press Save result.</p>{% endif %}

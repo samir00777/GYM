@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ tool.title }} calculator · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ tool.text }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title=tool.title text=tool.text %}
+  <div id="calculator" class="gf-swap">{% include "tools/_calculator.html" %}</div>
+  {% if user.is_authenticated %}
+  <section class="gf-section pb-0" aria-labelledby="saved-title">
+    <h2 id="saved-title">Your saved results</h2>
+    {% include "tools/_saved.html" %}
+  </section>
+  {% endif %}
+  <section class="gf-section pb-0" aria-labelledby="more-title">
+    <h2 id="more-title">Other calculators</h2>
+    <div class="gf-chips">{% for other in other_tools %}<a class="gf-chip" href="{% url 'tools:calculator' other.slug %}">{{ other.title }}</a>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}
