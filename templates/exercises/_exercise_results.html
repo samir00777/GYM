@@ -1,0 +1,8 @@
+<p class="gf-muted" role="status">{{ paginator.count }} exercise{{ paginator.count|pluralize }}</p>
+{% if exercises %}
+<div class="gf-grid">{% for exercise in exercises %}{% include "exercises/_exercise_card.html" %}{% endfor %}</div>
+{% include "components/pagination.html" %}
+{% else %}
+{% url 'exercises:list' as list_url %}
+{% include "components/empty_state.html" with text="No exercise matches these filters." url=list_url action="Clear the filters" %}
+{% endif %}

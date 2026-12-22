@@ -1,0 +1,9 @@
+<article class="gf-card gf-pad position-relative">
+  <h3 class="mb-2"><a class="stretched-link" href="{{ exercise.get_absolute_url }}">{{ exercise.name }}</a></h3>
+  <div class="gf-chips mb-2">
+    <span class="gf-chip">{{ exercise.primary_muscle.name }}</span>
+    <span class="gf-chip">{{ exercise.get_difficulty_display }}</span>
+    {% if exercise.is_custom %}<span class="gf-chip">Custom</span>{% endif %}
+  </div>
+  <p class="gf-muted mb-0">{% for item in exercise.equipment.all %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% empty %}No equipment listed{% endfor %}</p>
+</article>

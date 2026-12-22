@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Exercise library · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Search exercises by muscle, equipment and level, with step-by-step instructions and common mistakes.{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Exercise library" text="How to do each exercise, what it trains and what to do instead." %}
+  {% include "exercises/_tabs.html" %}
+  <form class="gf-form gf-card gf-static gf-filters" method="get" role="search" aria-label="Filter exercises"
+        hx-get="{% url 'exercises:list' %}" hx-target="#results" hx-indicator="#results" hx-push-url="true"
+        hx-trigger="submit, change, input delay:300ms from:#id_search">
+    {% for field in filter_form %}<div class="gf-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+    <noscript><button class="btn btn-primary mb-3">Show exercises</button></noscript>
+  </form>
+  <div id="results" class="gf-swap">{% include "exercises/_exercise_results.html" %}</div>
+</div>
+{% endblock %}

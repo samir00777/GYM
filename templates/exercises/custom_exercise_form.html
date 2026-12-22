@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Add an exercise · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Add an exercise" text="For anything the library does not have. You can log it straight away, and your coach or clients can see it." %}
+  {% include "exercises/_tabs.html" %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <div class="gf-actions">
+      <button class="btn btn-primary">Save exercise</button>
+      <a class="btn btn-link" href="{% url 'exercises:list' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

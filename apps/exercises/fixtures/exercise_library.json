@@ -1,0 +1,2615 @@
+{
+  "muscles": [
+    {
+      "name": "Chest",
+      "slug": "chest",
+      "body_region": "UPPER"
+    },
+    {
+      "name": "Upper back",
+      "slug": "upper-back",
+      "body_region": "UPPER"
+    },
+    {
+      "name": "Lats",
+      "slug": "lats",
+      "body_region": "UPPER"
+    },
+    {
+      "name": "Shoulders",
+      "slug": "shoulders",
+      "body_region": "UPPER"
+    },
+    {
+      "name": "Biceps",
+      "slug": "biceps",
+      "body_region": "UPPER"
+    },
+    {
+      "name": "Triceps",
+      "slug": "triceps",
+      "body_region": "UPPER"
+    },
+    {
+      "name": "Forearms",
+      "slug": "forearms",
+      "body_region": "UPPER"
+    },
+    {
+      "name": "Core",
+      "slug": "core",
+      "body_region": "CORE"
+    },
+    {
+      "name": "Lower back",
+      "slug": "lower-back",
+      "body_region": "CORE"
+    },
+    {
+      "name": "Glutes",
+      "slug": "glutes",
+      "body_region": "LOWER"
+    },
+    {
+      "name": "Quads",
+      "slug": "quads",
+      "body_region": "LOWER"
+    },
+    {
+      "name": "Hamstrings",
+      "slug": "hamstrings",
+      "body_region": "LOWER"
+    },
+    {
+      "name": "Calves",
+      "slug": "calves",
+      "body_region": "LOWER"
+    }
+  ],
+  "equipment": [
+    {
+      "name": "Bodyweight",
+      "slug": "bodyweight"
+    },
+    {
+      "name": "Dumbbells",
+      "slug": "dumbbells"
+    },
+    {
+      "name": "Barbell",
+      "slug": "barbell"
+    },
+    {
+      "name": "Bench",
+      "slug": "bench"
+    },
+    {
+      "name": "Squat rack",
+      "slug": "squat-rack"
+    },
+    {
+      "name": "Pull-up bar",
+      "slug": "pull-up-bar"
+    },
+    {
+      "name": "Kettlebell",
+      "slug": "kettlebell"
+    },
+    {
+      "name": "Resistance band",
+      "slug": "resistance-band"
+    },
+    {
+      "name": "Cable machine",
+      "slug": "cable-machine"
+    },
+    {
+      "name": "Weight machine",
+      "slug": "weight-machine"
+    },
+    {
+      "name": "Back extension bench",
+      "slug": "back-extension-bench"
+    }
+  ],
+  "exercises": [
+    {
+      "name": "Barbell bench press",
+      "slug": "barbell-bench-press",
+      "primary": "chest",
+      "synergists": [
+        "shoulders",
+        "triceps"
+      ],
+      "stabilizers": [
+        "lats",
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "barbell",
+        "bench",
+        "squat-rack"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Lie on the bench with your eyes under the bar and your feet flat on the floor.",
+        "Pull your shoulder blades together and down, and grip the bar a little wider than your shoulders.",
+        "Lift the bar out and hold it above your shoulders with straight arms.",
+        "Lower it under control to the middle of your chest, elbows at about 45 to 70 degrees from your body.",
+        "Press it back up until your arms are straight, keeping your hips on the bench."
+      ],
+      "tips": [
+        "Set the safety bars just below chest height, or ask someone to spot you.",
+        "Push your feet into the floor as you press."
+      ],
+      "common_mistakes": [
+        "Bouncing the bar off the chest.",
+        "Flaring the elbows straight out to the sides.",
+        "Lifting the hips off the bench."
+      ]
+    },
+    {
+      "name": "Incline dumbbell press",
+      "slug": "incline-dumbbell-press",
+      "primary": "chest",
+      "synergists": [
+        "shoulders",
+        "triceps"
+      ],
+      "stabilizers": [
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Set the bench to about 30 degrees and sit with a dumbbell on each thigh.",
+        "Lie back and bring the dumbbells to the sides of your upper chest, palms facing forward.",
+        "Press them up until your arms are straight, without knocking them together.",
+        "Lower slowly until you feel a stretch across your chest."
+      ],
+      "tips": [
+        "Kick one knee at a time to help the dumbbells into place.",
+        "A 30 degree bench keeps the work on the chest; steeper moves it to the shoulders."
+      ],
+      "common_mistakes": [
+        "Setting the bench too steep.",
+        "Cutting the lowering phase short."
+      ]
+    },
+    {
+      "name": "Dumbbell floor press",
+      "slug": "dumbbell-floor-press",
+      "primary": "chest",
+      "synergists": [
+        "triceps",
+        "shoulders"
+      ],
+      "stabilizers": [
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your back on the floor with your knees bent and a dumbbell in each hand.",
+        "Hold the dumbbells above your chest with straight arms, palms facing forward.",
+        "Lower them until your upper arms touch the floor lightly.",
+        "Pause for a moment, then press back up."
+      ],
+      "tips": [
+        "The floor stops your elbows going too deep, which suits sensitive shoulders."
+      ],
+      "common_mistakes": [
+        "Dropping the elbows onto the floor.",
+        "Letting the wrists bend back."
+      ]
+    },
+    {
+      "name": "Machine chest press",
+      "slug": "machine-chest-press",
+      "primary": "chest",
+      "synergists": [
+        "shoulders",
+        "triceps"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "weight-machine"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Set the seat so the handles line up with the middle of your chest.",
+        "Sit with your back flat on the pad and hold the handles.",
+        "Press forward until your arms are nearly straight.",
+        "Return slowly until you feel a light stretch in your chest."
+      ],
+      "tips": [
+        "Keep your shoulder blades against the pad for the whole set."
+      ],
+      "common_mistakes": [
+        "Letting the weight stack crash down between reps.",
+        "Shrugging the shoulders up while pressing."
+      ]
+    },
+    {
+      "name": "Cable fly",
+      "slug": "cable-fly",
+      "primary": "chest",
+      "synergists": [
+        "shoulders"
+      ],
+      "stabilizers": [
+        "core",
+        "biceps"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Set both pulleys at shoulder height and take a handle in each hand.",
+        "Step forward into a split stance with your arms open and elbows slightly bent.",
+        "Bring your hands together in front of your chest in a wide arc.",
+        "Open your arms again slowly until you feel a stretch."
+      ],
+      "tips": [
+        "Keep the same bend in your elbows from start to finish."
+      ],
+      "common_mistakes": [
+        "Turning the fly into a press by bending the elbows.",
+        "Using so much weight that your body rocks."
+      ]
+    },
+    {
+      "name": "Push-up",
+      "slug": "push-up",
+      "primary": "chest",
+      "synergists": [
+        "shoulders",
+        "triceps"
+      ],
+      "stabilizers": [
+        "core",
+        "glutes"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Start in a high plank with your hands a little wider than your shoulders.",
+        "Brace your stomach and squeeze your glutes so your body makes one straight line.",
+        "Lower until your chest is just above the floor, elbows at about 45 degrees.",
+        "Push the floor away until your arms are straight."
+      ],
+      "tips": [
+        "If you cannot keep a straight line, raise your hands on a bench or step."
+      ],
+      "common_mistakes": [
+        "Letting the hips sag.",
+        "Half reps that stop far from the floor."
+      ]
+    },
+    {
+      "name": "Incline push-up",
+      "slug": "incline-push-up",
+      "primary": "chest",
+      "synergists": [
+        "triceps",
+        "shoulders"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Place your hands on a sturdy bench, table or wall, a little wider than your shoulders.",
+        "Walk your feet back until your body is in a straight line.",
+        "Lower your chest to the edge.",
+        "Push back up until your arms are straight."
+      ],
+      "tips": [
+        "The higher the surface, the easier the push-up. Lower it as you get stronger."
+      ],
+      "common_mistakes": [
+        "Using a surface that can slide.",
+        "Pushing the head forward to reach the edge."
+      ]
+    },
+    {
+      "name": "Barbell row",
+      "slug": "barbell-row",
+      "primary": "upper-back",
+      "synergists": [
+        "lats",
+        "biceps"
+      ],
+      "stabilizers": [
+        "lower-back",
+        "hamstrings",
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Stand with your feet hip-width apart and hold the bar just outside your knees.",
+        "Push your hips back until your chest points towards the floor, back flat.",
+        "Pull the bar to your lower ribs, leading with your elbows.",
+        "Lower it slowly until your arms are straight."
+      ],
+      "tips": [
+        "Hold your hips still. If your body rises with each rep, take some weight off."
+      ],
+      "common_mistakes": [
+        "Rounding the lower back.",
+        "Jerking the bar up with the hips."
+      ]
+    },
+    {
+      "name": "Chest-supported dumbbell row",
+      "slug": "chest-supported-dumbbell-row",
+      "primary": "upper-back",
+      "synergists": [
+        "lats",
+        "biceps"
+      ],
+      "stabilizers": [
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Set a bench to about 30 to 45 degrees and lie face down on it.",
+        "Let the dumbbells hang below your shoulders.",
+        "Pull your elbows back past your body and squeeze your shoulder blades together.",
+        "Lower the dumbbells until your arms are straight."
+      ],
+      "tips": [
+        "The bench takes the load off your lower back, so this is a good choice when it is tired."
+      ],
+      "common_mistakes": [
+        "Lifting the chest off the bench to finish a rep."
+      ]
+    },
+    {
+      "name": "Seated cable row",
+      "slug": "seated-cable-row",
+      "primary": "upper-back",
+      "synergists": [
+        "lats",
+        "biceps"
+      ],
+      "stabilizers": [
+        "lower-back",
+        "forearms",
+        "core"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit tall with your knees slightly bent and hold the handle with straight arms.",
+        "Pull the handle to your stomach, keeping your elbows close to your sides.",
+        "Squeeze your shoulder blades together for a moment.",
+        "Let the handle go forward slowly until your arms are straight."
+      ],
+      "tips": [
+        "Think about pulling with your elbows, not your hands."
+      ],
+      "common_mistakes": [
+        "Rocking backwards to move the weight.",
+        "Rounding the back at the front of the rep."
+      ]
+    },
+    {
+      "name": "Band pull-apart",
+      "slug": "band-pull-apart",
+      "primary": "upper-back",
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Hold a light band in front of you at shoulder height with straight arms.",
+        "Pull the band apart until it touches your chest.",
+        "Pause with your shoulder blades together.",
+        "Return slowly."
+      ],
+      "tips": [
+        "Good as a warm-up before pressing, and between long spells at a desk."
+      ],
+      "common_mistakes": [
+        "Shrugging the shoulders.",
+        "Bending the elbows to shorten the move."
+      ]
+    },
+    {
+      "name": "Face pull",
+      "slug": "face-pull",
+      "primary": "upper-back",
+      "synergists": [
+        "shoulders"
+      ],
+      "stabilizers": [
+        "biceps",
+        "core"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Set the pulley at face height with a rope attached.",
+        "Hold the rope with your thumbs towards you and step back until your arms are straight.",
+        "Pull the rope towards your forehead, moving your hands apart.",
+        "Finish with your elbows at shoulder height, then return slowly."
+      ],
+      "tips": [
+        "Use a light weight and a slow return."
+      ],
+      "common_mistakes": [
+        "Leaning back to pull more weight.",
+        "Pulling to the chest instead of the face."
+      ]
+    },
+    {
+      "name": "Dumbbell reverse fly",
+      "slug": "dumbbell-reverse-fly",
+      "primary": "upper-back",
+      "synergists": [
+        "shoulders"
+      ],
+      "stabilizers": [
+        "lower-back",
+        "core"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Hold two light dumbbells and hinge forward with a flat back.",
+        "Let your arms hang with a slight bend in the elbows.",
+        "Raise your arms out to the sides until they reach shoulder height.",
+        "Lower slowly."
+      ],
+      "tips": [
+        "Move from the back of the shoulders and keep your neck long."
+      ],
+      "common_mistakes": [
+        "Swinging the dumbbells up.",
+        "Standing up as you lift."
+      ]
+    },
+    {
+      "name": "Prone Y raise",
+      "slug": "prone-y-raise",
+      "primary": "upper-back",
+      "synergists": [],
+      "stabilizers": [
+        "lower-back"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie face down with your arms stretched out overhead in a Y shape, thumbs up.",
+        "Rest your forehead on the floor or a towel.",
+        "Lift your arms a few centimetres by drawing your shoulder blades down and back.",
+        "Hold for two seconds and lower."
+      ],
+      "tips": [
+        "Small and slow is right. There is no need to lift high."
+      ],
+      "common_mistakes": [
+        "Lifting the head and arching the lower back."
+      ]
+    },
+    {
+      "name": "Chin tuck",
+      "slug": "chin-tuck",
+      "primary": "upper-back",
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit or stand tall and look straight ahead.",
+        "Glide your head straight back, as if making a double chin.",
+        "Hold for five seconds without tipping your head up or down.",
+        "Relax and repeat."
+      ],
+      "tips": [
+        "Do it against a wall to feel the back of your head move straight back."
+      ],
+      "common_mistakes": [
+        "Looking down instead of gliding back.",
+        "Holding the breath."
+      ]
+    },
+    {
+      "name": "Lat pulldown",
+      "slug": "lat-pulldown",
+      "primary": "lats",
+      "synergists": [
+        "biceps",
+        "upper-back"
+      ],
+      "stabilizers": [
+        "forearms",
+        "core"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Set the thigh pad so your legs are held firmly.",
+        "Grip the bar a little wider than your shoulders and lean back slightly.",
+        "Pull the bar to the top of your chest, driving your elbows down.",
+        "Let it rise slowly until your arms are straight."
+      ],
+      "tips": [
+        "Start each rep by pulling your shoulders down, then bend the elbows."
+      ],
+      "common_mistakes": [
+        "Pulling the bar behind the neck.",
+        "Leaning far back and turning it into a row."
+      ]
+    },
+    {
+      "name": "Pull-up",
+      "slug": "pull-up",
+      "primary": "lats",
+      "synergists": [
+        "biceps",
+        "upper-back"
+      ],
+      "stabilizers": [
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "pull-up-bar"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Hang from the bar with your palms facing away, hands a little wider than your shoulders.",
+        "Pull your shoulders down and brace your stomach.",
+        "Pull until your chin is over the bar.",
+        "Lower yourself slowly to a full hang."
+      ],
+      "tips": [
+        "Cannot do one yet? Step up to the top and lower yourself for five seconds."
+      ],
+      "common_mistakes": [
+        "Kicking the legs for momentum.",
+        "Stopping before the arms are straight."
+      ]
+    },
+    {
+      "name": "Weighted pull-up",
+      "slug": "weighted-pull-up",
+      "primary": "lats",
+      "synergists": [
+        "biceps",
+        "upper-back"
+      ],
+      "stabilizers": [
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "pull-up-bar",
+        "dumbbells"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "ADVANCED",
+      "instructions": [
+        "Hang the weight from a dip belt, or hold a dumbbell between your feet.",
+        "Start from a full hang with your palms facing away.",
+        "Pull your chest towards the bar.",
+        "Lower all the way down under control."
+      ],
+      "tips": [
+        "Move to this once you can do about ten clean pull-ups."
+      ],
+      "common_mistakes": [
+        "Adding weight before full reps are solid.",
+        "Dropping down at the end of a rep."
+      ]
+    },
+    {
+      "name": "One-arm dumbbell row",
+      "slug": "one-arm-dumbbell-row",
+      "primary": "lats",
+      "synergists": [
+        "upper-back",
+        "biceps"
+      ],
+      "stabilizers": [
+        "lower-back",
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Put one hand on a sturdy surface and step the same-side leg forward.",
+        "Hinge at the hips with a flat back and let the dumbbell hang.",
+        "Pull the dumbbell towards your hip.",
+        "Lower it until your arm is straight, then finish the set and change sides."
+      ],
+      "tips": [
+        "Pull to the hip, not the chest, to keep the work on the lats."
+      ],
+      "common_mistakes": [
+        "Twisting the body to lift the weight."
+      ]
+    },
+    {
+      "name": "Dumbbell pullover",
+      "slug": "dumbbell-pullover",
+      "primary": "lats",
+      "synergists": [
+        "chest",
+        "triceps"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Lie on a bench and hold one dumbbell with both hands above your chest.",
+        "Keep a slight bend in your elbows.",
+        "Lower the dumbbell behind your head until you feel a stretch along your sides.",
+        "Bring it back over your chest the same way."
+      ],
+      "tips": [
+        "Keep your ribs down so the stretch comes from the lats, not from an arched back."
+      ],
+      "common_mistakes": [
+        "Going deeper than your shoulders allow.",
+        "Bending the elbows more as you lower."
+      ]
+    },
+    {
+      "name": "Band lat pulldown",
+      "slug": "band-lat-pulldown",
+      "primary": "lats",
+      "synergists": [
+        "biceps"
+      ],
+      "stabilizers": [
+        "core",
+        "upper-back"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Fix a band to something solid above head height.",
+        "Kneel facing it and hold the band with straight arms.",
+        "Pull your elbows down to your sides.",
+        "Return slowly until your arms are straight."
+      ],
+      "tips": [
+        "Kneel further away to make it harder."
+      ],
+      "common_mistakes": [
+        "Letting the band snap back.",
+        "Leaning back to finish the pull."
+      ]
+    },
+    {
+      "name": "Prone lat pull",
+      "slug": "prone-lat-pull",
+      "primary": "lats",
+      "synergists": [],
+      "stabilizers": [
+        "lower-back",
+        "upper-back"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie face down with your arms stretched overhead, holding a towel pulled tight.",
+        "Lift your chest slightly off the floor.",
+        "Pull the towel towards the top of your chest, elbows driving down to your sides.",
+        "Reach forward again with the towel still tight."
+      ],
+      "tips": [
+        "Pull outwards on the towel the whole time. That is what makes it hard."
+      ],
+      "common_mistakes": [
+        "Letting the towel go slack.",
+        "Craning the neck up."
+      ]
+    },
+    {
+      "name": "Overhead press",
+      "slug": "overhead-press",
+      "primary": "shoulders",
+      "synergists": [
+        "triceps",
+        "chest"
+      ],
+      "stabilizers": [
+        "core",
+        "glutes",
+        "upper-back"
+      ],
+      "equipment": [
+        "barbell",
+        "squat-rack"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Take the bar from the rack at upper-chest height, hands just outside your shoulders.",
+        "Squeeze your glutes and brace your stomach.",
+        "Press the bar straight up, moving your head back slightly to let it pass.",
+        "Finish with the bar over the middle of your feet and your arms straight.",
+        "Lower it to your upper chest under control."
+      ],
+      "tips": [
+        "Keep your forearms upright when you look from the side."
+      ],
+      "common_mistakes": [
+        "Leaning back and turning it into an incline press.",
+        "Pressing the bar forward around the face."
+      ]
+    },
+    {
+      "name": "Seated dumbbell press",
+      "slug": "seated-dumbbell-press",
+      "primary": "shoulders",
+      "synergists": [
+        "triceps"
+      ],
+      "stabilizers": [
+        "core",
+        "upper-back"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Set the bench almost upright and sit with your back against it.",
+        "Hold the dumbbells at ear height with your palms facing forward.",
+        "Press up until your arms are straight.",
+        "Lower slowly to ear height."
+      ],
+      "tips": [
+        "Bring your elbows slightly in front of your body to give your shoulders room."
+      ],
+      "common_mistakes": [
+        "Arching the lower back off the bench.",
+        "Stopping well above ear height."
+      ]
+    },
+    {
+      "name": "Standing dumbbell press",
+      "slug": "standing-dumbbell-press",
+      "primary": "shoulders",
+      "synergists": [
+        "triceps"
+      ],
+      "stabilizers": [
+        "core",
+        "glutes"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand with your feet hip-width apart and the dumbbells at shoulder height.",
+        "Brace your stomach and squeeze your glutes.",
+        "Press both dumbbells overhead until your arms are straight.",
+        "Lower them to your shoulders under control."
+      ],
+      "tips": [
+        "If your back arches, use less weight or press one arm at a time."
+      ],
+      "common_mistakes": [
+        "Using the knees to push the weight up.",
+        "Leaning back."
+      ]
+    },
+    {
+      "name": "Dumbbell lateral raise",
+      "slug": "dumbbell-lateral-raise",
+      "primary": "shoulders",
+      "synergists": [],
+      "stabilizers": [
+        "upper-back",
+        "core"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand tall with a light dumbbell in each hand by your sides.",
+        "Raise your arms out to the sides with a slight bend in the elbows.",
+        "Stop when your hands reach shoulder height.",
+        "Lower slowly for two to three seconds."
+      ],
+      "tips": [
+        "Lead with your elbows and keep your hands a little in front of your body."
+      ],
+      "common_mistakes": [
+        "Swinging the weights.",
+        "Shrugging as you lift."
+      ]
+    },
+    {
+      "name": "Pike push-up",
+      "slug": "pike-push-up",
+      "primary": "shoulders",
+      "synergists": [
+        "triceps"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Start in a push-up position and walk your feet in until your hips are high.",
+        "Keep your legs as straight as you can.",
+        "Bend your elbows and lower the top of your head towards the floor.",
+        "Push back up until your arms are straight."
+      ],
+      "tips": [
+        "Put your feet on a step to make it harder."
+      ],
+      "common_mistakes": [
+        "Letting the hips drop so it becomes a normal push-up.",
+        "Flaring the elbows wide."
+      ]
+    },
+    {
+      "name": "Wall slide",
+      "slug": "wall-slide",
+      "primary": "shoulders",
+      "synergists": [],
+      "stabilizers": [
+        "upper-back",
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand with your back, head and hips against a wall, feet a little forward.",
+        "Raise your arms to shoulder height with bent elbows, backs of your hands on the wall.",
+        "Slide your arms up as far as you can without losing contact.",
+        "Slide back down slowly."
+      ],
+      "tips": [
+        "Work in the range that is free of pain. It grows with practice."
+      ],
+      "common_mistakes": [
+        "Arching the lower back to reach higher."
+      ]
+    },
+    {
+      "name": "Band external rotation",
+      "slug": "band-external-rotation",
+      "primary": "shoulders",
+      "synergists": [],
+      "stabilizers": [
+        "upper-back"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Fix a light band at elbow height and stand side-on to it.",
+        "Hold the band with the far hand, elbow bent to 90 degrees and tucked to your side.",
+        "Turn your forearm outwards without moving your elbow.",
+        "Return slowly, then change sides."
+      ],
+      "tips": [
+        "Hold a folded towel between your elbow and side to keep the elbow in place."
+      ],
+      "common_mistakes": [
+        "Using a heavy band and twisting the body."
+      ]
+    },
+    {
+      "name": "Barbell curl",
+      "slug": "barbell-curl",
+      "primary": "biceps",
+      "synergists": [
+        "forearms"
+      ],
+      "stabilizers": [
+        "core",
+        "shoulders"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand tall and hold the bar with your palms facing up, hands shoulder-width apart.",
+        "Keep your elbows by your sides.",
+        "Curl the bar up to shoulder height.",
+        "Lower it slowly until your arms are straight."
+      ],
+      "tips": [
+        "Take two to three seconds to lower the bar."
+      ],
+      "common_mistakes": [
+        "Swinging the hips to start the rep.",
+        "Letting the elbows drift forward."
+      ]
+    },
+    {
+      "name": "Dumbbell curl",
+      "slug": "dumbbell-curl",
+      "primary": "biceps",
+      "synergists": [
+        "forearms"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand with a dumbbell in each hand, palms facing forward.",
+        "Curl both dumbbells up without moving your upper arms.",
+        "Squeeze at the top.",
+        "Lower slowly until your arms are straight."
+      ],
+      "tips": [
+        "Curl one arm at a time if you find yourself swinging."
+      ],
+      "common_mistakes": [
+        "Cutting the bottom of the rep short."
+      ]
+    },
+    {
+      "name": "Hammer curl",
+      "slug": "hammer-curl",
+      "primary": "biceps",
+      "synergists": [
+        "forearms"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand with a dumbbell in each hand, palms facing your body.",
+        "Curl the dumbbells up with your thumbs pointing to the ceiling.",
+        "Stop at shoulder height.",
+        "Lower under control."
+      ],
+      "tips": [
+        "Keeping the wrists neutral is often more comfortable for sore elbows."
+      ],
+      "common_mistakes": [
+        "Turning the wrists as you lift.",
+        "Rocking the body."
+      ]
+    },
+    {
+      "name": "Towel curl",
+      "slug": "towel-curl",
+      "primary": "biceps",
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit on a chair and loop a towel under one foot, holding both ends.",
+        "Sit tall with your elbows by your sides.",
+        "Curl the towel up while your leg pushes down against it.",
+        "Let your hands go down slowly while still pulling."
+      ],
+      "tips": [
+        "You set the resistance with your leg. Push hard enough that the last reps are slow."
+      ],
+      "common_mistakes": [
+        "Letting the leg go loose.",
+        "Hunching over."
+      ]
+    },
+    {
+      "name": "Close-grip bench press",
+      "slug": "close-grip-bench-press",
+      "primary": "triceps",
+      "synergists": [
+        "chest",
+        "shoulders"
+      ],
+      "stabilizers": [
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "barbell",
+        "bench",
+        "squat-rack"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Lie on the bench and grip the bar at shoulder width.",
+        "Lift the bar out and hold it above your chest.",
+        "Lower it to your lower chest with your elbows close to your sides.",
+        "Press back up until your arms are straight."
+      ],
+      "tips": [
+        "Shoulder width is close enough. Closer grips strain the wrists."
+      ],
+      "common_mistakes": [
+        "Gripping so narrow that the wrists bend.",
+        "Flaring the elbows."
+      ]
+    },
+    {
+      "name": "Cable triceps pushdown",
+      "slug": "cable-triceps-pushdown",
+      "primary": "triceps",
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand facing the pulley and hold the bar or rope at chest height.",
+        "Tuck your elbows to your sides.",
+        "Push down until your arms are straight.",
+        "Let the handle rise until your forearms pass level with the floor."
+      ],
+      "tips": [
+        "Only your forearms should move."
+      ],
+      "common_mistakes": [
+        "Leaning over the handle and pushing with body weight."
+      ]
+    },
+    {
+      "name": "Dumbbell overhead triceps extension",
+      "slug": "dumbbell-overhead-triceps-extension",
+      "primary": "triceps",
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "shoulders"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Hold one dumbbell with both hands and lift it overhead.",
+        "Keep your upper arms close to your ears.",
+        "Bend your elbows and lower the dumbbell behind your head.",
+        "Straighten your arms to lift it again."
+      ],
+      "tips": [
+        "Sit down with your back supported if your lower back arches."
+      ],
+      "common_mistakes": [
+        "Letting the elbows spread wide."
+      ]
+    },
+    {
+      "name": "Close-grip push-up",
+      "slug": "close-grip-push-up",
+      "primary": "triceps",
+      "synergists": [
+        "chest",
+        "shoulders"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Start in a push-up position with your hands under your shoulders.",
+        "Brace your stomach.",
+        "Lower your chest with your elbows brushing your sides.",
+        "Push back up until your arms are straight."
+      ],
+      "tips": [
+        "Drop to your knees or raise your hands if your elbows drift out."
+      ],
+      "common_mistakes": [
+        "Placing the hands so close that the wrists hurt."
+      ]
+    },
+    {
+      "name": "Wall triceps extension",
+      "slug": "wall-triceps-extension",
+      "primary": "triceps",
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand an arm's length from a wall with your hands on it at eye height.",
+        "Bend your elbows until your forearms rest on the wall.",
+        "Keep your body in one straight line.",
+        "Push through your palms until your arms are straight again."
+      ],
+      "tips": [
+        "Step further back, or use a table edge, to make it harder."
+      ],
+      "common_mistakes": [
+        "Bending at the hips.",
+        "Letting the elbows point outwards."
+      ]
+    },
+    {
+      "name": "Farmer carry",
+      "slug": "farmer-carry",
+      "primary": "forearms",
+      "synergists": [
+        "upper-back"
+      ],
+      "stabilizers": [
+        "core",
+        "glutes",
+        "calves"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand between two heavy dumbbells and lift them with a flat back.",
+        "Stand tall with your shoulders down.",
+        "Walk with short, steady steps for the set time.",
+        "Put the weights down with a flat back."
+      ],
+      "tips": [
+        "Pick a weight you can hold for the whole time without leaning."
+      ],
+      "common_mistakes": [
+        "Leaning to one side.",
+        "Rushing the steps."
+      ]
+    },
+    {
+      "name": "Dumbbell wrist curl",
+      "slug": "dumbbell-wrist-curl",
+      "primary": "forearms",
+      "synergists": [],
+      "stabilizers": [],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit and rest your forearms on your thighs, palms up, wrists just past your knees.",
+        "Let the dumbbells roll down towards your fingers.",
+        "Curl your wrists up as far as you can.",
+        "Lower slowly."
+      ],
+      "tips": [
+        "Turn your palms down for a set to train the other side of the forearm."
+      ],
+      "common_mistakes": [
+        "Lifting the forearms off the thighs."
+      ]
+    },
+    {
+      "name": "Dead hang",
+      "slug": "dead-hang",
+      "primary": "forearms",
+      "synergists": [
+        "lats"
+      ],
+      "stabilizers": [
+        "shoulders",
+        "core"
+      ],
+      "equipment": [
+        "pull-up-bar"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Hold a pull-up bar with your hands shoulder-width apart.",
+        "Step off so your body hangs freely.",
+        "Keep your shoulders gently pulled down.",
+        "Hold for the set time and step down."
+      ],
+      "tips": [
+        "Keep one foot on a box to take some weight if your grip gives out early."
+      ],
+      "common_mistakes": [
+        "Letting go and dropping to the floor."
+      ]
+    },
+    {
+      "name": "Wrist rocks",
+      "slug": "wrist-rocks",
+      "primary": "forearms",
+      "synergists": [],
+      "stabilizers": [
+        "shoulders"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Kneel on all fours with your fingers pointing forward.",
+        "Rock your shoulders forward over your hands until you feel a stretch.",
+        "Rock back.",
+        "Repeat with your fingers pointing to the sides, then towards you."
+      ],
+      "tips": [
+        "A good warm-up before push-ups. Move slowly and stay out of pain."
+      ],
+      "common_mistakes": [
+        "Putting full weight on the hands too soon."
+      ]
+    },
+    {
+      "name": "Plank",
+      "slug": "plank",
+      "primary": "core",
+      "synergists": [],
+      "stabilizers": [
+        "shoulders",
+        "glutes"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Rest on your forearms with your elbows under your shoulders.",
+        "Lift your hips so your body makes a straight line from head to heels.",
+        "Tuck your pelvis slightly and squeeze your glutes.",
+        "Breathe steadily and hold for the set time."
+      ],
+      "tips": [
+        "Stop when your hips start to sag. Several short holds beat one long, loose one."
+      ],
+      "common_mistakes": [
+        "Letting the lower back sag.",
+        "Pushing the hips too high."
+      ]
+    },
+    {
+      "name": "Side plank",
+      "slug": "side-plank",
+      "primary": "core",
+      "synergists": [],
+      "stabilizers": [
+        "shoulders",
+        "glutes"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your side with your elbow under your shoulder and your legs straight.",
+        "Lift your hips until your body is in a straight line.",
+        "Hold for the set time while breathing.",
+        "Lower and change sides."
+      ],
+      "tips": [
+        "Bend your knees and rest on the lower one for an easier version."
+      ],
+      "common_mistakes": [
+        "Rolling the top shoulder forward.",
+        "Letting the hips drop."
+      ]
+    },
+    {
+      "name": "Dead bug",
+      "slug": "dead-bug",
+      "primary": "core",
+      "synergists": [],
+      "stabilizers": [],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your back with your arms pointing up and your knees bent above your hips.",
+        "Press your lower back gently into the floor.",
+        "Lower one arm and the opposite leg towards the floor.",
+        "Return and repeat on the other side."
+      ],
+      "tips": [
+        "Only go as low as you can while your back stays on the floor."
+      ],
+      "common_mistakes": [
+        "Arching the back as the leg goes down.",
+        "Holding the breath."
+      ]
+    },
+    {
+      "name": "Mountain climber",
+      "slug": "mountain-climber",
+      "primary": "core",
+      "synergists": [
+        "shoulders",
+        "quads"
+      ],
+      "stabilizers": [
+        "chest",
+        "triceps"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Start in a high plank with your hands under your shoulders.",
+        "Bring one knee towards your chest.",
+        "Switch legs quickly while your hips stay level.",
+        "Keep going at a steady pace for the set time."
+      ],
+      "tips": [
+        "Slow it down to a march if your hips bounce."
+      ],
+      "common_mistakes": [
+        "Lifting the hips high.",
+        "Letting the hands move forward of the shoulders."
+      ]
+    },
+    {
+      "name": "Bicycle crunch",
+      "slug": "bicycle-crunch",
+      "primary": "core",
+      "synergists": [],
+      "stabilizers": [
+        "quads"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your back with your hands beside your head and your knees bent.",
+        "Lift your shoulders off the floor.",
+        "Turn one elbow towards the opposite knee while the other leg straightens.",
+        "Switch sides in a slow, even rhythm."
+      ],
+      "tips": [
+        "Turn your ribs, not only your elbows."
+      ],
+      "common_mistakes": [
+        "Pulling on the neck.",
+        "Racing through the reps."
+      ]
+    },
+    {
+      "name": "Pallof press",
+      "slug": "pallof-press",
+      "primary": "core",
+      "synergists": [],
+      "stabilizers": [
+        "shoulders",
+        "glutes"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Fix a band at chest height and stand side-on to it.",
+        "Hold the band with both hands at your chest.",
+        "Press your hands straight out and hold for two seconds without turning.",
+        "Bring your hands back in, then change sides after the set."
+      ],
+      "tips": [
+        "Step further from the anchor to make it harder."
+      ],
+      "common_mistakes": [
+        "Letting the band twist your body."
+      ]
+    },
+    {
+      "name": "Hanging knee raise",
+      "slug": "hanging-knee-raise",
+      "primary": "core",
+      "synergists": [
+        "forearms"
+      ],
+      "stabilizers": [
+        "lats",
+        "shoulders"
+      ],
+      "equipment": [
+        "pull-up-bar"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Hang from a pull-up bar with your shoulders pulled down.",
+        "Lift your knees towards your chest, tucking your pelvis at the top.",
+        "Pause for a moment.",
+        "Lower your legs slowly without swinging."
+      ],
+      "tips": [
+        "Think about bringing your hips to your ribs, not only your knees up."
+      ],
+      "common_mistakes": [
+        "Swinging between reps."
+      ]
+    },
+    {
+      "name": "Cable crunch",
+      "slug": "cable-crunch",
+      "primary": "core",
+      "synergists": [],
+      "stabilizers": [
+        "lats",
+        "forearms"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Kneel facing a high pulley and hold the rope beside your head.",
+        "Keep your hips still.",
+        "Curl your ribs towards your hips.",
+        "Return slowly until your back is straight."
+      ],
+      "tips": [
+        "Use a weight you can move with your stomach and not your arms."
+      ],
+      "common_mistakes": [
+        "Sitting back onto the heels instead of curling."
+      ]
+    },
+    {
+      "name": "Conventional deadlift",
+      "slug": "conventional-deadlift",
+      "primary": "lower-back",
+      "synergists": [
+        "glutes",
+        "hamstrings",
+        "quads"
+      ],
+      "stabilizers": [
+        "lats",
+        "upper-back",
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "ADVANCED",
+      "instructions": [
+        "Stand with the bar over the middle of your feet, feet hip-width apart.",
+        "Bend down and grip the bar just outside your legs.",
+        "Bring your shins to the bar, lift your chest and flatten your back.",
+        "Brace, then push the floor away and keep the bar close to your legs.",
+        "Stand tall with your hips through, then lower the bar the same way."
+      ],
+      "tips": [
+        "Take the slack out of the bar before you lift: pull until it clicks against the plates.",
+        "Reset your back before every rep."
+      ],
+      "common_mistakes": [
+        "Rounding the lower back.",
+        "Letting the bar drift forward.",
+        "Leaning back at the top."
+      ]
+    },
+    {
+      "name": "Good morning",
+      "slug": "good-morning",
+      "primary": "lower-back",
+      "synergists": [
+        "hamstrings",
+        "glutes"
+      ],
+      "stabilizers": [
+        "core",
+        "upper-back"
+      ],
+      "equipment": [
+        "barbell",
+        "squat-rack"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "ADVANCED",
+      "instructions": [
+        "Set a light bar across your upper back as you would for a squat.",
+        "Stand with your feet hip-width apart and knees slightly bent.",
+        "Push your hips back until your chest is close to level with the floor.",
+        "Drive your hips forward to stand up."
+      ],
+      "tips": [
+        "Start with the empty bar. This is a hinge, not a squat."
+      ],
+      "common_mistakes": [
+        "Bending the knees too much.",
+        "Rounding the back to go lower."
+      ]
+    },
+    {
+      "name": "Back extension",
+      "slug": "back-extension",
+      "primary": "lower-back",
+      "synergists": [
+        "glutes",
+        "hamstrings"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "back-extension-bench"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Set the pad just below your hip bones and hook your heels.",
+        "Cross your arms over your chest.",
+        "Lower your upper body with a flat back.",
+        "Rise until your body makes a straight line, no further."
+      ],
+      "tips": [
+        "Squeeze your glutes to come up."
+      ],
+      "common_mistakes": [
+        "Swinging up fast and arching past straight."
+      ]
+    },
+    {
+      "name": "Bird dog",
+      "slug": "bird-dog",
+      "primary": "lower-back",
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "glutes",
+        "shoulders"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Kneel on all fours with your hands under your shoulders and knees under your hips.",
+        "Stretch one arm forward and the opposite leg back.",
+        "Hold for three to five seconds with your hips level.",
+        "Return and change sides."
+      ],
+      "tips": [
+        "Imagine balancing a glass of water on your lower back."
+      ],
+      "common_mistakes": [
+        "Lifting the leg so high that the back arches.",
+        "Turning the hips open."
+      ]
+    },
+    {
+      "name": "Prone back extension",
+      "slug": "prone-back-extension",
+      "primary": "lower-back",
+      "synergists": [],
+      "stabilizers": [
+        "glutes",
+        "upper-back"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie face down with your hands beside your head or along your sides.",
+        "Keep your feet on the floor.",
+        "Lift your chest a few centimetres using your lower back.",
+        "Hold for two seconds and lower slowly."
+      ],
+      "tips": [
+        "Look at the floor so your neck stays long."
+      ],
+      "common_mistakes": [
+        "Jerking up.",
+        "Lifting as high as possible."
+      ]
+    },
+    {
+      "name": "Hip thrust",
+      "slug": "hip-thrust",
+      "primary": "glutes",
+      "synergists": [
+        "hamstrings",
+        "quads"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "barbell",
+        "bench"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Sit with your upper back against a bench and a padded bar over your hips.",
+        "Plant your feet so your shins are upright at the top.",
+        "Drive your hips up until your body is level from shoulders to knees.",
+        "Squeeze your glutes for a second, then lower."
+      ],
+      "tips": [
+        "Keep your chin tucked and look forward to stop your back arching."
+      ],
+      "common_mistakes": [
+        "Pushing through the toes.",
+        "Over-arching the back at the top."
+      ]
+    },
+    {
+      "name": "Glute bridge",
+      "slug": "glute-bridge",
+      "primary": "glutes",
+      "synergists": [
+        "hamstrings"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your back with your knees bent and your feet flat on the floor.",
+        "Tuck your pelvis so your lower back touches the floor.",
+        "Push through your heels and lift your hips.",
+        "Squeeze your glutes at the top, then lower slowly."
+      ],
+      "tips": [
+        "Do it on one leg when two becomes easy."
+      ],
+      "common_mistakes": [
+        "Arching the lower back at the top.",
+        "Feet too far away, so the hamstrings take over."
+      ]
+    },
+    {
+      "name": "Clamshell",
+      "slug": "clamshell",
+      "primary": "glutes",
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your side with your knees bent and your feet together.",
+        "Rest your head on your lower arm.",
+        "Lift your top knee while your feet stay touching.",
+        "Lower slowly, then change sides after the set."
+      ],
+      "tips": [
+        "Put a light band above your knees to make it harder."
+      ],
+      "common_mistakes": [
+        "Rolling the hips backwards to lift higher."
+      ]
+    },
+    {
+      "name": "Banded lateral walk",
+      "slug": "banded-lateral-walk",
+      "primary": "glutes",
+      "synergists": [],
+      "stabilizers": [
+        "quads",
+        "core"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Place a band just above your knees and stand with your feet hip-width apart.",
+        "Bend your knees slightly and push your hips back.",
+        "Step to the side against the band.",
+        "Follow with the other foot without letting the band go slack, then walk back."
+      ],
+      "tips": [
+        "Keep your toes pointing forward and your knees over your feet."
+      ],
+      "common_mistakes": [
+        "Letting the knees fall inwards.",
+        "Rocking the body from side to side."
+      ]
+    },
+    {
+      "name": "Kettlebell swing",
+      "slug": "kettlebell-swing",
+      "primary": "glutes",
+      "synergists": [
+        "hamstrings",
+        "lower-back"
+      ],
+      "stabilizers": [
+        "core",
+        "lats",
+        "forearms"
+      ],
+      "equipment": [
+        "kettlebell"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Stand with the kettlebell a step in front of you and hinge to grip it.",
+        "Swing it back between your legs with a flat back.",
+        "Snap your hips forward so the bell floats to chest height.",
+        "Let it fall and hinge again as it swings back."
+      ],
+      "tips": [
+        "The arms only guide the bell. The hips do the work."
+      ],
+      "common_mistakes": [
+        "Squatting instead of hinging.",
+        "Lifting the bell with the shoulders."
+      ]
+    },
+    {
+      "name": "Dumbbell step-up",
+      "slug": "dumbbell-step-up",
+      "primary": "glutes",
+      "synergists": [
+        "quads",
+        "hamstrings"
+      ],
+      "stabilizers": [
+        "core",
+        "calves"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Hold a dumbbell in each hand and stand in front of a bench or sturdy box.",
+        "Place one whole foot on it.",
+        "Push through that foot to stand up on the box.",
+        "Step down slowly with the same leg working, then change sides."
+      ],
+      "tips": [
+        "Pick a height where your thigh is about level with the floor."
+      ],
+      "common_mistakes": [
+        "Pushing off the back foot.",
+        "Letting the knee fall inwards."
+      ]
+    },
+    {
+      "name": "Back squat",
+      "slug": "back-squat",
+      "primary": "quads",
+      "synergists": [
+        "glutes",
+        "hamstrings"
+      ],
+      "stabilizers": [
+        "core",
+        "lower-back",
+        "upper-back"
+      ],
+      "equipment": [
+        "barbell",
+        "squat-rack"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Set the bar across your upper back and step back from the rack.",
+        "Stand with your feet about shoulder-width apart, toes slightly out.",
+        "Take a breath, brace, and sit down between your heels.",
+        "Go as deep as you can with a flat back, ideally hips just below knees.",
+        "Push the floor away to stand up."
+      ],
+      "tips": [
+        "Keep the bar over the middle of your feet for the whole rep.",
+        "Set the safety bars just below your lowest position."
+      ],
+      "common_mistakes": [
+        "Knees falling inwards.",
+        "Heels lifting off the floor.",
+        "Hips shooting up before the chest."
+      ]
+    },
+    {
+      "name": "Front squat",
+      "slug": "front-squat",
+      "primary": "quads",
+      "synergists": [
+        "glutes"
+      ],
+      "stabilizers": [
+        "core",
+        "upper-back"
+      ],
+      "equipment": [
+        "barbell",
+        "squat-rack"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "ADVANCED",
+      "instructions": [
+        "Rest the bar on the front of your shoulders with your elbows high.",
+        "Step back and set your feet shoulder-width apart.",
+        "Sit straight down with your chest up.",
+        "Drive up, keeping your elbows high."
+      ],
+      "tips": [
+        "Cross your arms or use straps if your wrists do not allow the usual grip."
+      ],
+      "common_mistakes": [
+        "Elbows dropping, so the bar rolls forward.",
+        "Rounding the upper back."
+      ]
+    },
+    {
+      "name": "Goblet squat",
+      "slug": "goblet-squat",
+      "primary": "quads",
+      "synergists": [
+        "glutes"
+      ],
+      "stabilizers": [
+        "core",
+        "upper-back",
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Hold one dumbbell upright against your chest with both hands.",
+        "Stand with your feet shoulder-width apart, toes slightly out.",
+        "Squat down between your knees with a tall chest.",
+        "Push through your whole foot to stand up."
+      ],
+      "tips": [
+        "Hold the bottom for a second to get used to the depth."
+      ],
+      "common_mistakes": [
+        "Letting the dumbbell pull you forward.",
+        "Heels lifting off the floor."
+      ]
+    },
+    {
+      "name": "Leg press",
+      "slug": "leg-press",
+      "primary": "quads",
+      "synergists": [
+        "glutes",
+        "hamstrings"
+      ],
+      "stabilizers": [
+        "calves"
+      ],
+      "equipment": [
+        "weight-machine"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit with your back and hips flat on the pad and your feet shoulder-width apart on the plate.",
+        "Release the safety handles.",
+        "Lower the plate until your knees are bent to about 90 degrees.",
+        "Press back up without locking your knees hard."
+      ],
+      "tips": [
+        "Place your feet a little higher to move work to the glutes."
+      ],
+      "common_mistakes": [
+        "Letting the hips roll off the pad at the bottom.",
+        "Locking the knees with force."
+      ]
+    },
+    {
+      "name": "Leg extension",
+      "slug": "leg-extension",
+      "primary": "quads",
+      "synergists": [],
+      "stabilizers": [],
+      "equipment": [
+        "weight-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Set the pad just above your feet and line your knees up with the hinge.",
+        "Hold the handles and sit back.",
+        "Straighten your legs until your knees are almost locked.",
+        "Lower slowly."
+      ],
+      "tips": [
+        "Pause for a second at the top."
+      ],
+      "common_mistakes": [
+        "Kicking the weight up.",
+        "Lifting off the seat."
+      ]
+    },
+    {
+      "name": "Walking lunge",
+      "slug": "walking-lunge",
+      "primary": "quads",
+      "synergists": [
+        "glutes",
+        "hamstrings"
+      ],
+      "stabilizers": [
+        "core",
+        "calves"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Stand tall with a dumbbell in each hand.",
+        "Step forward and lower your back knee towards the floor.",
+        "Push through your front foot and bring the back foot through to the next step.",
+        "Keep walking for the set number of steps."
+      ],
+      "tips": [
+        "Take a step long enough that your front heel stays down."
+      ],
+      "common_mistakes": [
+        "Knee falling inwards.",
+        "Leaning far forward."
+      ]
+    },
+    {
+      "name": "Bulgarian split squat",
+      "slug": "bulgarian-split-squat",
+      "primary": "quads",
+      "synergists": [
+        "glutes",
+        "hamstrings"
+      ],
+      "stabilizers": [
+        "core",
+        "calves"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Stand a long step in front of a bench and rest the top of one foot on it.",
+        "Hold a dumbbell in each hand.",
+        "Lower straight down until your front thigh is about level with the floor.",
+        "Push through your front foot to stand up, then change sides after the set."
+      ],
+      "tips": [
+        "Learn it without weight first."
+      ],
+      "common_mistakes": [
+        "Standing too close to the bench.",
+        "Pushing off the back foot."
+      ]
+    },
+    {
+      "name": "Bodyweight squat",
+      "slug": "bodyweight-squat",
+      "primary": "quads",
+      "synergists": [
+        "glutes"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand with your feet shoulder-width apart, toes slightly out.",
+        "Sit back and down with your arms in front for balance.",
+        "Go as low as you can with your heels on the floor.",
+        "Stand up by pushing the floor away."
+      ],
+      "tips": [
+        "Hold a door frame lightly if balance is the limit."
+      ],
+      "common_mistakes": [
+        "Knees falling inwards.",
+        "Rounding the back to go lower."
+      ]
+    },
+    {
+      "name": "Sit to stand",
+      "slug": "sit-to-stand",
+      "primary": "quads",
+      "synergists": [],
+      "stabilizers": [
+        "glutes",
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit on the front half of a sturdy chair with your feet under your knees.",
+        "Lean forward slightly.",
+        "Stand up without using your hands.",
+        "Sit down slowly, taking about three seconds."
+      ],
+      "tips": [
+        "Use a higher chair if it is hard, and a lower one as you get stronger."
+      ],
+      "common_mistakes": [
+        "Dropping onto the chair.",
+        "Using a chair that can slide."
+      ]
+    },
+    {
+      "name": "Wall sit",
+      "slug": "wall-sit",
+      "primary": "quads",
+      "synergists": [],
+      "stabilizers": [
+        "glutes",
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lean your back against a wall and walk your feet forward.",
+        "Slide down until your knees are bent to about 90 degrees, or less if that hurts.",
+        "Keep your back flat on the wall.",
+        "Hold for the set time, then slide up."
+      ],
+      "tips": [
+        "A higher position is easier on the knees and still counts."
+      ],
+      "common_mistakes": [
+        "Resting the hands on the thighs.",
+        "Letting the knees fall inwards."
+      ]
+    },
+    {
+      "name": "Thruster",
+      "slug": "thruster",
+      "primary": "quads",
+      "synergists": [
+        "shoulders",
+        "glutes",
+        "triceps"
+      ],
+      "stabilizers": [
+        "core",
+        "upper-back"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "ADVANCED",
+      "instructions": [
+        "Hold the bar on the front of your shoulders with your elbows up.",
+        "Squat down with your chest tall.",
+        "Stand up fast and use the drive to press the bar overhead.",
+        "Bring the bar back to your shoulders and go straight into the next rep."
+      ],
+      "tips": [
+        "Breathe out at the top of each rep to keep a rhythm."
+      ],
+      "common_mistakes": [
+        "Pressing before the legs are straight.",
+        "Letting the elbows drop in the squat."
+      ]
+    },
+    {
+      "name": "Half-kneeling hip flexor stretch",
+      "slug": "half-kneeling-hip-flexor-stretch",
+      "primary": "quads",
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "glutes"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Kneel on one knee with the other foot in front, both knees at 90 degrees.",
+        "Tuck your pelvis and squeeze the glute of the kneeling leg.",
+        "Shift forward a little until you feel a stretch at the front of the hip.",
+        "Hold for 30 seconds and change sides."
+      ],
+      "tips": [
+        "Put a folded towel under your knee."
+      ],
+      "common_mistakes": [
+        "Arching the lower back instead of tucking the pelvis."
+      ]
+    },
+    {
+      "name": "Burpee",
+      "slug": "burpee",
+      "primary": "quads",
+      "synergists": [
+        "chest",
+        "shoulders"
+      ],
+      "stabilizers": [
+        "core",
+        "triceps"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Stand with your feet hip-width apart.",
+        "Squat down, put your hands on the floor and step or jump your feet back to a plank.",
+        "Bring your feet back in under your hips.",
+        "Stand up and finish with a small jump."
+      ],
+      "tips": [
+        "Step instead of jumping to make it easier on your joints."
+      ],
+      "common_mistakes": [
+        "Letting the hips sag in the plank.",
+        "Landing with straight legs."
+      ]
+    },
+    {
+      "name": "Romanian deadlift",
+      "slug": "romanian-deadlift",
+      "primary": "hamstrings",
+      "synergists": [
+        "glutes",
+        "lower-back"
+      ],
+      "stabilizers": [
+        "lats",
+        "upper-back",
+        "forearms",
+        "core"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Stand tall holding the bar in front of your thighs.",
+        "Bend your knees slightly and keep that bend.",
+        "Push your hips back and slide the bar down your legs with a flat back.",
+        "Stop when you feel a strong stretch in your hamstrings, usually just below the knee.",
+        "Drive your hips forward to stand up."
+      ],
+      "tips": [
+        "Keep the bar touching your legs."
+      ],
+      "common_mistakes": [
+        "Bending the knees and turning it into a deadlift.",
+        "Reaching for the floor with a rounded back."
+      ]
+    },
+    {
+      "name": "Dumbbell Romanian deadlift",
+      "slug": "dumbbell-romanian-deadlift",
+      "primary": "hamstrings",
+      "synergists": [
+        "glutes",
+        "lower-back"
+      ],
+      "stabilizers": [
+        "upper-back",
+        "forearms",
+        "core"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand tall with a dumbbell in each hand in front of your thighs.",
+        "Soften your knees.",
+        "Push your hips back and lower the dumbbells along your legs.",
+        "Stand up by driving your hips forward when you feel the stretch."
+      ],
+      "tips": [
+        "Imagine closing a car door with your hips."
+      ],
+      "common_mistakes": [
+        "Rounding the back.",
+        "Letting the dumbbells drift away from the legs."
+      ]
+    },
+    {
+      "name": "Lying leg curl",
+      "slug": "lying-leg-curl",
+      "primary": "hamstrings",
+      "synergists": [],
+      "stabilizers": [
+        "calves"
+      ],
+      "equipment": [
+        "weight-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie face down with your knees just past the edge of the bench and the pad above your heels.",
+        "Hold the handles and press your hips into the bench.",
+        "Curl your heels towards your glutes.",
+        "Lower slowly until your legs are almost straight."
+      ],
+      "tips": [
+        "Take three seconds to lower the weight."
+      ],
+      "common_mistakes": [
+        "Lifting the hips off the bench."
+      ]
+    },
+    {
+      "name": "Hamstring walkout",
+      "slug": "hamstring-walkout",
+      "primary": "hamstrings",
+      "synergists": [
+        "glutes"
+      ],
+      "stabilizers": [
+        "core",
+        "lower-back"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your back and lift your hips into a bridge.",
+        "Walk your heels away from you in small steps until your legs are nearly straight.",
+        "Keep your hips up.",
+        "Walk your heels back in."
+      ],
+      "tips": [
+        "Take fewer steps if your hips drop."
+      ],
+      "common_mistakes": [
+        "Letting the hips sag as the legs straighten."
+      ]
+    },
+    {
+      "name": "Heel dig",
+      "slug": "heel-dig",
+      "primary": "hamstrings",
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your back with your knees slightly bent and your heels on the floor.",
+        "Press your heels down and pull them gently towards you without moving.",
+        "Hold for the set time while breathing.",
+        "Relax completely between holds."
+      ],
+      "tips": [
+        "Start at half effort. This is a gentle way to load a recovering hamstring."
+      ],
+      "common_mistakes": [
+        "Lifting the hips.",
+        "Pushing into pain."
+      ]
+    },
+    {
+      "name": "Standing calf raise",
+      "slug": "standing-calf-raise",
+      "primary": "calves",
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand on the edge of a step on the balls of your feet, holding on for balance.",
+        "Lower your heels below the step until you feel a stretch.",
+        "Rise as high as you can.",
+        "Pause for a second and lower slowly."
+      ],
+      "tips": [
+        "Do it on one leg when 20 reps on two feel easy."
+      ],
+      "common_mistakes": [
+        "Bouncing at the bottom.",
+        "Short, fast reps."
+      ]
+    },
+    {
+      "name": "Dumbbell calf raise",
+      "slug": "dumbbell-calf-raise",
+      "primary": "calves",
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand tall with a dumbbell in each hand.",
+        "Rise onto the balls of your feet.",
+        "Hold the top for a second.",
+        "Lower your heels slowly to the floor."
+      ],
+      "tips": [
+        "Stand on a plate or step for a longer range."
+      ],
+      "common_mistakes": [
+        "Leaning forward.",
+        "Rolling onto the outside of the feet."
+      ]
+    },
+    {
+      "name": "Seated calf raise",
+      "slug": "seated-calf-raise",
+      "primary": "calves",
+      "synergists": [],
+      "stabilizers": [],
+      "equipment": [
+        "weight-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit with the balls of your feet on the plate and the pad on your lower thighs.",
+        "Release the safety catch and lower your heels.",
+        "Push up as high as you can.",
+        "Pause, then lower slowly."
+      ],
+      "tips": [
+        "The bent knee moves work to the deeper calf muscle."
+      ],
+      "common_mistakes": [
+        "Using the arms to pull the pad up."
+      ]
+    }
+  ]
+}

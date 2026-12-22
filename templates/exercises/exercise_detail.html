@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ exercise.name }} · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}How to do the {{ exercise.name|lower }}: steps, tips and common mistakes. Trains {{ exercise.primary_muscle.name|lower }}.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/exercises.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title=exercise.name %}
+  {% include "exercises/_tabs.html" %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      {% if exercise.embed_url %}
+      <div class="ratio ratio-16x9 mb-4"><iframe class="gf-video" src="{{ exercise.embed_url }}" title="{{ exercise.name }} video" loading="lazy" allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      {% elif exercise.gif %}
+      <img class="gf-card-img mb-4" src="{{ exercise.gif.url }}" alt="{{ exercise.name }} demonstration" loading="lazy">
+      {% endif %}
+      <section class="gf-card gf-pad gf-static mb-4">
+        <h2>How to do it</h2>
+        <ol class="gf-steps">{% for step in instructions %}<li>{{ step }}</li>{% endfor %}</ol>
+        {% if not exercise.embed_url %}
+        <p class="mb-0">{% if exercise.video_url %}<a href="{{ exercise.video_url }}" rel="noopener nofollow" target="_blank">Watch the video (opens in a new tab)</a>{% else %}<a href="{{ exercise.video_search_url }}" rel="noopener" target="_blank">Look for a video on YouTube (opens in a new tab)</a>{% endif %}</p>
+        {% endif %}
+      </section>
+      {% if tips %}<section class="gf-card gf-pad gf-static mb-4"><h2>Tips</h2><ul class="mb-0">{% for tip in tips %}<li>{{ tip }}</li>{% endfor %}</ul></section>{% endif %}
+      {% if common_mistakes %}<section class="gf-card gf-pad gf-static mb-4"><h2>Common mistakes</h2><ul class="mb-0">{% for mistake in common_mistakes %}<li>{{ mistake }}</li>{% endfor %}</ul></section>{% endif %}
+    </div>
+    <div class="col-lg-5">
+      <section class="gf-card gf-pad gf-static mb-4">
+        <h2>Muscles</h2>
+        {% include "exercises/_body_map.html" with map_mode="heat" map_label="Muscles this exercise trains" %}
+        <ul class="gf-list mt-3">
+          <li><span><i class="gf-heat-dot" data-heat="4"></i> Main muscle</span><span>{{ exercise.primary_muscle.name }}</span></li>
+          <li><span><i class="gf-heat-dot" data-heat="2"></i> Helps</span><span>{% for muscle in exercise.synergists.all %}{{ muscle.name }}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}</span></li>
+          <li><span><i class="gf-heat-dot" data-heat="1"></i> Keeps you steady</span><span>{% for muscle in exercise.stabilizers.all %}{{ muscle.name }}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}</span></li>
+        </ul>
+      </section>
+      <section class="gf-card gf-pad gf-static mb-4">
+        <h2>Details</h2>
+        <ul class="gf-list">
+          <li><span class="gf-muted">Equipment</span><span>{% for item in exercise.equipment.all %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% empty %}Not listed{% endfor %}</span></li>
+          <li><span class="gf-muted">Type</span><span>{{ exercise.get_mechanics_display }}</span></li>
+          <li><span class="gf-muted">Force</span><span>{{ exercise.get_force_display }}</span></li>
+          <li><span class="gf-muted">Level</span><span>{{ exercise.get_difficulty_display }}</span></li>
+          {% if exercise.is_custom and exercise.created_by %}<li><span class="gf-muted">Added by</span><span>{{ exercise.created_by }}</span></li>{% endif %}
+        </ul>
+      </section>
+      {% if user.is_authenticated and user.is_member %}
+      <section class="gf-card gf-pad gf-static mb-4">
+        <h2>Your records</h2>
+        {% if records %}
+        <ul class="gf-list">{% for record in records %}<li><span class="gf-muted">{{ record.get_record_type_display }}</span><span>{{ record.value|floatformat }} kg on {{ record.achieved_on|date:"j M Y" }}</span></li>{% endfor %}</ul>
+        <a class="btn btn-outline-light mt-3" href="{% url 'workouts:records' %}?exercise={{ exercise.slug }}">See your progress</a>
+        {% else %}<p class="gf-muted">You have not logged a weight for this exercise yet.</p>{% endif %}
+        <form class="mt-3" method="post" action="{% url 'workouts:start' %}">{% csrf_token %}<input type="hidden" name="exercise" value="{{ exercise.pk }}"><button class="btn btn-primary">Log this exercise</button></form>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+  {% if alternatives %}
+  <section class="mt-4" aria-labelledby="alternatives">
+    <div class="gf-section-head"><h2 id="alternatives">Do this instead</h2></div>
+    <div class="gf-grid">{% for exercise in alternatives %}{% include "exercises/_exercise_card.html" %}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

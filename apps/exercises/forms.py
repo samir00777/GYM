@@ -1,1 +1,104 @@
-"""Exercise library: forms. Built in week 5."""
+"""Exercise library: forms."""
+
+from django import forms
+from django.db.models import Q
+
+from .models import Equipment, Exercise, MuscleGroup
+
+
+class ExerciseFilterForm(forms.Form):
+    search = forms.CharField(
+        required=False,
+        max_length=60,
+        widget=forms.SearchInput(attrs={"placeholder": "Squat, curl, plank"}),
+    )
+    muscle = forms.ModelChoiceField(
+        MuscleGroup.objects.all(),
+        required=False,
+        to_field_name="slug",
+        empty_label="Any muscle",
+    )
+    equipment = forms.ModelChoiceField(
+        Equipment.objects.all(),
+        required=False,
+        to_field_name="slug",
+        empty_label="Any equipment",
+    )
+    difficulty = forms.ChoiceField(
+        choices=[("", "Any level"), *Exercise.Difficulty.choices], required=False
+    )
+
+    use_required_attribute = False
+
+    def filter_queryset(self, queryset):
+        """Apply the filters that were filled in correctly; ignore the rest."""
+        self.is_valid()
+        data = self.cleaned_data
+        if text := data.get("search"):
+            queryset = queryset.filter(
+                Q(name__icontains=text) | Q(primary_muscle__name__icontains=text)
+            )
+        if muscle := data.get("muscle"):
+            queryset = queryset.filter(
+                Q(primary_muscle=muscle) | Q(pk__in=muscle.helped_by.values("pk"))
+            )
+        if equipment := data.get("equipment"):
+            queryset = queryset.filter(equipment=equipment)
+        if difficulty := data.get("difficulty"):
+            queryset = queryset.filter(difficulty=difficulty)
+        return queryset
+
+
+class CustomExerciseForm(forms.ModelForm):
+    class Meta:
+        model = Exercise
+        fields = [
+            "name",
+            "primary_muscle",
+            "synergists",
+            "stabilizers",
+            "equipment",
+            "mechanics",
+            "force",
+            "difficulty",
+            "instructions",
+            "tips",
+            "common_mistakes",
+            "video_url",
+        ]
+        labels = {
+            "primary_muscle": "Main muscle",
+            "synergists": "Muscles that help",
+            "stabilizers": "Muscles that keep you steady",
+            "mechanics": "Type",
+            "video_url": "Video link",
+        }
+        help_texts = {
+            "instructions": "One step per line.",
+            "tips": "One tip per line.",
+            "common_mistakes": "One mistake per line.",
+            "video_url": "A YouTube or Vimeo link plays on the exercise page.",
+        }
+        widgets = {
+            "synergists": forms.CheckboxSelectMultiple,
+            "stabilizers": forms.CheckboxSelectMultiple,
+            "equipment": forms.CheckboxSelectMultiple,
+            "tips": forms.Textarea(attrs={"rows": 3}),
+            "common_mistakes": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_name(self):
+        """One name per person, and no copy of a library exercise."""
+        name = " ".join(self.cleaned_data["name"].split())
+        taken = Exercise.objects.filter(
+            Q(is_custom=False) | Q(created_by=self.user), name__iexact=name
+        )
+        if taken.exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError(
+                "There is already an exercise with this name. Use another name."
+            )
+        return name

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Body map · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Pick a muscle on the body map to see the exercises that train it.{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Body map" text="Pick a muscle to see the exercises that train it." %}
+  {% include "exercises/_tabs.html" %}
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="gf-card gf-pad gf-static">
+        {% include "exercises/_body_map.html" with map_mode="links" selected=muscle.slug %}
+        <nav class="gf-chips mt-3" aria-label="Muscles">
+          {% for item in muscles %}<a class="gf-chip{% if item == muscle %} is-active{% endif %}" href="?muscle={{ item.slug }}#muscle-exercises"{% if item == muscle %} aria-current="true"{% endif %}>{{ item.name }} <span>{{ item.exercise_count }}</span></a>{% endfor %}
+        </nav>
+      </div>
+    </div>
+    <div class="col-lg-7" id="muscle-exercises">
+      {% if muscle %}
+      <h2 class="mb-3">{{ muscle.name }}</h2>
+      {% if exercises %}<div class="gf-grid">{% for exercise in exercises %}{% include "exercises/_exercise_card.html" %}{% endfor %}</div>
+      {% else %}{% include "components/empty_state.html" with text="No exercise in the library has this as its main muscle yet." %}{% endif %}
+      {% if helpers %}
+      <h3 class="mt-4 mb-3">Also helped by</h3>
+      <div class="gf-chips">{% for exercise in helpers %}<a class="gf-chip" href="{{ exercise.get_absolute_url }}">{{ exercise.name }}</a>{% endfor %}</div>
+      {% endif %}
+      {% else %}
+      {% include "components/empty_state.html" with text="No muscle picked yet. Choose one on the drawing or from the list." %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
