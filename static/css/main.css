@@ -276,6 +276,9 @@ a.gf-chip:hover { border-color: var(--gf-text-muted); color: var(--gf-text); }
 :lang(hi):is(h1, h2, h3) { line-height: 1.3; letter-spacing: 0; }
 .gf-hero-title:lang(hi) { font-size: clamp(3rem, 14vw, 5.5rem); line-height: 1.25; }
 
+/* Every filter is optional, so its label does not need to say it. */
+.gf-filters label small { display: none; }
+
 /* Public pages */
 .gf-band { background: var(--gf-surface); border-block: 1px solid var(--gf-border); }
 .gf-band .gf-card { background: var(--gf-bg); }

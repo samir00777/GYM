@@ -73,6 +73,12 @@
   }), { rootMargin: "0px 0px -40px" });
   document.querySelectorAll(".gf-reveal").forEach((element) => seen.observe(element));
 
+  // On phones a row of tabs scrolls sideways: start with the open tab in view.
+  document.querySelectorAll(".gf-tabs .active").forEach((tab) => {
+    const row = tab.closest(".gf-tabs");
+    row.scrollLeft = tab.offsetLeft - row.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+  });
+
   // The footer's install button appears when the browser offers to install the app.
   addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
