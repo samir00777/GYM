@@ -34,7 +34,8 @@ class MemberProfile(TimeStampedModel):
         on_delete=models.CASCADE,
         related_name="member_profile",
     )
-    member_code = models.CharField(
+    # Null until the row has a number; an empty text would not be unique.
+    member_code = models.CharField(  # noqa: DJ001
         max_length=12, unique=True, null=True, editable=False
     )
     branch = models.ForeignKey(

@@ -1,0 +1,24 @@
+{% load gainz_tags humanize %}
+{% if members %}
+<p class="gf-muted">{{ paginator.count|intcomma }} member{{ paginator.count|pluralize }}</p>
+<div class="gf-table-wrap">
+  <table class="gf-table">
+    <thead><tr><th scope="col">Member</th><th scope="col">Phone</th><th scope="col">Membership</th><th scope="col">Last visit</th><th scope="col">Health</th>{% if user.role == "ADMIN" %}<th scope="col">Branch</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for member in members %}
+      <tr>
+        <td><a href="{% url 'members:staff_detail' member.pk %}">{{ member.user }}</a><br><small class="gf-muted text-nowrap">{{ member.member_code }}</small></td>
+        <td class="text-nowrap">{% if member.user.phone %}<a href="tel:+91{{ member.user.phone }}">{{ member.user.phone }}</a>{% else %}<span class="gf-muted">None</span>{% endif %}</td>
+        <td>{% if member.membership_end %}{{ member.plan_name }}<br><span class="gf-chip {% if member.membership_end <= soon %}is-warn{% else %}is-ok{% endif %}">Ends {{ member.membership_end|date:"j M Y" }}</span>{% else %}<span class="gf-chip">No membership</span>{% endif %}</td>
+        <td class="text-nowrap">{% if member.last_visit %}{{ member.last_visit|date:"j M Y" }}{% else %}<span class="gf-muted">Never</span>{% endif %}</td>
+        <td>{% if member.needs_clearance %}<span class="gf-chip is-warn">Clearance needed</span>{% elif member.needs_clearance is None %}<span class="gf-chip">Not signed</span>{% else %}<span class="gf-chip is-ok">Signed</span>{% endif %}</td>
+        {% if user.role == "ADMIN" %}<td>{{ member.branch|default_if_none:"None" }}</td>{% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "components/pagination.html" %}
+{% else %}
+{% include "components/empty_state.html" with text="No members match. Change the search or the filters." %}
+{% endif %}

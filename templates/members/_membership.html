@@ -1,0 +1,32 @@
+<section class="gf-card gf-pad gf-static">
+  <div class="gf-block-head"><h2>Membership</h2>{% if membership.state != "none" %}<a href="{% url 'billing:subscription' %}">Manage</a>{% endif %}</div>
+  {% with subscription=membership.subscription %}
+  {% if membership.state == "active" or membership.state == "frozen" %}
+  <div class="gf-ring-row">
+    {% if membership.ending %}{% include "components/progress_ring.html" with percent=membership.percent value=membership.days caption="days left" label=subscription.plan.name color="var(--gf-warning)" %}{% else %}{% include "components/progress_ring.html" with percent=membership.percent value=membership.days caption="days left" label=subscription.plan.name %}{% endif %}
+    <div>
+      {% if membership.state == "frozen" %}<p><span class="gf-chip is-warn">Frozen</span></p><p class="gf-muted">Until {{ subscription.frozen_until|date:"j F" }}. The end date has moved back by as much.</p>
+      {% else %}<p class="gf-muted">Ends {{ subscription.end_date|date:"j F Y" }}</p>{% endif %}
+      {% if membership.ending %}<a class="btn btn-primary mt-2" href="{% url 'billing:subscription' %}">Renew</a>{% endif %}
+    </div>
+  </div>
+  {% elif membership.state == "upcoming" %}
+  <p class="mb-1"><strong>{{ subscription.plan }}</strong></p>
+  <p class="gf-muted mb-0">Starts {{ subscription.start_date|date:"l, j F" }}. Your check-in code works from that day.</p>
+  {% elif membership.state == "pending" %}
+  <p class="mb-1"><strong>{{ subscription.plan }}</strong></p>
+  <p class="gf-muted">Waiting for payment. The membership starts once it is paid.</p>
+  <a class="btn btn-outline-light" href="{% url 'billing:subscription' %}">Open membership</a>
+  {% elif membership.state == "ended" %}
+  <p class="mb-1"><strong>{{ subscription.plan }}</strong></p>
+  <p class="gf-muted">{% if subscription.status == "CANCELLED" %}Cancelled.{% else %}Ended {{ subscription.end_date|date:"j F Y" }}.{% endif %} Pick a plan to train and book classes again.</p>
+  <a class="btn btn-primary" href="{% url 'billing:plans' %}">See plans</a>
+  {% else %}
+  <p class="gf-muted">You have no membership yet. Compare the plans, or look around the gym first.</p>
+  <div class="gf-actions mt-0">
+    <a class="btn btn-outline-light" href="{% url 'billing:plans' %}">See plans</a>
+    <a class="btn btn-link px-0" href="{% url 'tours:list' %}">Book a tour</a>
+  </div>
+  {% endif %}
+  {% endwith %}
+</section>

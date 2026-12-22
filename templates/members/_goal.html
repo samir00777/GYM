@@ -1,0 +1,8 @@
+<div class="gf-ring-row">
+  {% include "components/progress_ring.html" with percent=goal.percent label=goal.get_goal_type_display %}
+  <div>
+    <p><strong>{{ goal.current_value|floatformat:"-1" }} {{ goal.unit }}</strong></p>
+    <p class="gf-muted">Target {{ goal.target_value|floatformat:"-1" }} {{ goal.unit }}</p>
+    <p class="gf-muted">{% if goal.achieved or goal.percent >= 100 %}<span class="gf-chip is-ok">Reached</span>{% elif goal.is_late %}<span class="gf-chip is-warn">Date passed</span>{% else %}{{ goal.days_left }} day{{ goal.days_left|pluralize }} left{% endif %}</p>
+  </div>
+</div>

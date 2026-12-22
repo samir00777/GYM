@@ -1,0 +1,14 @@
+<section class="gf-card gf-pad gf-static wide" aria-labelledby="steps-title">
+  <h2 class="mb-3" id="steps-title">Get started</h2>
+  <ol class="gf-steps">
+    {% for step in steps %}
+    <li class="{% if step.done %}is-done{% elif step == next_step %}is-next{% endif %}"{% if step == next_step %} aria-current="step"{% endif %}>
+      <strong>{{ step.title }}{% if step.done %}<span class="visually-hidden"> (done)</span>{% endif %}</strong>
+      {% if not step.done %}
+      <p>{{ step.text }}</p>
+      <a class="btn {% if step == next_step %}btn-primary{% else %}btn-outline-light{% endif %}" href="{% url step.url %}">{{ step.action }}</a>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</section>

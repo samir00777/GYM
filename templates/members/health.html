@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Health declaration · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Health declaration" text="Answer honestly. A yes does not stop you from joining; it tells us when a doctor should clear you first." %}
+  {% include "members/_tabs.html" %}
+  <div class="gf-narrow">
+    {% if declaration %}
+    <p class="gf-card gf-pad gf-static">You signed on {{ declaration.signed_at|date:"j F Y" }}{% if declaration.requires_doctor_clearance %}, and your answers call for doctor clearance{% endif %}. Fill this in again if your health has changed or a year has passed.</p>
+    {% endif %}
+    <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <h2 class="mb-4">Your health</h2>
+      {% for field in form.question_fields %}{{ field.as_field_group }}{% endfor %}
+      <h2 class="mt-5 mb-3">Statement and signature</h2>
+      <p>{{ waiver_text }}</p>
+      {% for field in form.signature_fields %}{{ field.as_field_group }}{% endfor %}
+      <p class="gf-help">We store the date, time and IP address with your signature.</p>
+      <div class="gf-actions">
+        <button class="btn btn-primary">Sign declaration</button>
+        <a class="btn btn-link" href="{% url 'members:dashboard' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

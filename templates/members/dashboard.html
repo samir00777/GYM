@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static gainz_tags %}
+{% block title %}Dashboard · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  <div class="gf-dash-head">
+    {% include "components/page_header.html" with title=greeting text=today_text %}
+    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#qrModal">Show check-in code</button>
+  </div>
+
+  <div class="gf-dash">
+    {% if steps %}{% include "members/_steps.html" %}{% endif %}
+    {% if declaration.requires_doctor_clearance %}
+    <section class="gf-card gf-pad gf-static wide">
+      <span class="gf-chip is-warn">Doctor clearance needed</span>
+      <p class="mb-0 mt-2">You said yes to a health question. See a doctor before you train and bring the note to the front desk. If your health has changed, <a href="{% url 'members:health' %}">sign a new declaration</a>.</p>
+    </section>
+    {% endif %}
+
+    <div class="gf-dash-top wide">
+      <div>
+        {% include "members/_today.html" %}
+        <section aria-labelledby="quick-title">
+          <h2 class="visually-hidden" id="quick-title">Quick log</h2>
+          <div class="gf-quick">
+            {% if workout.state == "running" %}
+            <a class="gf-quick-tile" href="{% url 'workouts:logger' workout.session.pk %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Resume workout</a>
+            {% else %}
+            <form method="post" action="{% url 'workouts:start' %}">{% csrf_token %}<button class="gf-quick-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Start a workout</button></form>
+            {% endif %}
+            <a class="gf-quick-tile" href="{% url 'nutrition:diary' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M17 3c-2 1-3 4-3 7 0 2 1 3 3 3v8"/></svg>Log food</a>
+            <a class="gf-quick-tile" href="{% url 'progress:measurement_create' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM8 5a4 4 0 0 0 8 0M12 5v3"/></svg>Log weight</a>
+            <a class="gf-quick-tile" href="{% url 'progress:habits' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l2 2 3-4M4 13l2 2 3-4M4 20l2 2 3-4M13 6h7M13 13h7M13 20h7"/></svg>Tick habits</a>
+            <a class="gf-quick-tile" href="{% url 'classes:schedule' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M12 13v4M10 15h4"/></svg>Book a class</a>
+          </div>
+        </section>
+      </div>
+      <div>
+        {% include "members/_membership.html" %}
+        {% include "members/_next_class.html" %}
+      </div>
+    </div>
+
+    <section class="gf-card gf-pad gf-static wide">
+      <div class="gf-block-head"><h2>Goals</h2>{% if goals %}<a href="{% url 'members:profile' %}#goals">Update goals</a>{% endif %}</div>
+      {% if goals %}
+      <div class="gf-goals">
+        {% for goal in goals %}{% include "members/_goal.html" %}{% endfor %}
+      </div>
+      <div class="gf-actions"><a class="btn btn-outline-light" href="{% url 'members:goal_create' %}">Add a goal</a></div>
+      {% else %}
+      <p class="gf-muted">Pick one number to work on, such as your weight, a lift or visits a month. A ring here shows how close you are.</p>
+      <a class="btn btn-outline-light" href="{% url 'members:goal_create' %}">Set a goal</a>
+      {% endif %}
+    </section>
+
+    <section class="gf-card gf-pad gf-static third">
+      <div class="gf-block-head"><h2>Streak</h2><a href="{% url 'attendance:my_attendance' %}">Attendance</a></div>
+      {% include "components/streak.html" with days=streak.days %}
+      <p class="gf-muted mb-0">{% if streak.days %}Longest so far: {{ streak.longest }} day{{ streak.longest|pluralize }}. Up to two rest days in a row keep it alive.{% else %}Check in or finish a workout to start one. Up to two rest days in a row keep it alive.{% endif %}</p>
+      <ol class="gf-week" aria-label="This week">
+        {% for day in streak.week %}<li class="{% if day.active %}is-active{% endif %}{% if day.is_today %} is-today{% endif %}"><span aria-hidden="true">{{ day.date|date:"D"|slice:":1" }}</span><i></i><span class="visually-hidden">{{ day.date|date:"l" }}: {% if day.active %}trained{% else %}no visit{% endif %}</span></li>{% endfor %}
+      </ol>
+    </section>
+
+    <section class="gf-card gf-pad gf-static third">
+      <div class="gf-block-head"><h2>Crowd now</h2>{% if crowd %}<a href="{% url 'attendance:crowd' %}">Best time to go</a>{% endif %}</div>
+      {% if not crowd %}
+      <p class="gf-muted">Choose your home branch to see how busy it is before you leave.</p>
+      <a class="btn btn-outline-light" href="{% url 'members:profile_edit' %}">Choose branch</a>
+      {% elif not crowd.is_open %}
+      <p class="mb-1"><span class="gf-chip">Closed now</span></p>
+      <p class="gf-muted mb-0">{{ crowd.branch }} is closed. <a href="{{ crowd.branch.get_absolute_url }}">See opening hours</a>.</p>
+      {% else %}
+      {% include "components/crowd_meter.html" with percent=crowd.percent %}
+      <p class="gf-muted text-center mb-0 mt-2">{{ crowd.count }} of {{ crowd.capacity }} people at {{ crowd.branch }}</p>
+      {% endif %}
+    </section>
+
+    <section class="gf-card gf-pad gf-static side">
+      <h2 class="mb-3">Gym news</h2>
+      {% if announcements %}
+      <ul class="gf-news">
+        {% for item in announcements %}
+        <li><strong>{{ item.title }}</strong><p>{{ item.body|truncatechars:180 }}</p>{% if item.body|length > 180 %}<details><summary>Read all of it</summary><p>{{ item.body|linebreaksbr }}</p></details>{% endif %}<small class="gf-muted">{{ item.starts_at|date:"j M" }}</small></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="gf-muted mb-0">Nothing new{% if member.branch %} at {{ member.branch }}{% endif %}. Closures, events and changes to classes show up here.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<div class="modal fade gf-dash-modal" id="qrModal" tabindex="-1" aria-labelledby="qrTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center p-4">
+        <h2 id="qrTitle">Check-in code</h2>
+        <img class="gf-qr my-3" src="{% url 'members:qr' %}" width="280" height="280" alt="Your personal QR code for check-in" loading="lazy">
+        <p class="mb-1"><strong>{{ member.member_code }}</strong></p>
+        <p class="gf-muted">Hold it in front of the scanner at the entrance. It is yours alone, so do not share it.</p>
+        <button class="btn btn-outline-light" type="button" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

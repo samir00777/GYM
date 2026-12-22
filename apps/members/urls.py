@@ -11,6 +11,8 @@ urlpatterns = [
     path("goals/new/", views.GoalCreateView.as_view(), name="goal_create"),
     path("health/", views.HealthDeclarationView.as_view(), name="health"),
     path("qr.svg", views.MemberQRCodeView.as_view(), name="qr"),
+    path("data/export/", views.DataExportView.as_view(), name="data_export"),
+    path("account/delete/", views.DeleteAccountView.as_view(), name="delete_account"),
     path("staff/", views.MemberListView.as_view(), name="list"),
     path("staff/<int:pk>/", views.MemberStaffDetailView.as_view(), name="staff_detail"),
 ]

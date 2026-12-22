@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static gainz_tags %}
+{% block title %}{{ member.user }} · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title=member.user text=member.member_code %}
+  {% include "enquiries/_tabs.html" %}
+  <div class="gf-two">
+    <div>
+      <section class="gf-card gf-pad gf-static">
+        <div class="gf-person mb-4">
+          {% if member.user.avatar %}<img class="gf-avatar lg" src="{{ member.user.avatar.url }}" alt="Photo of {{ member.user }}">{% else %}<span class="gf-avatar lg" aria-hidden="true">{{ member.user|initials }}</span>{% endif %}
+          <div class="gf-chips">
+            {% if member.user.phone %}<a class="gf-chip" href="tel:+91{{ member.user.phone }}">Call {{ member.user.phone }}</a><a class="gf-chip" href="{{ member.user.phone|whatsapp }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+            {% if member.user.email %}<a class="gf-chip" href="mailto:{{ member.user.email }}">Email</a>{% endif %}
+          </div>
+        </div>
+        <dl class="gf-facts">
+          <dt>Branch</dt><dd>{{ member.branch|default_if_none:"None" }}</dd>
+          <dt>Email</dt><dd>{{ member.user.email }}</dd>
+          <dt>Goal</dt><dd>{{ member.get_goal_display }}, {{ member.get_experience_level_display|lower }}</dd>
+          <dt>Emergency contact</dt><dd>{% if member.emergency_name or member.emergency_phone %}{{ member.emergency_name }}{% if member.emergency_phone %} <a href="tel:+91{{ member.emergency_phone }}">{{ member.emergency_phone }}</a>{% endif %}{% else %}Not given{% endif %}</dd>
+          <dt>Joined</dt><dd>{{ member.joined_on|date:"j F Y" }}</dd>
+        </dl>
+      </section>
+
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">Staff notes</h2>
+        <form class="gf-form" method="post" novalidate>
+          {% csrf_token %}
+          {{ note_form }}
+          <button class="btn btn-primary">Add note</button>
+        </form>
+        {% if notes %}
+        <ul class="gf-news mt-4">
+          {% for note in notes %}<li><p class="mt-0">{{ note.note|linebreaksbr }}</p><small class="gf-muted">{{ note.author|default_if_none:"Former staff" }}, {{ note.created_at|date:"j M Y, g:i a" }}</small></li>{% endfor %}
+        </ul>
+        {% else %}<p class="gf-muted mt-4 mb-0">No notes yet.</p>{% endif %}
+      </section>
+    </div>
+
+    <div>
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">Membership</h2>
+        {% if subscriptions %}
+        <ul class="gf-list">
+          {% for item in subscriptions %}<li><span>{{ item.plan }}<br><small class="gf-muted">{{ item.start_date|date:"j M Y" }} to {{ item.end_date|date:"j M Y" }}</small></span><span class="gf-chip{% if item.is_active %} is-ok{% endif %}">{{ item.get_status_display }}</span></li>{% endfor %}
+        </ul>
+        {% else %}<p class="gf-muted mb-0">This person has never had a membership.</p>{% endif %}
+      </section>
+
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">Health</h2>
+        {% if not declaration %}<p class="mb-0"><span class="gf-chip is-warn">Not signed</span></p><p class="gf-muted mb-0 mt-2">Ask the member to sign the declaration in the app before training.</p>
+        {% else %}
+        <p><span class="gf-chip {% if declaration.requires_doctor_clearance %}is-warn{% else %}is-ok{% endif %}">{% if declaration.requires_doctor_clearance %}Doctor clearance needed{% else %}No risk reported{% endif %}</span></p>
+        <p class="gf-muted">Signed on {{ declaration.signed_at|date:"j F Y" }}{% if not declaration_is_current %}, more than a year ago. Ask for a new one{% endif %}.</p>
+        {% if health_answers %}<p class="mb-1">Answered yes to:</p><ul class="mb-0">{% for question in health_answers %}<li>{{ question }}</li>{% endfor %}</ul>{% endif %}
+        {% if health_details %}<p class="mb-0 mt-2">{{ health_details|linebreaksbr }}</p>{% endif %}
+        {% endif %}
+        {% if medical_notes %}<p class="mb-1 mt-3">Medical notes on the profile:</p><p class="mb-0">{{ medical_notes|linebreaksbr }}</p>{% endif %}
+      </section>
+
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">Goals</h2>
+        {% if goals %}<ul class="gf-list">{% for goal in goals %}<li><span>{{ goal.get_goal_type_display }}: {{ goal.target_value|floatformat:"-1" }} {{ goal.unit }}</span><span class="gf-muted">{{ goal.percent }}%</span></li>{% endfor %}</ul>
+        {% else %}<p class="gf-muted mb-0">No open goals.</p>{% endif %}
+      </section>
+
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">Last visits</h2>
+        {% if checkins %}<ul class="gf-list">{% for visit in checkins %}<li><span>{{ visit.checked_in_at|date:"D j M, g:i a" }}</span><span class="gf-muted">{{ visit.branch }}</span></li>{% endfor %}</ul>
+        {% else %}<p class="gf-muted mb-0">No visits yet.</p>{% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

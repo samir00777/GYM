@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Delete account · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Delete my account" text="This closes your login at once and cannot be undone." %}
+  <section class="gf-card gf-pad gf-static mb-4">
+    <h2 class="mb-3">What happens</h2>
+    <ul class="mb-0">
+      {% if subscription %}<li>Your {{ subscription.plan }} membership, which runs until {{ subscription.end_date|date:"j F Y" }}, is cancelled today.</li>{% endif %}
+      <li>Future class, trainer and recovery bookings are cancelled.</li>
+      <li>Your name, contact details, health answers, workouts, food diary, measurements, photos, messages and posts are deleted.</li>
+      <li>Invoices and payment records stay, because tax law requires it. Visit and booking records stay without your name.</li>
+    </ul>
+  </section>
+  <p><a href="{% url 'members:data_export' %}" download>Download my data first</a></p>
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <div class="gf-actions">
+      <button class="btn btn-danger">Delete my account</button>
+      <a class="btn btn-link" href="{% url 'members:profile' %}">Keep my account</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

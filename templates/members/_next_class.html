@@ -1,0 +1,19 @@
+<section class="gf-card gf-pad gf-static">
+  <div class="gf-block-head"><h2>Next class</h2><a href="{% url 'classes:my_bookings' %}">Bookings</a></div>
+  {% if next_class %}
+  {% with session=next_class.session %}
+  <p class="mb-1"><a href="{% url 'classes:session_detail' session.pk %}"><strong>{{ session.class_type }}</strong></a></p>
+  <p class="mb-2">{{ session.starts_at|date:"D j M, g:i a" }}</p>
+  <p class="gf-muted mb-0">{% if session.is_online %}Online{% else %}{{ session.studio.name }}, {{ session.studio.branch }}{% endif %} with {{ session.trainer }}</p>
+  {% if next_class.spot_label %}<p class="mb-0 mt-2"><span class="gf-chip">Spot {{ next_class.spot_label }}</span></p>{% endif %}
+  {% endwith %}
+  {% else %}
+  <p class="gf-muted">Nothing booked. Classes fill up, so book a few days ahead.</p>
+  <a class="btn btn-outline-light" href="{% url 'classes:schedule' %}">See the timetable</a>
+  {% endif %}
+  {% if appointments %}
+  <ul class="gf-list mt-3">
+    {% for item in appointments %}<li><span><a href="{% url item.url %}">{{ item.title }}</a>{% if item.note %}<br><small class="gf-muted">{{ item.note }}</small>{% endif %}</span><span class="gf-muted">{{ item.starts_at|date:"D j M, g:i a" }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>

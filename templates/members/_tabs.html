@@ -1,0 +1,6 @@
+{% load gainz_tags %}<nav class="gf-tabs" aria-label="Your account">
+  <a class="{% active_link 'members:dashboard' %}" href="{% url 'members:dashboard' %}">Dashboard</a>
+  <a class="{% active_link 'members:profile' 'members:profile_edit' %}" href="{% url 'members:profile' %}">Profile</a>
+  <a class="{% active_link 'members:health' %}" href="{% url 'members:health' %}">Health declaration</a>
+  <a class="{% active_link 'billing:subscription' %}" href="{% url 'billing:subscription' %}">Membership</a>
+</nav>

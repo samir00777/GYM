@@ -1,0 +1,42 @@
+<section class="gf-card gf-card-strip gf-pad gf-static gf-today">
+  <div class="gf-block-head"><h2>Today's workout</h2>{% if workout.program %}<a href="{% url 'programs:my_program' %}">{{ workout.program }}</a>{% endif %}</div>
+  {% if workout.state == "running" %}
+  <p class="gf-today-title">{{ workout.session.title }}</p>
+  <p class="gf-muted">In progress since {{ workout.session.started_at|time:"g:i a" }}</p>
+  <div class="gf-actions"><a class="btn btn-primary btn-lg" href="{% url 'workouts:logger' workout.session.pk %}">Resume workout</a></div>
+  {% elif workout.state == "done" %}
+  <p class="gf-today-title">{{ workout.session.title }}</p>
+  <p class="gf-muted"><span class="gf-chip is-ok">Done</span> {{ workout.session.duration_minutes }} minutes{% if workout.volume %}, {{ workout.volume|floatformat:"0g" }} kg lifted{% endif %}.</p>
+  <div class="gf-actions"><a class="btn btn-outline-light" href="{% url 'workouts:summary' workout.session.pk %}">See the summary</a></div>
+  {% elif workout.state == "workout" %}
+  <p class="gf-today-title">{{ workout.day.title }}</p>
+  <p class="gf-muted">Week {{ workout.enrollment.current_week }} of {{ workout.program.duration_weeks }} · {{ workout.total_sets }} sets · about {{ workout.program.minutes_per_session }} minutes</p>
+  <ul class="gf-list">
+    {% for item in workout.exercises %}<li><span>{{ item.exercise }}</span><span class="gf-muted">{{ item.sets }} x {{ item.reps }}</span></li>{% endfor %}
+    {% if workout.more %}<li class="gf-muted">and {{ workout.more }} more</li>{% endif %}
+  </ul>
+  <div class="gf-actions">
+    <form method="post" action="{% url 'workouts:start' %}">{% csrf_token %}<input type="hidden" name="program_day" value="{{ workout.day.pk }}"><button class="btn btn-primary btn-lg">Start this workout</button></form>
+    <a class="btn btn-link" href="{% url 'programs:my_program' %}">Full plan</a>
+  </div>
+  {% elif workout.state == "rest" %}
+  <p class="gf-today-title">Rest day</p>
+  <p class="gf-muted">{% if workout.next_day %}Your next training day is {{ workout.next_day|date:"l, j F" }}.{% else %}That was the last session of this program.{% endif %} A walk or some stretching is enough today.</p>
+  <div class="gf-actions"><a class="btn btn-outline-light" href="{% url 'programs:my_program' %}">See the week</a></div>
+  {% elif workout.state == "starts" %}
+  <p class="gf-today-title">Starts {{ workout.enrollment.start_date|date:"j F" }}</p>
+  <p class="gf-muted">{{ workout.program }}, {{ workout.program.days_per_week }} days a week.</p>
+  <div class="gf-actions"><a class="btn btn-outline-light" href="{% url 'programs:my_program' %}">Look at week 1</a></div>
+  {% elif workout.state == "finished" %}
+  <p class="gf-today-title">Program finished</p>
+  <p class="gf-muted">You reached the end of {{ workout.program }}. Pick the next one to keep going.</p>
+  <div class="gf-actions"><a class="btn btn-primary" href="{% url 'programs:list' %}">Find a program</a></div>
+  {% else %}
+  <p class="gf-today-title">No plan yet</p>
+  <p class="gf-muted">Join a program and each day's exercises, sets and reps appear here. Not sure which one fits? Answer a few questions and get one built for you.</p>
+  <div class="gf-actions">
+    <a class="btn {% if steps %}btn-outline-light{% else %}btn-primary{% endif %}" href="{% url 'programs:list' %}">Browse programs</a>
+    <a class="btn btn-link" href="{% url 'programs:generator' %}">Build one for me</a>
+  </div>
+  {% endif %}
+</section>

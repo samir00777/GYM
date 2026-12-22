@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Members · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Members" text="Search the members of your branch and open one to add a note." %}
+  {% include "enquiries/_tabs.html" %}
+  <form class="gf-form gf-filters gf-card gf-static" method="get" action="{% url 'members:list' %}" hx-get="{% url 'members:list' %}" hx-target="#members" hx-push-url="true" hx-trigger="change, input changed delay:300ms from:#id_q, submit" role="search">
+    {{ filter_form }}
+    <noscript><button class="btn btn-primary mb-3">Search</button></noscript>
+  </form>
+  <div id="members" class="gf-swap" aria-live="polite">{% include "members/_member_table.html" %}</div>
+</div>
+{% endblock %}
