@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static gainz_tags %}
+{% block title %}Progress photos · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/progress.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  <div class="gf-section-head">
+    {% if is_owner %}{% include "components/page_header.html" with title="Progress photos" text="Only you and your assigned trainer can see these." %}
+    <a class="btn btn-primary" href="{% url 'progress:photo_upload' %}">Add a photo</a>
+    {% else %}{% include "components/page_header.html" with title="Progress photos" text=member.user %}{% endif %}
+  </div>
+  {% if is_owner %}{% include "progress/_tabs.html" %}{% endif %}
+  {% if photos %}
+  <nav class="gf-chips mb-3" aria-label="Pose">{% for value, label in poses %}<a class="gf-chip{% if value == pose %} is-active{% endif %}" href="{% query_string pose=value before=None after=None %}"{% if value == pose %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+  <div class="row g-4 mb-5">
+    {% if before and after %}
+    <div class="col-lg-6">
+      {% with before.date|date:"j M Y" as before_day %}{% with after.date|date:"j M Y" as after_day %}
+      {% include "components/before_after.html" with before=before.image.url after=after.image.url before_alt=before_day after_alt=after_day %}
+      <p class="d-flex justify-content-between gf-muted mt-2"><span>{{ before_day }}</span><span>{{ after_day }}</span></p>
+      {% endwith %}{% endwith %}
+    </div>
+    <div class="col-lg-6">
+      <form class="gf-form gf-card gf-pad gf-static" method="get">
+        <h2>Pick two dates</h2>
+        {% if not is_owner %}<input type="hidden" name="member" value="{{ member.pk }}">{% endif %}
+        <input type="hidden" name="pose" value="{{ pose }}">
+        <div class="gf-field"><label for="before">Before</label><select id="before" name="before">{% for photo in same_pose reversed %}<option value="{{ photo.pk }}"{% if photo == before %} selected{% endif %}>{{ photo.date|date:"j M Y" }}</option>{% endfor %}</select></div>
+        <div class="gf-field"><label for="after">After</label><select id="after" name="after">{% for photo in same_pose %}<option value="{{ photo.pk }}"{% if photo == after %} selected{% endif %}>{{ photo.date|date:"j M Y" }}</option>{% endfor %}</select></div>
+        <button class="btn btn-primary">Compare</button>
+      </form>
+    </div>
+    {% else %}<div class="col-12"><p class="gf-card gf-pad gf-static">{% if same_pose %}One photo in this pose so far. Add another to compare them.{% else %}No photos in this pose yet.{% endif %}</p></div>{% endif %}
+  </div>
+  <section aria-labelledby="all">
+    <h2 id="all" class="mb-3">All photos</h2>
+    <div class="gf-photos">
+      {% for photo in photos %}
+      <figure class="gf-card gf-static">
+        <img src="{{ photo.image.url }}" alt="{{ photo.get_pose_display }} view, {{ photo.date|date:'j M Y' }}" loading="lazy">
+        <figcaption><span>{{ photo.get_pose_display }}, {{ photo.date|date:"j M Y" }}</span>{% if is_owner %}<form method="post" data-confirm="Delete this photo for good?">{% csrf_token %}<input type="hidden" name="delete_photo" value="{{ photo.pk }}"><button class="btn btn-link btn-sm p-0" aria-label="Delete the {{ photo.get_pose_display|lower }} photo of {{ photo.date|date:'j M Y' }}">Delete</button></form>{% endif %}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </section>
+  {% elif is_owner %}
+  {% url 'progress:photo_upload' as upload_url %}
+  {% include "components/empty_state.html" with text="No photos yet. Take one now and another in a month to compare." url=upload_url action="Add a photo" %}
+  {% else %}{% include "components/empty_state.html" with text="This client has not added any photos." %}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Habits · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/progress.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Habits" text="Tick a habit when you reach its target, or enter the exact number." %}
+  {% include "progress/_tabs.html" %}
+  {% if rows %}<div class="gf-grid mb-5">{% for row in rows %}{% include "progress/_habit.html" %}{% endfor %}</div>
+  {% else %}
+  {% include "components/empty_state.html" with text="No habits yet. Start with water, sleep and steps, or add your own below." %}
+  <form class="text-center mb-5" method="post">{% csrf_token %}<input type="hidden" name="action" value="defaults"><button class="btn btn-primary">Track water, sleep and steps</button></form>
+  {% endif %}
+  <form class="gf-form gf-card gf-pad gf-static gf-narrow" method="post" novalidate>
+    <h2>Add your own habit</h2>
+    {% csrf_token %}<input type="hidden" name="action" value="add">
+    {{ habit_form }}
+    <button class="btn btn-primary">Add habit</button>
+  </form>
+</div>
+{% endblock %}

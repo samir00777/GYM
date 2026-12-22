@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Import from a wearable · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Import from a wearable" text="Export your data from your watch or health app as a CSV file, then upload it here." %}
+  {% include "progress/_tabs.html" %}
+  <form class="gf-form gf-card gf-pad gf-static mb-4" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}{{ form }}
+    <div class="gf-actions"><button class="btn btn-primary">Import file</button></div>
+  </form>
+  <section class="gf-card gf-pad gf-static">
+    <h2>What the file needs</h2>
+    <ul>
+      <li>A first row with column titles, and one row per day.</li>
+      <li>A Date column, such as 2026-12-01 or 01/12/2026 (day first).</li>
+      <li>One or more of these columns: Steps, Sleep hours, Sleep minutes, Weight kg.</li>
+    </ul>
+    <p>Steps and sleep go to your habits, weight goes to your measurements. If a day already has a value, the file replaces it.</p>
+    <a download="sample.csv" href="data:text/csv;charset=utf-8,Date%2CSteps%2CSleep%20hours%2CWeight%20kg%0A2026-12-01%2C8200%2C7.5%2C72.4%0A2026-12-02%2C6100%2C6.8%2C%0A">Download a sample file</a>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+/* Numbers and charts */
+.gf-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 1.25rem; }
+.gf-chart { position: relative; height: 300px; }
+.gf-chart.is-small { height: 220px; }
+.gf-section-head .gf-page-header { margin: 0; }
+
+/* Photos */
+.gf-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; }
+.gf-photos figure { margin: 0; overflow: hidden; }
+.gf-photos img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--gf-surface-2); }
+.gf-photos figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; padding: .625rem .875rem; font-size: .875rem; }
+
+/* Habits */
+.gf-tick { display: grid; place-items: center; width: 52px; height: 52px; border: 2px solid var(--gf-text-muted); border-radius: 50%; background: none; }
+.gf-tick svg { width: 26px; height: 26px; fill: none; stroke: transparent; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.gf-tick:hover svg { stroke: var(--gf-text-muted); }
+.gf-tick.is-on { background: var(--gf-primary); border-color: var(--gf-primary); }
+.gf-tick.is-on svg { stroke: var(--gf-on-primary); }
+.gf-week-dots { display: flex; justify-content: space-between; margin: 0 0 1rem; padding: 0; list-style: none; text-align: center; font-size: .8125rem; color: var(--gf-text-muted); }
+.gf-week-dots i { display: block; width: 24px; height: 24px; margin-bottom: .25rem; border: 2px solid var(--gf-border); border-radius: 50%; }
+.gf-week-dots .is-met i { background: var(--gf-primary); border-color: var(--gf-primary); }
+
+.gf-lifts { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.gf-recap { display: block; width: 100%; height: auto; border: 1px solid var(--gf-border); border-radius: 16px; }

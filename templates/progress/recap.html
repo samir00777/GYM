@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ recap.month|date:"F Y" }} recap · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/progress.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Monthly recap" %}
+  {% include "progress/_tabs.html" %}
+  <div class="gf-section-head">
+    <h2>{{ recap.month|date:"F Y" }}</h2>
+    <nav class="gf-chips" aria-label="Month"><a class="gf-chip" href="?month={{ previous_month|date:'Y-m' }}">Previous month</a>{% if next_month %}<a class="gf-chip" href="?month={{ next_month|date:'Y-m' }}">Next month</a>{% endif %}</nav>
+  </div>
+  {% if is_empty %}
+  {% url 'workouts:history' as history_url %}
+  {% include "components/empty_state.html" with text="No workouts or visits in this month." url=history_url action="Go to workouts" %}
+  {% else %}
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <canvas id="recap-card" class="gf-recap" width="1080" height="1300" role="img" aria-label="Recap card for {{ recap.month|date:'F Y' }}. The same numbers are listed on this page."></canvas>
+      {{ card|json_script:"recap-data" }}
+      <div class="gf-actions"><button class="btn btn-primary" type="button" id="recap-download">Download image</button><button class="btn btn-outline-light" type="button" id="recap-share" hidden>Share image</button></div>
+    </div>
+    <div class="col-lg-7">
+      <section class="gf-card gf-pad gf-static">
+        <h2>The numbers</h2>
+        <ul class="gf-list">
+          <li><span class="gf-muted">Workouts</span><span>{{ recap.workouts }}</span></li>
+          <li><span class="gf-muted">Time training</span><span>{{ recap.minutes }} minutes</span></li>
+          <li><span class="gf-muted">Kilos lifted</span><span>{{ recap.volume_kg|floatformat:"0g" }} kg</span></li>
+          <li><span class="gf-muted">Record sets</span><span>{{ recap.records }}</span></li>
+          <li><span class="gf-muted">Gym visits</span><span>{{ recap.visits }}</span></li>
+          <li><span class="gf-muted">Longest run of active days</span><span>{{ recap.streak }} day{{ recap.streak|pluralize }}</span></li>
+          {% if recap.top_exercise %}<li><span class="gf-muted">Most logged exercise</span><span>{{ recap.top_exercise }}</span></li>{% endif %}
+        </ul>
+      </section>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}{% if not is_empty %}<script src="{% static 'js/progress-recap.js' %}"></script>{% endif %}{% endblock %}

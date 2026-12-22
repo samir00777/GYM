@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Progress · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/progress.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  <div class="gf-section-head">
+    {% include "components/page_header.html" with title="Progress" %}
+    <a class="btn btn-primary" href="{% url 'progress:measurement_create' %}">Add measurements</a>
+  </div>
+  {% include "progress/_tabs.html" %}
+  {% if measurements %}
+  <section class="gf-card gf-pad gf-static gf-numbers mb-4" aria-label="Latest numbers">
+    {% if latest %}
+    <div class="gf-figure"><strong>{{ latest.weight_kg|floatformat }}</strong><span>kg on {{ latest.date|date:"j M" }}</span></div>
+    {% if latest.bmi %}<div class="gf-figure"><strong>{{ latest.bmi }}</strong><span>BMI</span></div>{% endif %}
+    {% endif %}
+    {% if weights|length > 1 %}<div class="gf-figure"><strong>{% if change > 0 %}+{% endif %}{{ change|floatformat }}</strong><span>kg in this period</span></div>{% endif %}
+  </section>
+  <nav class="gf-chips mb-3" aria-label="Period">{% for value, label in ranges %}<a class="gf-chip{% if value == days %} is-active{% endif %}" href="?days={{ value }}"{% if value == days %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+  <section class="gf-card gf-pad gf-static mb-4">
+    <h2>Weight</h2>
+    {% if weights|length > 1 %}
+    <div class="gf-chart"><canvas data-chart="weight-data" data-unit="kg" data-label="Weight" role="img" aria-label="Weight in kg over time with its 7-day average. The numbers are in the table below."></canvas></div>
+    {{ chart_data.weight|json_script:"weight-data" }}
+    {% else %}<p class="gf-muted mb-0">Add your weight on at least two days in this period to see a chart.</p>{% endif %}
+  </section>
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6"><section class="gf-card gf-pad gf-static h-100">
+      <h2>Waist</h2>
+      {% if waist|length > 1 %}<div class="gf-chart is-small"><canvas data-chart="waist-data" data-unit="cm" data-label="Waist" role="img" aria-label="Waist in cm over time. The numbers are in the table below."></canvas></div>{{ chart_data.waist|json_script:"waist-data" }}
+      {% else %}<p class="gf-muted mb-0">Measure your waist on at least two days in this period to see a chart.</p>{% endif %}
+    </section></div>
+    <div class="col-lg-6"><section class="gf-card gf-pad gf-static h-100">
+      <h2>Body fat</h2>
+      {% if body_fat|length > 1 %}<div class="gf-chart is-small"><canvas data-chart="fat-data" data-unit="%" data-label="Body fat" role="img" aria-label="Body fat in percent over time. The numbers are in the table below."></canvas></div>{{ chart_data.body_fat|json_script:"fat-data" }}
+      {% else %}<p class="gf-muted mb-0">Add your body fat on at least two days in this period to see a chart.</p>{% endif %}
+    </section></div>
+  </div>
+  <section class="mb-4" aria-labelledby="latest">
+    <h2 id="latest" class="mb-3">Latest measurements</h2>
+    <div class="gf-table-wrap"><table class="gf-table">
+      <thead><tr><th scope="col">Date</th><th scope="col" class="num">Weight (kg)</th><th scope="col" class="num">Body fat (%)</th><th scope="col" class="num">Chest (cm)</th><th scope="col" class="num">Waist (cm)</th><th scope="col" class="num">Hips (cm)</th><th scope="col" class="num">Arm (cm)</th><th scope="col" class="num">Thigh (cm)</th></tr></thead>
+      <tbody>{% for row in measurements %}<tr><td class="text-nowrap">{{ row.date|date:"j M Y" }}</td><td class="num">{{ row.weight_kg|default_if_none:"-" }}</td><td class="num">{{ row.body_fat_percent|default_if_none:"-" }}</td><td class="num">{{ row.chest_cm|default_if_none:"-" }}</td><td class="num">{{ row.waist_cm|default_if_none:"-" }}</td><td class="num">{{ row.hips_cm|default_if_none:"-" }}</td><td class="num">{{ row.arm_cm|default_if_none:"-" }}</td><td class="num">{{ row.thigh_cm|default_if_none:"-" }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% else %}
+  {% url 'progress:measurement_create' as add_url %}
+  {% include "components/empty_state.html" with text="No measurements yet. Add your weight or a tape measure to start your charts." url=add_url action="Add measurements" %}
+  {% endif %}
+  <section class="gf-card gf-pad gf-static">
+    <div class="gf-section-head"><h2>Habits this week</h2><a href="{% url 'progress:habits' %}">Open habits</a></div>
+    {% if habits %}<ul class="gf-list">{% for row in habits %}<li><span>{{ row.habit.name }}</span><span class="gf-muted">{{ row.percent }}% of days</span><div class="gf-bar w-100" aria-hidden="true"><i style="width: {{ row.percent }}%"></i></div></li>{% endfor %}</ul>
+    {% else %}<p class="gf-muted mb-0">You are not tracking any habits yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block extra_js %}{% if weights|length > 1 or waist|length > 1 or body_fat|length > 1 %}<script src="{% static 'vendor/chart.umd.min.js' %}"></script><script src="{% static 'js/progress-charts.js' %}"></script>{% endif %}{% endblock %}

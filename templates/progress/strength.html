@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Strength level · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/progress.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Strength level" text="Where your best lifts stand for your bodyweight. These numbers are approximate guides, not a test or a medical standard." %}
+  {% include "progress/_tabs.html" %}
+  {% if not member.weight_kg %}
+  {% url 'progress:measurement_create' as add_url %}
+  {% include "components/empty_state.html" with text="Add your weight first. The guides depend on it." url=add_url action="Add measurements" %}
+  {% elif not gender %}
+  <section class="gf-card gf-pad gf-static text-center">
+    <h2>Pick a table</h2>
+    <p class="gf-muted">The guides come in two tables. Your profile does not name one, so choose which to compare with.</p>
+    <div class="gf-actions justify-content-center"><a class="btn btn-outline-light" href="?table=F">Women's table</a><a class="btn btn-outline-light" href="?table=M">Men's table</a></div>
+  </section>
+  {% elif not lifts %}
+  {% include "components/empty_state.html" with text="The strength guides have not been set up yet. Please ask the front desk." %}
+  {% else %}
+  <p class="gf-muted">For a bodyweight of {{ member.weight_kg|floatformat }} kg, {% if gender == "F" %}women's{% else %}men's{% endif %} table. <a href="?table={% if gender == 'F' %}M{% else %}F{% endif %}">Use the {% if gender == "F" %}men's{% else %}women's{% endif %} table</a></p>
+  <div class="gf-grid gf-lifts">
+    {% for lift in lifts %}
+    <section class="gf-card gf-pad gf-static">
+      <h2><a class="text-reset text-decoration-none" href="{{ lift.exercise.get_absolute_url }}">{{ lift.exercise.name }}</a></h2>
+      {% if lift.one_rep_max %}
+      <div class="gf-figure mb-3"><strong>{{ lift.level }}</strong><span>Estimated one-rep max {{ lift.one_rep_max|floatformat:1 }} kg</span></div>
+      <div class="gf-bar mb-2" role="img" aria-label="{{ lift.percent }}% of the elite guide"><i style="width: {{ lift.percent }}%"></i></div>
+      <p class="gf-muted">{% if lift.next_level %}{{ lift.next_level }} starts at about {{ lift.next_value }} kg.{% else %}You have passed the top of this guide.{% endif %}</p>
+      {% else %}<p class="gf-muted">Log this lift with weight, up to 12 reps, to see your level.</p>{% endif %}
+      <ul class="gf-list">{% for step in lift.steps %}<li><span>{{ step.name }}{% if step.reached %} <span class="gf-chip is-ok">Reached</span>{% endif %}</span><span class="gf-muted">about {{ step.value }} kg</span></li>{% endfor %}</ul>
+    </section>
+    {% endfor %}
+  </div>
+  <p class="gf-help mt-4">The guides are rough multiples of bodyweight for adults who train. Age, height and training history all matter. Your one-rep max is estimated from your logged sets. Do not test a true maximum without a spotter.</p>
+  {% endif %}
+</div>
+{% endblock %}

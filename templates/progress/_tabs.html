@@ -1,0 +1,8 @@
+{% load gainz_tags %}<nav class="gf-tabs" aria-label="Progress">
+  <a class="{% active_link 'progress:dashboard' %}" href="{% url 'progress:dashboard' %}">Overview</a>
+  <a class="{% active_link 'progress:photo_compare' %}" href="{% url 'progress:photo_compare' %}">Photos</a>
+  <a class="{% active_link 'progress:habits' %}" href="{% url 'progress:habits' %}">Habits</a>
+  <a class="{% active_link 'progress:strength' %}" href="{% url 'progress:strength' %}">Strength level</a>
+  <a class="{% active_link 'progress:recap' %}" href="{% url 'progress:recap' %}">Monthly recap</a>
+  <a class="{% active_link 'progress:wearable_import' %}" href="{% url 'progress:wearable_import' %}">Import</a>
+</nav>
