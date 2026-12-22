@@ -1,0 +1,255 @@
+import json
+from datetime import timedelta
+
+from django.core import mail
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from apps.core.testing import make_branch, make_member, make_trainer, make_user
+from apps.enquiries.models import Enquiry, FollowUp, TrialPass
+
+
+class EnquiriesViewTests(TestCase):
+    def setUp(self):
+        self.branch = make_branch(name="Powai")
+        self.desk = make_user("FRONT_DESK", home_branch=self.branch)
+        self.manager = make_user("BRANCH_MANAGER", home_branch=self.branch)
+        self.data = {
+            "name": "Asha",
+            "phone": "98765 43210",
+            "email": "asha@example.com",
+            "branch": self.branch.pk,
+            "interest": "MEMBERSHIP",
+            "preferred_time": "MORNING",
+            "source": "WEBSITE",
+        }
+
+    def url(self, name, *args):
+        return reverse(f"enquiries:{name}", args=args)
+
+    def lead(self, **fields):
+        defaults = {
+            "name": "Asha",
+            "phone": "9876543210",
+            "branch": self.branch,
+            "assigned_to": self.desk,
+        }
+        return Enquiry.objects.create(**{**defaults, **fields})
+
+    # Public forms
+
+    def test_enquiry_form_fills_in_what_the_link_says(self):
+        response = self.client.get(
+            self.url("create"),
+            {
+                "branch": self.branch.slug,
+                "source": "instagram",
+                "interest": "CLASSES",
+            },
+        )
+        self.assertEqual(
+            response.context["form"].initial,
+            {"branch": self.branch, "source": "INSTAGRAM", "interest": "CLASSES"},
+        )
+        self.assertContains(response, "<h1", count=1)
+
+    def test_enquiry_is_saved_and_thanked(self):
+        response = self.client.post(
+            self.url("create") + "?utm_source=newsletter", self.data, follow=True
+        )
+        self.assertContains(response, "We got your enquiry")
+        self.assertContains(response, "in the morning")
+        lead = Enquiry.objects.get()
+        self.assertEqual(
+            (lead.phone, lead.utm_source, lead.ip_address, lead.assigned_to),
+            ("9876543210", "newsletter", "127.0.0.1", self.desk),
+        )
+
+    def test_bad_enquiry_saves_nothing(self):
+        for changes in ({"phone": "123"}, {"website": "x"}, {"branch": ""}):
+            response = self.client.post(self.url("create"), {**self.data, **changes})
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.context["form"].errors)
+        self.assertFalse(Enquiry.objects.exists())
+
+    def test_sixth_enquiry_within_an_hour_is_refused(self):
+        for _ in range(5):
+            self.assertEqual(
+                self.client.post(self.url("create"), self.data).status_code, 302
+            )
+        response = self.client.post(self.url("create"), self.data)
+        self.assertContains(response, "Try again in an hour", status_code=429)
+        self.assertEqual(Enquiry.objects.count(), 5)
+        Enquiry.objects.update(created_at=timezone.now() - timedelta(hours=2))
+        self.assertEqual(
+            self.client.post(self.url("create"), self.data).status_code, 302
+        )
+
+    def test_thanks_page_without_an_enquiry(self):
+        self.lead()
+        response = self.client.get(self.url("thanks"))
+        self.assertContains(response, "Talk to us")
+        self.assertNotContains(response, "9876543210")
+
+    def test_trial_pass_request(self):
+        data = {**self.data, "valid_on": timezone.localdate()}
+        self.assertContains(self.client.get(self.url("trial")), "Free trial pass")
+        response = self.client.post(self.url("trial"), data, follow=True)
+        trial = TrialPass.objects.get()
+        self.assertContains(response, trial.code)
+        self.assertEqual(len(mail.outbox), 1)
+        response = self.client.post(self.url("trial"), data)
+        self.assertContains(response, "already has a trial pass")
+
+    def test_trial_page_shows_no_details_of_an_older_enquiry(self):
+        self.lead(name="Private Person", email="private@example.com")
+        data = {**self.data, "name": "Ravi", "valid_on": timezone.localdate()}
+        response = self.client.post(self.url("trial"), data, follow=True)
+        self.assertContains(response, "Trial pass for Ravi")
+        self.assertNotContains(response, "Private Person")
+        self.assertNotContains(response, "private@example.com")
+
+    def test_member_details_are_filled_in(self):
+        member = make_member(self.branch)
+        self.client.force_login(member.user)
+        initial = self.client.get(self.url("trial")).context["form"].initial
+        self.assertEqual(initial["email"], member.user.email)
+
+    def test_trainers_cannot_send_the_forms(self):
+        self.client.force_login(make_trainer(self.branch).user)
+        for name in ("create", "trial"):
+            self.assertEqual(self.client.get(self.url(name)).status_code, 403)
+
+    def test_front_desk_adds_a_walk_in_without_the_rate_limit(self):
+        self.client.force_login(self.desk)
+        for _ in range(6):
+            response = self.client.post(
+                self.url("create"), {**self.data, "source": "WALK_IN"}
+            )
+            self.assertRedirects(response, self.url("pipeline"))
+        self.assertEqual(
+            Enquiry.objects.filter(
+                source="WALK_IN", assigned_to=self.desk, ip_address=None
+            ).count(),
+            6,
+        )
+
+    # Access to the leads
+
+    def test_lead_pages_are_for_staff(self):
+        lead = self.lead()
+        pages = [
+            self.url("pipeline"),
+            self.url("lead_detail", lead.pk),
+            self.url("follow_up", lead.pk),
+        ]
+        for page in pages:
+            self.assertRedirects(
+                self.client.get(page),
+                f"{reverse('accounts:login')}?next={page}",
+                fetch_redirect_response=False,
+            )
+        for user in (make_member().user, make_trainer(self.branch).user):
+            self.client.force_login(user)
+            for page in pages:
+                self.assertEqual(self.client.get(page).status_code, 403)
+
+    def test_leads_of_others_are_404(self):
+        self.client.force_login(self.desk)
+        elsewhere = self.lead(branch=make_branch())
+        colleague = self.lead(assigned_to=self.manager)
+        for lead in (elsewhere, colleague):
+            for name in ("lead_detail", "follow_up"):
+                response = self.client.get(self.url(name, lead.pk))
+                self.assertEqual(response.status_code, 404)
+            response = self.client.post(self.url("status", lead.pk), {"status": "LOST"})
+            self.assertEqual(response.status_code, 404)
+        self.client.force_login(self.manager)
+        response = self.client.get(self.url("lead_detail", colleague.pk))
+        self.assertEqual(response.status_code, 200)
+
+    # Board
+
+    def test_board_without_leads(self):
+        self.client.force_login(self.desk)
+        self.assertContains(self.client.get(self.url("pipeline")), "No leads here")
+
+    def test_board_shows_leads_by_step(self):
+        lead = self.lead(status="CONTACTED")
+        FollowUp.objects.create(
+            enquiry=lead,
+            notes="x",
+            next_follow_up_at=timezone.now() - timedelta(hours=1),
+        )
+        self.lead(name="Hidden", branch=make_branch())
+        self.client.force_login(self.manager)
+        response = self.client.get(self.url("pipeline"))
+        self.assertContains(response, "Call due")
+        self.assertNotContains(response, "Hidden")
+        self.assertContains(response, "<h1", count=1)
+        totals = {c["status"]: c["total"] for c in response.context["columns"]}
+        self.assertEqual((totals["CONTACTED"], totals["NEW"]), (1, 0))
+
+    def test_status_filter_gives_pages(self):
+        for _ in range(13):
+            self.lead()
+        self.client.force_login(self.desk)
+        response = self.client.get(self.url("pipeline"), {"status": "NEW", "q": "ash"})
+        self.assertEqual(len(response.context["leads"]), 12)
+        response = self.client.get(self.url("pipeline"), {"status": "LOST"})
+        self.assertContains(response, "No leads here")
+
+    def test_moving_a_card(self):
+        lead = self.lead()
+        self.client.force_login(self.desk)
+        url = self.url("status", lead.pk)
+        response = self.client.post(
+            url, {"status": "TRIAL"}, headers={"HX-Request": "true"}
+        )
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(
+            json.loads(response["HX-Trigger"]), {"gainz:toast": "Asha moved to Trial."}
+        )
+        self.assertRedirects(
+            self.client.post(url, {"status": "LOST"}),
+            self.url("lead_detail", lead.pk),
+        )
+        self.assertEqual(self.client.post(url, {"status": "X"}).status_code, 400)
+        self.assertEqual(self.client.get(url).status_code, 405)
+        lead.refresh_from_db()
+        self.assertEqual(lead.status, "LOST")
+
+    # Lead page
+
+    def test_follow_up_marks_the_lead_as_contacted(self):
+        lead = self.lead()
+        self.client.force_login(self.desk)
+        page = self.url("lead_detail", lead.pk)
+        self.assertContains(self.client.get(page), "Nobody has contacted")
+        url = self.url("follow_up", lead.pk)
+        self.assertContains(self.client.get(url), "Log a follow-up")
+        response = self.client.post(url, {"channel": "CALL", "notes": ""})
+        self.assertContains(response, "required")
+        response = self.client.post(url, {"channel": "CALL", "notes": "Will visit"})
+        self.assertRedirects(response, page)
+        lead.refresh_from_db()
+        self.assertEqual(lead.status, "CONTACTED")
+        self.assertEqual(lead.follow_ups.get().staff, self.desk)
+        self.assertContains(self.client.get(page), "Will visit")
+
+    def test_only_managers_hand_a_lead_over(self):
+        lead = self.lead()
+        page = self.url("lead_detail", lead.pk)
+        colleague = make_user("FRONT_DESK", home_branch=self.branch)
+        outsider = make_user("FRONT_DESK", home_branch=make_branch())
+        self.client.force_login(self.desk)
+        response = self.client.post(page, {"assigned_to": colleague.pk})
+        self.assertEqual(response.status_code, 403)
+        self.client.force_login(self.manager)
+        self.client.post(page, {"assigned_to": outsider.pk})
+        lead.refresh_from_db()
+        self.assertEqual(lead.assigned_to, self.desk)
+        self.client.post(page, {"assigned_to": colleague.pk})
+        lead.refresh_from_db()
+        self.assertEqual(lead.assigned_to, colleague)

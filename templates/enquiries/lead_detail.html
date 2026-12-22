@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static gainz_tags %}
+{% block title %}{{ lead.name }} · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title=lead.name %}
+  {% include "enquiries/_tabs.html" %}
+  <div class="gf-two">
+    <div>
+      <section class="gf-card gf-pad gf-static">
+        <div class="gf-chips mb-3">
+          <span class="gf-chip is-active">{{ lead.get_status_display }}</span>
+          {% if lead.phone %}<a class="gf-chip" href="tel:+91{{ lead.phone }}">Call {{ lead.phone }}</a><a class="gf-chip" href="{{ lead.phone|whatsapp }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+          {% if lead.email %}<a class="gf-chip" href="mailto:{{ lead.email }}">Email</a>{% endif %}
+        </div>
+        <dl class="gf-facts">
+          <dt>Interested in</dt><dd>{{ lead.get_interest_display }}</dd>
+          <dt>Best time</dt><dd>{{ lead.get_preferred_time_display }}</dd>
+          <dt>Branch</dt><dd>{{ lead.branch }}</dd>
+          <dt>Email</dt><dd>{{ lead.email|default:"Not given" }}</dd>
+          <dt>Came from</dt><dd>{{ lead.get_source_display }}{% if lead.utm_source %} ({{ lead.utm_source }}){% endif %}</dd>
+          <dt>Received</dt><dd>{{ lead.created_at|date:"j F Y, g:i a" }}</dd>
+          <dt>With</dt><dd>{{ lead.assigned_to|default_if_none:"Nobody" }}</dd>
+          {% if lead.message %}<dt>Message</dt><dd>{{ lead.message|linebreaksbr }}</dd>{% endif %}
+        </dl>
+      </section>
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">Follow-ups</h2>
+        {% if follow_ups %}
+        <ul class="gf-news">
+          {% for item in follow_ups %}
+          <li><strong>{{ item.get_channel_display }}</strong><p>{{ item.notes|linebreaksbr }}</p><small class="gf-muted">{{ item.staff|default_if_none:"Former staff" }}, {{ item.created_at|date:"j M Y, g:i a" }}{% if item.next_follow_up_at %}<br>Next follow-up {{ item.next_follow_up_at|date:"j M, g:i a" }}{% endif %}</small></li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="gf-muted mb-0">Nobody has contacted this person yet.</p>{% endif %}
+      </section>
+    </div>
+    <div>
+      <form class="gf-form gf-card gf-pad gf-static" method="post" action="{% url 'enquiries:follow_up' lead.pk %}" novalidate>
+        {% csrf_token %}
+        <h2 class="mb-3">Log a follow-up</h2>
+        {{ follow_up_form }}
+        <button class="btn btn-primary">Save follow-up</button>
+      </form>
+      <form class="gf-form gf-card gf-pad gf-static" method="post" action="{% url 'enquiries:status' lead.pk %}">
+        {% csrf_token %}
+        <h2 class="mb-3">Step</h2>
+        <div class="gf-field"><label for="lead-status">Move to</label><select id="lead-status" name="status">{% for value, label in statuses %}<option value="{{ value }}"{% if value == lead.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <button class="btn btn-outline-light">Change step</button>
+      </form>
+      {% if assign_form %}
+      <form class="gf-form gf-card gf-pad gf-static" method="post">
+        {% csrf_token %}
+        <h2 class="mb-3">Hand over</h2>
+        {{ assign_form }}
+        <button class="btn btn-outline-light">Save</button>
+      </form>
+      {% endif %}
+      {% if tours or trial %}
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">Tour and trial</h2>
+        <ul class="gf-list">
+          {% for tour in tours %}<li><span>Tour {{ tour.slot.starts_at|date:"j M, g:i a" }}<br><small class="gf-muted">{{ tour.reference_code }}</small></span><span class="gf-chip">{{ tour.get_status_display }}</span></li>{% endfor %}
+          {% if trial %}<li><span>Trial {{ trial.valid_on|date:"j M Y" }}<br><small class="gf-muted">{{ trial.code }}, {{ trial.branch }}</small></span><span class="gf-chip{% if trial.used %} is-ok{% endif %}">{% if trial.used %}Used{% else %}Not used{% endif %}</span></li>{% endif %}
+        </ul>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

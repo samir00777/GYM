@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Thank you · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/enquiries.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow text-center">
+  {% if trial or enquiry %}{% include "components/check_mark.html" %}{% endif %}
+  {% if trial %}
+  <h1>Your pass is ready</h1>
+  <div class="gf-pass">
+    <span class="gf-muted">Trial pass for {{ sent.name }}</span>
+    <strong>{{ trial.code }}</strong>
+    <p class="mb-0 mt-2">{{ trial.valid_on|date:"l, j F Y" }}<br><a href="{{ trial.branch.get_absolute_url }}">{{ trial.branch }}</a></p>
+  </div>
+  <p class="gf-muted">Show this code at the front desk. We also sent it to {{ sent.email }}. Bring sports shoes, a towel and a photo ID.</p>
+  <a class="btn btn-primary" href="{% url 'classes:schedule' %}">See the class timetable</a>
+  {% elif enquiry %}
+  <h1>We got your enquiry</h1>
+  <p class="gf-muted">{{ enquiry.branch }} will call you on {{ enquiry.phone }}{% if enquiry.preferred_time != "ANY" %} in the {{ enquiry.get_preferred_time_display|lower }}{% endif %}. Want to see the gym before that?</p>
+  <div class="gf-actions justify-content-center">
+    <a class="btn btn-primary" href="{% url 'tours:list' %}?branch={{ enquiry.branch.slug }}">Book a tour</a>
+    <a class="btn btn-outline-light" href="{% url 'billing:plans' %}">Compare plans</a>
+  </div>
+  {% else %}
+  <h1>Talk to us</h1>
+  <p class="gf-muted">Send an enquiry and the branch you choose calls you back.</p>
+  <a class="btn btn-primary" href="{% url 'enquiries:create' %}">Send an enquiry</a>
+  {% endif %}
+</div>
+{% endblock %}

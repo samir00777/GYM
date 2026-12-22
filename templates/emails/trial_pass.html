@@ -1,0 +1,9 @@
+{% extends "emails/base.html" %}
+{% block body %}
+<p>Hi {{ name }},</p>
+<p>Your free trial pass is ready.</p>
+<p style="padding:16px;border:2px dashed #5B6775;border-radius:12px;text-align:center;font-size:22px"><strong>{{ trial.code }}</strong></p>
+<p><strong>{{ trial.valid_on|date:"l, j F Y" }}</strong><br>{{ branch }}, {{ branch.address }}</p>
+<p>Show the code at the front desk. Bring sports shoes, a towel and a photo ID.</p>
+{% if branch.phone %}<p>Can't make it? Call {{ branch.phone }}.</p>{% endif %}
+{% endblock %}

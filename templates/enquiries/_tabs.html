@@ -1,0 +1,6 @@
+{% load gainz_tags %}<nav class="gf-tabs" aria-label="Front desk">
+  <a class="{% active_link 'members:list' 'members:staff_detail' %}" href="{% url 'members:list' %}">Members</a>
+  <a class="{% active_link 'enquiries:pipeline' 'enquiries:lead_detail' 'enquiries:follow_up' %}" href="{% url 'enquiries:pipeline' %}">Leads</a>
+  <a class="{% active_link 'enquiries:create' %}" href="{% url 'enquiries:create' %}?source=WALK_IN">Add a walk-in</a>
+  <a class="{% active_link 'tours:manage' 'tours:slot_create' %}" href="{% url 'tours:manage' %}">Tours</a>
+</nav>

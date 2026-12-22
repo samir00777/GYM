@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{% if is_walk_in %}Add a walk-in{% else %}Ask about joining{% endif %} · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Ask {{ SITE_NAME }} about membership, classes or personal training. The branch you choose calls you back.{% endblock %}
+{% block content %}
+<div class="container gf-page{% if not is_walk_in %} gf-narrow{% endif %}">
+  {% if is_walk_in %}
+  {% include "components/page_header.html" with title="Add a walk-in" text="Write down who came in. The lead appears on the board." %}
+  {% include "enquiries/_tabs.html" %}
+  {% else %}
+  {% include "components/page_header.html" with title="Ask about joining" text="Leave your number and the branch calls you at the time you pick." %}
+  {% endif %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+    {% csrf_token %}
+    {% include "enquiries/_form_fields.html" %}
+    <div class="gf-actions"><button class="btn btn-primary">{% if is_walk_in %}Save lead{% else %}Send enquiry{% endif %}</button></div>
+  </form>
+  {% if not is_walk_in %}
+  <p class="gf-muted mt-4">Rather see the gym first? <a href="{% url 'tours:list' %}">Book a tour</a> or <a href="{% url 'enquiries:trial' %}">get a free trial pass</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

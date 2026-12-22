@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static gainz_tags %}
+{% block title %}Leads · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/enquiries.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Leads" text="Drag a card to the next step, or pick the step in its list." %}
+  {% include "enquiries/_tabs.html" %}
+  <form class="gf-form gf-filters gf-card gf-static" method="get" role="search">
+    {{ filter_form }}
+    <div class="gf-field"><button class="btn btn-outline-light w-100">Apply</button></div>
+  </form>
+
+  {% if is_board and total %}
+  <div class="gf-funnel" aria-label="Conversion by step">
+    {% for step in funnel %}<div class="gf-card gf-pad gf-static gf-figure"><strong>{{ step.count }}</strong><span>{{ step.label }}{% if not forloop.first %}, {{ step.percent }}%{% endif %}</span></div>{% endfor %}
+  </div>
+  <div class="gf-board" id="lead-board" data-csrf="{{ csrf_token }}" tabindex="0" aria-label="Lead board, scrolls sideways">
+    {% for column in columns %}
+    <section class="gf-column" aria-labelledby="col-{{ column.status }}">
+      <div class="gf-column-head"><h2 id="col-{{ column.status }}">{{ column.label }}</h2><span data-total data-hidden="{{ column.hidden }}">{{ column.total }}</span></div>
+      <ul data-column="{{ column.status }}">
+        {% for lead in column.leads %}
+        <li class="gf-lead" data-url="{% url 'enquiries:status' lead.pk %}">
+          {% include "enquiries/_lead.html" %}
+          <select data-move aria-label="Move {{ lead.name }} to">{% for value, label in statuses %}<option value="{{ value }}"{% if value == lead.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="gf-muted mb-0" data-empty{% if column.leads %} hidden{% endif %}>Nobody here.</p>
+      {% if column.hidden %}<a href="{% query_string status=column.status %}">See all {{ column.total }}</a>{% endif %}
+    </section>
+    {% endfor %}
+  </div>
+  {% elif not is_board and leads %}
+  <div class="gf-grid">{% for lead in leads %}<article class="gf-card gf-pad gf-static">{% include "enquiries/_lead.html" %}</article>{% endfor %}</div>
+  {% include "components/pagination.html" %}
+  {% else %}
+  {% url 'enquiries:create' as create_url %}
+  {% include "components/empty_state.html" with text="No leads here. New enquiries, tour bookings and trial passes show up by themselves." url=create_url action="Add a walk-in" %}
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}{% if is_board and total %}<script src="{% static 'vendor/sortable.min.js' %}"></script><script src="{% static 'js/enquiries-pipeline.js' %}"></script>{% endif %}{% endblock %}

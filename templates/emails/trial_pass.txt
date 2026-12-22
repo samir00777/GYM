@@ -1,0 +1,14 @@
+{% autoescape off %}Hi {{ name }},
+
+Your free trial pass for {{ SITE_NAME }} is ready.
+
+Code: {{ trial.code }}
+Day: {{ trial.valid_on|date:"l, j F Y" }}
+Branch: {{ branch }}, {{ branch.address }}
+
+Show the code at the front desk. Bring sports shoes, a towel and a photo ID.
+{% if branch.phone %}
+Can't make it? Call {{ branch.phone }}.
+{% endif %}
+{{ SITE_NAME }}
+{% endautoescape %}
