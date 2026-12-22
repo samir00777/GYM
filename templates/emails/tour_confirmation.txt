@@ -1,0 +1,16 @@
+{% autoescape off %}Hi {{ booking.name }},
+
+Your gym tour is booked.
+
+When: {{ slot.starts_at|date:"l, j F Y" }}, {{ slot.starts_at|time:"g:i a" }} ({{ minutes }} minutes)
+Where: {{ branch }}, {{ branch.address }}
+Reference: {{ booking.reference_code }}
+
+The attached file adds the tour to your calendar.
+{% if booking_url %}
+Change of plans? Cancel here: {{ booking_url }}
+{% elif branch.phone %}
+Change of plans? Call {{ branch.phone }}.
+{% endif %}
+{{ SITE_NAME }}
+{% endautoescape %}

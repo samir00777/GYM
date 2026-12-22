@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Your gym tour · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/tours.css' %}">{% endblock %}
+{% block content %}
+{% with slot=booking.slot branch=booking.slot.branch %}
+<div class="container gf-page gf-narrow text-center">
+  {% if just_booked %}{% include "components/check_mark.html" %}{% endif %}
+  <h1>{% if just_booked %}Your tour is booked{% elif booking.status == "CANCELLED" %}Tour cancelled{% elif booking.status == "COMPLETED" %}Thanks for coming{% elif booking.status == "NO_SHOW" %}We missed you{% else %}Your tour{% endif %}</h1>
+  {% if just_booked %}<p class="gf-muted">We sent the details to {{ booking.email }}. You get a reminder before the tour.</p>{% endif %}
+
+  <div class="gf-card gf-pad gf-static gf-ticket">
+    <span class="gf-muted">Reference</span>
+    <strong class="gf-ticket-code mb-3">{{ booking.reference_code }}</strong>
+    <ul class="gf-list">
+      <li><span class="gf-muted">When</span><span>{{ slot.starts_at|date:"D j M Y" }}, {{ slot.starts_at|time:"g:i a" }}</span></li>
+      <li><span class="gf-muted">Where</span><a href="{{ branch.get_absolute_url }}">{{ branch }}</a></li>
+      <li><span class="gf-muted">Address</span><span>{{ branch.address }}</span></li>
+      <li><span class="gf-muted">Name</span><span>{{ booking.name }}</span></li>
+      {% if slot.guide.first_name %}<li><span class="gf-muted">Your guide</span><span>{{ slot.guide.first_name }}</span></li>{% endif %}
+      <li><span class="gf-muted">Status</span><span class="gf-chip{% if booking.status == 'CONFIRMED' or booking.status == 'COMPLETED' %} is-ok{% elif booking.status == 'CANCELLED' %} is-bad{% endif %}">{{ booking.get_status_display }}</span></li>
+    </ul>
+  </div>
+
+  <div class="gf-actions justify-content-center">
+    {% if can_cancel %}
+    <a class="btn btn-primary" href="{% url 'tours:ics' booking.reference_code %}">Add to my calendar</a>
+    <form method="post" data-confirm="Cancel this tour?">{% csrf_token %}<button class="btn btn-outline-light">Cancel the tour</button></form>
+    {% elif can_review %}
+    <a class="btn btn-primary" href="{% url 'tours:feedback' booking.reference_code %}">Give feedback</a>
+    <a class="btn btn-outline-light" href="{% url 'billing:plans' %}">Compare plans</a>
+    {% elif booking.status == "COMPLETED" %}
+    <a class="btn btn-primary" href="{% url 'billing:plans' %}">Compare plans</a>
+    <a class="btn btn-outline-light" href="{% url 'enquiries:trial' %}?branch={{ branch.slug }}">Get a free trial pass</a>
+    {% elif booking.status == "CANCELLED" or booking.status == "NO_SHOW" %}
+    <a class="btn btn-primary" href="{% url 'tours:list' %}?branch={{ branch.slug }}">Pick another time</a>
+    {% endif %}
+  </div>
+  {% if can_cancel and branch.phone %}<p class="gf-muted mt-4">Running late? Call {{ branch.phone }}.</p>{% endif %}
+</div>
+{% endwith %}
+{% endblock %}

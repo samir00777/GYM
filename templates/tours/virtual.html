@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Virtual tour · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Look around the branches of {{ SITE_NAME }} with 360 degree photos and video.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/tours.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Virtual tour" text="Look around before you visit." %}
+  {% if branches|length > 1 %}
+  <nav class="gf-chips mb-4" aria-label="Branches">
+    <a class="gf-chip{% if not branch %} is-active{% endif %}" href="{% url 'tours:virtual' %}">All branches</a>
+    {% for item in branches %}<a class="gf-chip{% if item == branch %} is-active{% endif %}" href="?branch={{ item.slug }}">{{ item }}</a>{% endfor %}
+  </nav>
+  {% endif %}
+  {% if tours %}
+  <div class="gf-grid">
+    {% for tour in tours %}
+    <article class="gf-card gf-static">
+      {% if tour.embed %}<iframe class="gf-embed" src="{{ tour.embed }}" title="{{ tour.title }}, {{ tour.branch }}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      {% elif tour.is_image %}<img class="gf-embed" src="{{ tour.media_url }}" alt="{{ tour.title }}, {{ tour.branch }}" loading="lazy">{% endif %}
+      <div class="gf-pad">
+        <h2>{{ tour.title }}</h2>
+        <p class="gf-muted">{{ tour.branch }}, {{ tour.branch.city }}</p>
+        <div class="gf-actions mt-0">
+          {% if not tour.embed %}<a class="btn btn-primary" href="{{ tour.media_url }}" target="_blank" rel="noopener">Open the 360 view</a>{% endif %}
+          <a class="btn btn-outline-light" href="{% url 'tours:list' %}?branch={{ tour.branch.slug }}">Book a visit</a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% include "components/pagination.html" %}
+  {% else %}
+  {% url 'tours:list' as list_url %}
+  {% include "components/empty_state.html" with text="There is no virtual tour here yet. Come and see the gym in person." url=list_url action="Book a tour" %}
+  {% endif %}
+</div>
+{% endblock %}

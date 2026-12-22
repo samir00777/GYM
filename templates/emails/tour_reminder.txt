@@ -1,0 +1,14 @@
+{% autoescape off %}Hi {{ booking.name }},
+
+A reminder of your gym tour.
+
+When: {{ slot.starts_at|date:"l, j F" }}, {{ slot.starts_at|time:"g:i a" }}
+Where: {{ branch }}, {{ branch.address }}
+Reference: {{ booking.reference_code }}
+{% if booking_url %}
+Can't make it? Cancel here, so someone else can come: {{ booking_url }}
+{% elif branch.phone %}
+Can't make it? Call {{ branch.phone }}.
+{% endif %}
+{{ SITE_NAME }}
+{% endautoescape %}

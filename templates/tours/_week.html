@@ -1,0 +1,31 @@
+{% load gainz_tags %}
+<p class="gf-muted">Tours at <strong>{{ branch }}</strong>, {{ branch.address }}</p>
+{% if slots %}
+<ul class="gf-days">
+  {% for day in days %}
+  <li{% if day.is_today %} class="is-today"{% endif %}>
+    <h2>{{ day.date|date:"D j M" }}{% if day.is_today %}<small>Today</small>{% endif %}</h2>
+    {% if day.slots %}
+    <div class="gf-slots">
+      {% for slot in day.slots %}
+      {% if slot.places_left > 0 %}<a class="gf-slot" href="{% url 'tours:book' slot.pk %}" aria-label="Book {{ slot.starts_at|date:'l j F, g:i a' }}, {{ slot.places_left }} place{{ slot.places_left|pluralize }} left">{{ slot.starts_at|time:"g:i a" }}<small>{{ slot.places_left }} left</small></a>
+      {% else %}<span class="gf-slot is-full" aria-disabled="true">{{ slot.starts_at|time:"g:i a" }}<small>Full</small></span>{% endif %}
+      {% endfor %}
+    </div>
+    {% else %}<span class="gf-muted">No tours</span>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% if next_free %}<p class="mt-3">These tours are full. The next free one is on <a href="{% url 'tours:book' next_free.pk %}">{{ next_free.starts_at|date:"l j F, g:i a" }}</a></p>{% endif %}
+{% elif next_free %}
+{% url 'tours:book' next_free.pk as next_url %}{% with when=next_free.starts_at|date:"l j F, g:i a" %}
+{% include "components/empty_state.html" with text="No tours in these seven days. The next free one is on "|add:when url=next_url action="Book that tour" %}
+{% endwith %}
+{% else %}
+{% url 'enquiries:create' as enquiry_url %}
+{% include "components/empty_state.html" with text="No tours are planned from this day. Send an enquiry and the branch will find a time." url=enquiry_url|add:"?branch="|add:branch.slug action="Send an enquiry" %}
+{% endif %}
+<nav class="gf-week-nav" aria-label="Other days">
+  {% if earlier %}<a class="btn btn-outline-light" href="{% url 'tours:list' %}?branch={{ branch.slug }}&amp;date={{ earlier|date:'Y-m-d' }}">Earlier days</a>{% else %}<span></span>{% endif %}
+  <a class="btn btn-outline-light" href="{% url 'tours:list' %}?branch={{ branch.slug }}&amp;date={{ later|date:'Y-m-d' }}">Later days</a>
+</nav>

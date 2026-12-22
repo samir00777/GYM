@@ -1,0 +1,8 @@
+{% autoescape off %}Hi {{ booking.name }},
+
+Thank you for visiting {{ booking.slot.branch }}. How was the tour? The form takes a minute:
+
+{{ feedback_url }}
+
+{{ SITE_NAME }}
+{% endautoescape %}

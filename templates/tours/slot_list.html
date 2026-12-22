@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Book a gym tour · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Pick a branch, a day and a time, and a member of staff shows you around {{ SITE_NAME }}. Free, about half an hour.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/tours.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Book a gym tour" text="Someone from the branch shows you around for half an hour and answers your questions. It is free." %}
+  {% if branch %}
+  <form class="gf-form gf-filters gf-card gf-static" method="get" action="{% url 'tours:list' %}" hx-get="{% url 'tours:list' %}" hx-target="#tour-week" hx-push-url="true" hx-trigger="change, submit">
+    {{ filter_form }}
+    <noscript><button class="btn btn-primary mb-3">Show times</button></noscript>
+  </form>
+  <div id="tour-week" class="gf-swap" aria-live="polite">{% include "tours/_week.html" %}</div>
+  {% else %}
+  {% url 'enquiries:create' as enquiry_url %}
+  {% include "components/empty_state.html" with text="No branch takes tour bookings yet. Send an enquiry and we will call you." url=enquiry_url action="Send an enquiry" %}
+  {% endif %}
+  <p class="gf-muted mt-4">Can't come by? <a href="{% url 'tours:virtual' %}">Take a virtual tour</a>.</p>
+</div>
+{% endblock %}

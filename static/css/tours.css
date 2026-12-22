@@ -1,0 +1,21 @@
+/* Tour calendar: one column a day on wide screens, stacked days on phones */
+.gf-days { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.gf-days > li { min-width: 0; padding: .875rem; border: 1px solid var(--gf-border); border-radius: 16px; background: var(--gf-surface); }
+.gf-days > .is-today { border-color: var(--gf-text-muted); }
+.gf-days h2 { margin: 0 0 .75rem; font-size: 1.375rem; }
+.gf-days h2 small { display: block; font-family: var(--gf-font-body); font-size: .8125rem; letter-spacing: 0; text-transform: none; line-height: 1.5; color: var(--gf-text-muted); }
+.gf-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .5rem; }
+.gf-slot { display: block; padding: .5rem; border: 1px solid var(--gf-border); border-radius: 12px; background: var(--gf-surface-2); color: var(--gf-text); font-weight: 600; text-align: center; text-decoration: none; font-variant-numeric: tabular-nums; }
+.gf-slot small { display: block; font-weight: 400; color: var(--gf-text-muted); }
+a.gf-slot:hover { border-color: var(--gf-primary); background: var(--gf-primary); color: var(--gf-on-primary); }
+a.gf-slot:hover small { color: inherit; }
+.gf-slot.is-full { background: none; color: var(--gf-text-muted); text-decoration: line-through; cursor: not-allowed; }
+.gf-slot.is-full small { text-decoration: none; display: inline-block; width: 100%; }
+@media (min-width: 992px) { .gf-days { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.gf-week-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; margin-top: 1.25rem; }
+
+.gf-ticket { max-width: 480px; margin: 1.5rem auto; text-align: left; }
+.gf-ticket-code { display: block; font-family: var(--gf-font-head); font-weight: 400; font-size: 2rem; letter-spacing: 1px; line-height: 1.1; overflow-wrap: anywhere; }
+.gf-embed { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 15px 15px 0 0; object-fit: cover; background: var(--gf-surface-2); }
+.gf-booking { display: block !important; }
+.gf-booking .gf-inline > * { flex: 0 0 auto; min-height: 38px; }

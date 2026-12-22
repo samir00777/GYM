@@ -78,6 +78,8 @@ class TourBooking(TimeStampedModel):
         max_length=10, choices=Status.choices, default=Status.BOOKED
     )
     notes = models.TextField(max_length=500, blank=True)
+    day_reminder_sent = models.BooleanField(default=False, editable=False)
+    hours_reminder_sent = models.BooleanField(default=False, editable=False)
 
     class Meta:
         ordering = ["-slot__starts_at"]

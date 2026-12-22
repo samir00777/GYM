@@ -1,0 +1,6 @@
+{% extends "emails/base.html" %}
+{% block body %}
+<p>Hi {{ booking.name }},</p>
+<p>Thank you for visiting {{ booking.slot.branch }}. How was the tour?</p>
+<p><a href="{{ feedback_url }}">Give feedback</a>. It takes a minute.</p>
+{% endblock %}

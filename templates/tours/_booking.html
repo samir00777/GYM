@@ -1,0 +1,24 @@
+<li class="gf-booking gf-swap" id="booking-{{ booking.pk }}">
+  <div class="d-flex flex-wrap justify-content-between gap-2">
+    <div>
+      <strong>{% if booking.enquiry_id %}<a href="{% url 'enquiries:lead_detail' booking.enquiry_id %}">{{ booking.name }}</a>{% else %}{{ booking.name }}{% endif %}</strong>
+      <small class="gf-muted d-block">{{ booking.reference_code }}{% if booking.phone %}, <a href="tel:+91{{ booking.phone }}">{{ booking.phone }}</a>{% endif %}</small>
+      {% if booking.notes %}<p class="mb-0">{{ booking.notes }}</p>{% endif %}
+      {% if booking.feedback %}<p class="mb-0 gf-muted">Feedback: {{ booking.feedback.rating }} of 5, {{ booking.feedback.likely_to_join }} of 10 likely to join.{% if booking.feedback.liked %} Liked: {{ booking.feedback.liked }}.{% endif %}{% if booking.feedback.concerns %} Concerns: {{ booking.feedback.concerns }}.{% endif %}</p>{% endif %}
+    </div>
+    <div><span class="gf-chip{% if booking.status == 'COMPLETED' or booking.status == 'CONFIRMED' %} is-ok{% elif booking.status == 'NO_SHOW' or booking.status == 'CANCELLED' %} is-bad{% endif %}">{{ booking.get_status_display }}</span></div>
+  </div>
+  {% if error %}<p class="errorlist mb-0" role="alert">{{ error }}</p>{% endif %}
+  {% if booking.status != "CANCELLED" %}
+  <form class="gf-inline mt-2" method="post" action="{% url 'tours:status' booking.pk %}" hx-post="{% url 'tours:status' booking.pk %}" hx-target="#booking-{{ booking.pk }}" hx-swap="outerHTML">
+    {% csrf_token %}
+    {% if slot.starts_at <= now %}
+    {% if booking.status != "COMPLETED" %}<button class="btn btn-sm btn-primary" name="status" value="COMPLETED">Completed</button>{% endif %}
+    {% if booking.status != "NO_SHOW" %}<button class="btn btn-sm btn-outline-light" name="status" value="NO_SHOW">No-show</button>{% endif %}
+    {% else %}
+    {% if booking.status == "BOOKED" %}<button class="btn btn-sm btn-primary" name="status" value="CONFIRMED">Confirm</button>{% endif %}
+    <button class="btn btn-sm btn-outline-light" name="status" value="CANCELLED">Cancel booking</button>
+    {% endif %}
+  </form>
+  {% endif %}
+</li>
