@@ -1,4 +1,4 @@
-{% load i18n gainz_tags %}{% get_current_language as LANGUAGE_CODE %}{% get_available_languages as LANGUAGES %}
+{% load i18n gainz_tags %}
 <footer class="gf-footer">
   <div class="container">
     <div class="row gy-4">
@@ -46,10 +46,6 @@
       {% if site.facebook %}<a href="{{ site.facebook }}" rel="noopener">Facebook</a>{% endif %}
       {% if site.youtube %}<a href="{{ site.youtube }}" rel="noopener">YouTube</a>{% endif %}
       <button class="btn btn-sm btn-outline-light" type="button" id="install-app" hidden>{% translate "Install the app" %}</button>
-      <form method="post" action="{% url 'set_language' %}" class="ms-lg-auto">
-        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-        {% for code, name in LANGUAGES %}<button class="btn btn-sm {% if code == LANGUAGE_CODE %}btn-outline-light{% else %}btn-link{% endif %}" name="language" value="{{ code }}" lang="{{ code }}"{% if code == LANGUAGE_CODE %} aria-current="true"{% endif %}>{{ name }}</button>{% endfor %}
-      </form>
     </div>
   </div>
 </footer>

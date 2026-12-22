@@ -1,0 +1,391 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GainzFit\n"
+"Language: hi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: base.html
+msgid "Your gym, all in one place"
+msgstr "आपका जिम, सब कुछ एक जगह"
+
+#: base.html
+msgid "Skip to content"
+msgstr "सीधे सामग्री पर जाएँ"
+
+#: base.html
+#, python-format
+msgid ""
+"%(SITE_NAME)s brings your gym membership, classes, coaching, workouts and "
+"nutrition into one place."
+msgstr ""
+"%(SITE_NAME)s में आपकी जिम सदस्यता, क्लास, कोचिंग, वर्कआउट और खानपान सब एक "
+"जगह हैं।"
+
+#: home.html
+msgid "Train hard. Track every rep."
+msgstr "जमकर ट्रेनिंग करें। हर रेप गिनें।"
+
+#: home.html
+msgctxt "hero"
+msgid "Train"
+msgstr "जमकर"
+
+#: home.html
+msgctxt "hero"
+msgid "hard."
+msgstr "ट्रेनिंग करें।"
+
+#: home.html
+msgctxt "hero"
+msgid "Track"
+msgstr "हर"
+
+#: home.html
+msgctxt "hero"
+msgid "every"
+msgstr "रेप"
+
+#: home.html
+msgctxt "hero"
+msgid "rep."
+msgstr "गिनें।"
+
+#: home.html
+msgid "Start free trial"
+msgstr "फ्री ट्रायल शुरू करें"
+
+#: home.html
+msgid "Book a tour"
+msgstr "जिम देखने का समय लें"
+
+#: home.html
+msgid "In numbers"
+msgstr "आँकड़ों में"
+
+#: home.html
+msgid "Members"
+msgstr "सदस्य"
+
+#: home.html
+msgid "Trainers"
+msgstr "ट्रेनर"
+
+#: home.html
+msgid "Branches"
+msgstr "शाखाएँ"
+
+#: home.html
+msgid "Classes"
+msgstr "क्लास"
+
+#: home.html
+msgid "See the timetable"
+msgstr "टाइमटेबल देखें"
+
+#: home.html
+msgid "Training programs"
+msgstr "ट्रेनिंग प्रोग्राम"
+
+#: home.html
+msgid "Find a program"
+msgstr "प्रोग्राम चुनें"
+
+#: home.html
+msgid "Membership plans"
+msgstr "सदस्यता प्लान"
+
+#: home.html
+msgid "Compare all plans"
+msgstr "सभी प्लान की तुलना करें"
+
+#: home.html
+msgid "Most popular"
+msgstr "सबसे लोकप्रिय"
+
+#: home.html
+msgid "a month, GST included"
+msgstr "प्रति माह, GST सहित"
+
+#: home.html
+msgid "Meet all trainers"
+msgstr "सभी ट्रेनर देखें"
+
+#: home.html
+msgid "Find a branch"
+msgstr "शाखा खोजें"
+
+#: home.html
+msgid "See all branches"
+msgstr "सभी शाखाएँ देखें"
+
+#: home.html
+msgid "Open 24 hours"
+msgstr "24 घंटे खुला"
+
+#: home.html
+msgid "Open now"
+msgstr "अभी खुला है"
+
+#: home.html
+msgid "Closed now"
+msgstr "अभी बंद है"
+
+#: home.html
+msgid "Member stories"
+msgstr "सदस्यों की कहानियाँ"
+
+#: home.html
+msgid "Read all stories"
+msgstr "सभी कहानियाँ पढ़ें"
+
+#: home.html
+#, python-format
+msgid ""
+"Your membership, classes, coaching, workouts and nutrition, all in "
+"%(SITE_NAME)s."
+msgstr "आपकी सदस्यता, क्लास, कोचिंग, वर्कआउट और खानपान, सब %(SITE_NAME)s में।"
+
+#: home.html
+#, python-format
+msgid "Choose %(name)s"
+msgstr "%(name)s चुनें"
+
+#: footer.html
+msgid "Membership, classes, coaching and training logs in one place."
+msgstr "सदस्यता, क्लास, कोचिंग और ट्रेनिंग का रिकॉर्ड एक जगह।"
+
+#: footer.html
+msgid "Training tips by email"
+msgstr "ईमेल पर ट्रेनिंग टिप्स"
+
+#: footer.html
+msgid "Subscribe"
+msgstr "सब्सक्राइब करें"
+
+#: footer.html
+msgid "Train"
+msgstr "ट्रेनिंग"
+
+#: footer.html
+msgid "Programs"
+msgstr "प्रोग्राम"
+
+#: footer.html
+msgid "Exercises"
+msgstr "एक्सरसाइज़"
+
+#: footer.html
+msgid "Calculators"
+msgstr "कैलकुलेटर"
+
+#: footer.html
+msgid "Timetable"
+msgstr "टाइमटेबल"
+
+#: footer.html
+msgid "Visit"
+msgstr "जिम आएँ"
+
+#: footer.html
+msgid "Free trial"
+msgstr "फ्री ट्रायल"
+
+#: footer.html
+msgid "Gift cards"
+msgstr "गिफ्ट कार्ड"
+
+#: footer.html
+msgid "Company"
+msgstr "कंपनी"
+
+#: footer.html
+msgid "About"
+msgstr "हमारे बारे में"
+
+#: footer.html
+msgid "Careers and franchise"
+msgstr "नौकरी और फ्रैंचाइज़ी"
+
+#: footer.html
+msgid "Questions"
+msgstr "सवाल-जवाब"
+
+#: footer.html
+msgid "Contact"
+msgstr "संपर्क"
+
+#: footer.html
+msgid "Install the app"
+msgstr "ऐप इंस्टॉल करें"
+
+#: footer.html
+msgid "Ask us"
+msgstr "हमसे पूछें"
+
+#: navbar.html
+msgid "Main"
+msgstr "मुख्य"
+
+#: navbar.html
+msgid "Switch between dark and light"
+msgstr "डार्क और लाइट के बीच बदलें"
+
+#: navbar.html
+msgid "Cart"
+msgstr "कार्ट"
+
+#: navbar.html
+msgid "Notifications"
+msgstr "सूचनाएँ"
+
+#: navbar.html
+msgid "Your account"
+msgstr "आपका अकाउंट"
+
+#: navbar.html
+msgid "Dashboard"
+msgstr "डैशबोर्ड"
+
+#: navbar.html
+msgid "My profile and QR code"
+msgstr "मेरी प्रोफ़ाइल और QR कोड"
+
+#: navbar.html
+msgid "Membership"
+msgstr "सदस्यता"
+
+#: navbar.html
+msgid "My bookings"
+msgstr "मेरी बुकिंग"
+
+#: navbar.html
+msgid "Personal training"
+msgstr "पर्सनल ट्रेनिंग"
+
+#: navbar.html
+msgid "Food diary"
+msgstr "खाने की डायरी"
+
+#: navbar.html
+msgid "Health checks"
+msgstr "स्वास्थ्य जाँच"
+
+#: navbar.html
+msgid "Orders"
+msgstr "ऑर्डर"
+
+#: navbar.html
+msgid "Clients"
+msgstr "क्लाइंट"
+
+#: navbar.html
+msgid "Sessions"
+msgstr "सेशन"
+
+#: navbar.html
+msgid "Availability"
+msgstr "उपलब्ध समय"
+
+#: navbar.html
+msgid "Write an article"
+msgstr "लेख लिखें"
+
+#: navbar.html
+msgid "Check-in"
+msgstr "चेक-इन"
+
+#: navbar.html
+msgid "Leads"
+msgstr "लीड"
+
+#: navbar.html
+msgid "Tours"
+msgstr "टूर"
+
+#: navbar.html
+msgid "Point of sale"
+msgstr "काउंटर बिक्री"
+
+#: navbar.html
+msgid "Admin site"
+msgstr "एडमिन साइट"
+
+#: navbar.html
+msgid "Messages"
+msgstr "संदेश"
+
+#: navbar.html
+msgid "Account settings"
+msgstr "अकाउंट सेटिंग"
+
+#: navbar.html
+msgid "Log out"
+msgstr "लॉग आउट"
+
+#: navbar.html
+msgid "Open menu"
+msgstr "मेनू खोलें"
+
+#: navbar.html
+msgid "Workout of the day"
+msgstr "आज का वर्कआउट"
+
+#: navbar.html
+msgid "Body map"
+msgstr "बॉडी मैप"
+
+#: navbar.html
+msgid "Class videos"
+msgstr "क्लास वीडियो"
+
+#: navbar.html
+msgid "Sauna and recovery"
+msgstr "सॉना और रिकवरी"
+
+#: navbar.html
+msgid "Plans"
+msgstr "प्लान"
+
+#: navbar.html
+msgid "Community"
+msgstr "कम्युनिटी"
+
+#: navbar.html
+msgid "Store"
+msgstr "स्टोर"
+
+#: navbar.html
+msgid "Blog"
+msgstr "ब्लॉग"
+
+#: navbar.html
+msgid "Log in"
+msgstr "लॉग इन"
+
+#: navbar.html
+msgid "Sign up"
+msgstr "साइन अप"
+
+#: tabbar.html
+msgid "Member"
+msgstr "सदस्य"
+
+#: tabbar.html
+msgid "Home"
+msgstr "होम"
+
+#: tabbar.html
+msgid "Workout"
+msgstr "वर्कआउट"
+
+#: tabbar.html
+msgid "Progress"
+msgstr "प्रगति"
+
+#: tabbar.html
+msgid "Profile"
+msgstr "प्रोफ़ाइल"

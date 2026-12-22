@@ -106,7 +106,9 @@ class CoreViewTests(TestCase):
 
     def test_hindi_page_language(self):
         self.client.post(reverse("set_language"), {"language": "hi", "next": "/"})
-        self.assertContains(self.client.get("/"), '<html lang="hi"')
+        response = self.client.get("/")
+        self.assertContains(response, '<html lang="hi"')
+        self.assertContains(response, "फ्री ट्रायल शुरू करें")
 
     def test_progress_photo_only_for_owner_and_own_trainer(self):
         from apps.progress.models import ProgressPhoto

@@ -82,6 +82,12 @@
         <li class="nav-item"><a class="nav-link {% active_link 'community' %}" href="{% if user.is_authenticated and not user.is_staff_role %}{% url 'community:feed' %}{% else %}{% url 'community:challenges' %}{% endif %}">{% translate "Community" %}</a></li>
         <li class="nav-item"><a class="nav-link {% active_link 'store' %}" href="{% url 'store:list' %}">{% translate "Store" %}</a></li>
         <li class="nav-item"><a class="nav-link {% active_link 'blog' %}" href="{% url 'blog:list' %}">{% translate "Blog" %}</a></li>
+        <li class="nav-item">
+          {% get_current_language as LANGUAGE_CODE %}
+          <form method="post" action="{% url 'set_language' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% if LANGUAGE_CODE == "hi" %}<button class="nav-link" name="language" value="en" lang="en">English</button>{% else %}<button class="nav-link" name="language" value="hi" lang="hi">हिन्दी</button>{% endif %}
+          </form>
+        </li>
         {% if not user.is_authenticated %}
         <li class="nav-item"><a class="nav-link {% active_link 'accounts:login' %}" href="{% url 'accounts:login' %}">{% translate "Log in" %}</a></li>
         <li class="nav-item my-2 my-xl-0 ms-xl-2"><a class="btn btn-primary" href="{% url 'accounts:signup' %}">{% translate "Sign up" %}</a></li>
