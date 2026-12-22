@@ -147,6 +147,8 @@ a.gf-chip:hover { border-color: var(--gf-text-muted); color: var(--gf-text); }
 [data-bs-theme="light"] .gf-form input, [data-bs-theme="light"] .gf-form select, [data-bs-theme="light"] .gf-form textarea { color-scheme: light; }
 .gf-form textarea { min-height: 110px; }
 .gf-form select[multiple] { min-height: 140px; }
+.gf-form input[type=file] { width: 100%; max-width: 100%; min-height: 48px; padding: .5rem 0; color: var(--gf-text-muted); }
+.gf-form input[type=file]::file-selector-button { min-height: 32px; margin-right: .75rem; padding: .25rem .9rem; border: 1px solid var(--gf-border); border-radius: 8px; background: var(--gf-surface-2); color: var(--gf-text); }
 .gf-form input[type=color] { max-width: 80px; padding: .25rem !important; }
 .gf-form input[type=range] { width: 100%; accent-color: var(--gf-primary); }
 .gf-form input[type=checkbox], .gf-form input[type=radio] { width: 20px; height: 20px; accent-color: var(--gf-primary); vertical-align: -4px; }
@@ -254,6 +256,8 @@ a.gf-chip:hover { border-color: var(--gf-text-muted); color: var(--gf-text); }
 /* Navbar extras */
 .gf-navbar .dropdown-menu { --bs-dropdown-bg: var(--gf-surface); --bs-dropdown-border-color: var(--gf-border); --bs-dropdown-link-color: var(--gf-text); --bs-dropdown-link-hover-bg: var(--gf-surface-2); --bs-dropdown-link-active-bg: var(--gf-surface-2); --bs-dropdown-link-active-color: var(--gf-text); --bs-dropdown-border-radius: 12px; }
 .gf-icon-btn { display: inline-grid; place-items: center; position: relative; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: var(--gf-text); }
+.gf-icon-btn > span { position: absolute; inset: 0; pointer-events: none; }
+@media (max-width: 575px) { .gf-navbar .gf-icon-btn { width: 40px; } }
 .gf-icon-btn:hover { background: var(--gf-surface-2); color: var(--gf-text); }
 .gf-icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .gf-count { position: absolute; top: 2px; right: 0; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--gf-secondary); color: #0B0F14; font-size: .75rem; font-weight: 600; line-height: 18px; text-align: center; }
