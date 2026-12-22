@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static gainz_tags %}
+{% block title %}{{ trainer }}, personal trainer · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ trainer }}, {{ trainer.get_level_display|lower }} at {{ SITE_NAME }}{% if trainer.branch %} {{ trainer.branch }}{% endif %}: specialisations, weekly hours, packages and member reviews.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/trainers.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  <div class="gf-person mb-4">
+    {% if trainer.user.avatar %}<img class="gf-avatar lg" src="{{ trainer.user.avatar.url }}" alt="{{ trainer }}">{% else %}<span class="gf-avatar lg" aria-hidden="true">{{ trainer|initials }}</span>{% endif %}
+    <div>
+      <h1 class="mb-2">{{ trainer }}</h1>
+      <p class="mb-2">{% include "components/stars.html" with rating=trainer.rating_avg count=trainer.rating_count %}</p>
+      <div class="gf-chips">
+        <span class="gf-chip">{{ trainer.get_level_display }}</span>
+        {% if trainer.branch %}<a class="gf-chip" href="{{ trainer.branch.get_absolute_url }}">{{ trainer.branch }}</a>{% endif %}
+        {% for item in trainer.specializations.all %}<a class="gf-chip" href="{% url 'trainers:list' %}?specialization={{ item.slug }}">{{ item }}</a>{% endfor %}
+        {% if not trainer.is_accepting_clients %}<span class="gf-chip is-warn">Fully booked</span>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="gf-two">
+    <div>
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">About</h2>
+        {% if trainer.bio %}<div class="mb-0">{{ trainer.bio|linebreaks }}</div>{% else %}<p class="gf-muted">{{ trainer }} has not written a bio yet.</p>{% endif %}
+        <dl class="gf-facts">
+          {% if trainer.years_experience %}<dt>Experience</dt><dd>{{ trainer.years_experience }} year{{ trainer.years_experience|pluralize }}</dd>{% endif %}
+          <dt>Languages</dt><dd>{{ languages|join:", " }}</dd>
+          {% if trainer.hourly_rate %}<dt>Hourly rate</dt><dd>{{ trainer.hourly_rate|inr }}</dd>{% endif %}
+        </dl>
+        {% if intro_embed %}<iframe class="gf-embed mt-4" src="{{ intro_embed }}" title="Introduction by {{ trainer }}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        {% elif trainer.intro_video_url %}<p class="mt-3 mb-0"><a href="{{ trainer.intro_video_url }}" target="_blank" rel="noopener">Watch the intro video</a></p>{% endif %}
+      </section>
+
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">Weekly hours</h2>
+        {% include "trainers/_week.html" %}
+      </section>
+
+      <section class="gf-card gf-pad gf-static" id="reviews">
+        <div class="gf-block-head"><h2>Reviews</h2>{% if can_review %}<a href="{% url 'trainers:review' trainer.slug %}">{% if my_review %}Change my review{% else %}Write a review{% endif %}</a>{% endif %}</div>
+        {% if reviews %}
+        <ul class="gf-news">
+          {% for review in reviews %}
+          <li>
+            <strong>{{ review.member.user }}</strong> <span class="gf-stars" role="img" aria-label="{{ review.rating }} of 5"><span aria-hidden="true">{% for i in review.rating|times %}★{% endfor %}</span></span>
+            {% if review.comment %}<p>{{ review.comment|linebreaksbr }}</p>{% endif %}
+            <small class="gf-muted">{{ review.created_at|date:"F Y" }}</small>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="gf-muted mb-0">No reviews yet. Members can write one after a completed session.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <div>
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">Packages</h2>
+        {% if packages %}
+        <ul class="gf-list">
+          {% for package in packages %}
+          <li><span><strong>{{ package.title }}</strong><br><small class="gf-muted">{{ package.sessions_count }} session{{ package.sessions_count|pluralize }} of {{ package.session_minutes }} min, {{ package.get_mode_display|lower }}, use within {{ package.validity_days }} days</small></span><strong>{{ package.price|inr }}</strong></li>
+          {% endfor %}
+        </ul>
+        {% if trainer.is_accepting_clients %}<div class="gf-actions"><a class="btn btn-primary" href="{% url 'training:packages' %}?trainer={{ trainer.slug }}">Train with {{ trainer.user.first_name|default:trainer }}</a></div>
+        {% else %}<p class="gf-muted mb-0">{{ trainer }} is not taking new clients now. <a href="{% url 'trainers:list' %}">See other trainers</a>.</p>{% endif %}
+        {% else %}
+        <p class="gf-muted">No packages on sale now.</p>
+        <a class="btn btn-outline-light" href="{% url 'enquiries:create' %}?interest=PERSONAL_TRAINING">Ask about personal training</a>
+        {% endif %}
+      </section>
+
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">Certifications</h2>
+        {% if certifications %}<ul class="gf-list">{% for item in certifications %}<li><span>{{ item.title }}<br><small class="gf-muted">{{ item.issuer }}</small></span><span class="gf-muted">{{ item.year }}</span></li>{% endfor %}</ul>
+        {% else %}<p class="gf-muted mb-0">None listed.</p>{% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

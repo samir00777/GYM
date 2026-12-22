@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Weekly hours · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/trainers.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Weekly hours" text="Members can only request sessions inside these hours. They repeat every week." %}
+  {% include "trainers/_tabs.html" %}
+  <section class="mb-4" aria-label="Your week">{% include "trainers/_week.html" with wide=True %}</section>
+  <form class="gf-form gf-card gf-pad gf-static gf-narrow" method="post" novalidate>
+    {% csrf_token %}
+    <h2 class="mb-3">Add hours</h2>
+    {{ form }}
+    <div class="gf-actions"><button class="btn btn-primary">Add hours</button></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static gainz_tags %}
+{% block title %}Trainer dashboard · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/trainers.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Your day" %}
+  {% include "trainers/_tabs.html" %}
+
+  {% if gaps %}
+  <section class="gf-card gf-pad gf-static mb-3">
+    <h2 class="mb-2">Finish your public profile</h2>
+    <p class="gf-muted">Members choose a trainer by what they read here.</p>
+    <div class="gf-chips">{% for gap in gaps %}<a class="gf-chip" href="{% url gap.url %}">{{ gap.title }}</a>{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  <div class="gf-kpis">
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ clients }}</strong><span>Active client{{ clients|pluralize }}</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ pending_checkins }}</strong><span><a href="{% url 'training:clients' %}">Check-in{{ pending_checkins|pluralize }} to answer</a></span></div>
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ unread_messages }}</strong><span><a href="{% url 'training:inbox' %}">Unread message{{ unread_messages|pluralize }}</a></span></div>
+    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ earnings|inr }}</strong><span>Earned in {% now "F" %}</span></div>
+  </div>
+
+  <div class="gf-two">
+    <div>
+      <section class="gf-card gf-pad gf-static">
+        <div class="gf-block-head"><h2>Today's sessions</h2><a href="{% url 'training:sessions' %}">All sessions</a></div>
+        {% if today_sessions %}
+        <ul class="gf-list">
+          {% for session in today_sessions %}
+          <li><span><strong>{{ session.starts_at|time:"g:i a" }}</strong> <a href="{% url 'training:client_detail' session.member.pk %}">{{ session.member.user }}</a><br><small class="gf-muted">{% if session.mode == "ONLINE" %}Online{% else %}{{ session.branch|default_if_none:"In person" }}{% endif %}</small></span><span class="gf-chip{% if session.status == 'COMPLETED' %} is-ok{% endif %}">{{ session.get_status_display }}</span></li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="gf-muted mb-0">No personal training today.</p>{% endif %}
+      </section>
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">Today's classes</h2>
+        {% if today_classes %}
+        <ul class="gf-list">
+          {% for session in today_classes %}
+          <li><span><strong>{{ session.starts_at|time:"g:i a" }}</strong> {{ session.class_type }}<br><small class="gf-muted">{{ session.studio.name }}, {{ session.studio.branch }}</small></span><a class="btn btn-sm btn-outline-light" href="{% url 'classes:roster' session.pk %}">Open roster</a></li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="gf-muted mb-0">You teach no classes today.</p>{% endif %}
+      </section>
+    </div>
+    <div>
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">New requests</h2>
+        {% if requests %}
+        <ul class="gf-list">
+          {% for session in requests %}<li><span>{{ session.member.user }}</span><span class="gf-muted">{{ session.starts_at|date:"D j M, g:i a" }}</span></li>{% endfor %}
+        </ul>
+        <div class="gf-actions"><a class="btn btn-primary" href="{% url 'training:sessions' %}">Answer requests</a></div>
+        {% else %}<p class="gf-muted mb-0">No requests are waiting.</p>{% endif %}
+      </section>
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">Coming up</h2>
+        {% if next_sessions %}
+        <ul class="gf-list">{% for session in next_sessions %}<li><span>{{ session.member.user }}</span><span class="gf-muted">{{ session.starts_at|date:"D j M, g:i a" }}</span></li>{% endfor %}</ul>
+        {% else %}<p class="gf-muted mb-0">Nothing confirmed after today.</p>{% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

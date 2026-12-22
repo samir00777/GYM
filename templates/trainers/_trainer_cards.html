@@ -1,0 +1,31 @@
+{% load gainz_tags %}
+{% if trainers %}
+<p class="gf-muted">{{ paginator.count }} trainer{{ paginator.count|pluralize }}</p>
+<div class="gf-grid">
+  {% for trainer in trainers %}
+  <article class="gf-card gf-pad gf-trainer">
+    {% if trainer.user.avatar %}<img class="gf-trainer-photo" src="{{ trainer.user.avatar.url }}" alt="{{ trainer }}" loading="lazy">{% else %}<div class="gf-trainer-photo gf-trainer-initials" aria-hidden="true">{{ trainer|initials }}</div>{% endif %}
+    <div>
+      <h2><a class="stretched-link" href="{{ trainer.get_absolute_url }}">{{ trainer }}</a></h2>
+      <p class="gf-muted mb-0">{{ trainer.get_level_display }}{% if trainer.years_experience %}, {{ trainer.years_experience }} year{{ trainer.years_experience|pluralize }} of coaching{% endif %}</p>
+      {% if trainer.branch %}<p class="gf-muted mb-0">{{ trainer.branch }}</p>{% endif %}
+    </div>
+    <div class="gf-chips">
+      {% for item in trainer.specializations.all|slice:":3" %}<span class="gf-chip">{{ item }}</span>{% endfor %}
+      {% if not trainer.is_accepting_clients %}<span class="gf-chip is-warn">Fully booked</span>{% endif %}
+    </div>
+    <div class="gf-trainer-foot">
+      {% include "components/stars.html" with rating=trainer.rating_avg count=trainer.rating_count %}
+      {% if trainer.hourly_rate %}<span><strong>{{ trainer.hourly_rate|inr }}</strong> <small class="gf-muted">an hour</small></span>{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% include "components/pagination.html" %}
+{% elif is_filtered %}
+{% url 'trainers:list' as clear_url %}
+{% include "components/empty_state.html" with text="No trainer matches all of these filters." url=clear_url action="Clear filters" %}
+{% else %}
+{% url 'core:contact' as contact_url %}
+{% include "components/empty_state.html" with text="No trainers are listed yet. Ask us who can coach you." url=contact_url action="Contact us" %}
+{% endif %}

@@ -1,0 +1,16 @@
+<ul class="gf-weekgrid{% if wide %} is-wide{% endif %}">
+  {% for day in week %}
+  <li{% if day.is_today %} class="is-today"{% endif %}>
+    <h3>{{ day.name }}{% if day.is_today %} <small class="gf-muted">today</small>{% endif %}</h3>
+    {% for slot in day.slots %}
+    <div class="slot">
+      <span>{{ slot.start_time|time:"g:i a" }} to {{ slot.end_time|time:"g:i a" }}<small>{{ slot.branch }}</small></span>
+      {% if can_remove %}
+      <form method="post" data-confirm="Remove {{ day.name }} {{ slot.start_time|time:'g:i a' }} to {{ slot.end_time|time:'g:i a' }}?">{% csrf_token %}<button class="btn btn-sm btn-outline-light" name="remove" value="{{ slot.pk }}" aria-label="Remove {{ day.name }} {{ slot.start_time|time:'g:i a' }}">Remove</button></form>
+      {% endif %}
+    </div>
+    {% empty %}<span class="gf-muted">Off</span>
+    {% endfor %}
+  </li>
+  {% endfor %}
+</ul>

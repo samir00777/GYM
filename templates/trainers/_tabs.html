@@ -1,0 +1,7 @@
+{% load gainz_tags %}<nav class="gf-tabs" aria-label="Trainer pages">
+  <a class="{% active_link 'trainers:dashboard' %}" href="{% url 'trainers:dashboard' %}">Dashboard</a>
+  <a class="{% active_link 'training:clients' %}" href="{% url 'training:clients' %}">Clients</a>
+  <a class="{% active_link 'training:sessions' %}" href="{% url 'training:sessions' %}">Sessions</a>
+  <a class="{% active_link 'trainers:availability' %}" href="{% url 'trainers:availability' %}">Weekly hours</a>
+  <a class="{% active_link 'trainers:profile_edit' %}" href="{% url 'trainers:profile_edit' %}">Public profile</a>
+</nav>

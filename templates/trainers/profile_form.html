@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Public profile · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/trainers.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Public profile" text="This is what members see in the trainer directory. Your level and branch are set by the gym." %}
+  {% include "trainers/_tabs.html" %}
+  <form class="gf-form gf-card gf-pad gf-static gf-narrow" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <h2 class="mt-4 mb-3">Certifications</h2>
+    {{ certifications.management_form }}
+    {{ certifications.non_form_errors }}
+    {% for item in certifications %}<fieldset class="gf-cert"><legend>{% if item.instance.pk %}{{ item.instance.title }}{% else %}Add a certification{% endif %}</legend>{{ item }}</fieldset>{% endfor %}
+    <div class="gf-actions">
+      <button class="btn btn-primary">Save profile</button>
+      <a class="btn btn-link" href="{{ trainer.get_absolute_url }}">See the public page</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
