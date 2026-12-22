@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 440" fill="none">
+  <circle cx="220" cy="220" r="212" fill="#141A22" stroke="#2A3441" stroke-width="4"/>
+  <circle cx="220" cy="220" r="190" stroke="#C6FF00" stroke-width="10"/>
+  <circle cx="220" cy="220" r="168" fill="#1C2430" stroke="#2A3441" stroke-width="3"/>
+  <g fill="#0B0F14" stroke="#2A3441" stroke-width="3">
+    <path id="s" d="M168 102a130 130 0 0 1 104 0l-17 42a84 84 0 0 0-70 0z"/>
+    <use href="#s" transform="rotate(120 220 220)"/><use href="#s" transform="rotate(240 220 220)"/>
+  </g>
+  <g fill="#F2F5F7" font-family="Impact, 'Arial Narrow', sans-serif" text-anchor="middle">
+    <text x="220" y="346" font-size="38">20 KG</text>
+  </g>
+  <circle cx="220" cy="220" r="52" fill="#9AA7B4"/><circle cx="220" cy="220" r="40" fill="#5B6775"/><circle cx="220" cy="220" r="26" fill="#0B0F14"/>
+</svg>

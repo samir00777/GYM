@@ -1,0 +1,25 @@
+<footer class="gf-footer">
+  <div class="container">
+    <div class="row gy-4">
+      <div class="col-md-6">
+        <a class="gf-brand" href="{% url 'core:home' %}">Gainz<span>Fit</span></a>
+        <p class="gf-muted mt-2 mb-0">Membership, classes, coaching and training logs in one place.</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <h2 class="gf-footer-title">Train</h2>
+        <ul class="list-unstyled mb-0">
+          <li><a href="#" data-soon="Exercises">Exercises <small class="gf-soon">coming soon</small></a></li>
+          <li><a href="#" data-soon="Calculators">Calculators <small class="gf-soon">coming soon</small></a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3">
+        <h2 class="gf-footer-title">Company</h2>
+        <ul class="list-unstyled mb-0">
+          <li><a href="#" data-soon="About">About <small class="gf-soon">coming soon</small></a></li>
+          <li><a href="#" data-soon="Contact">Contact <small class="gf-soon">coming soon</small></a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="gf-muted gf-copyright">© {% now "Y" %} {{ SITE_NAME }}</p>
+  </div>
+</footer>

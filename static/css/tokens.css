@@ -1,0 +1,43 @@
+/* GainzFit design tokens. The light theme only swaps values. */
+:root,
+[data-bs-theme="dark"] {
+  --gf-bg: #0B0F14;
+  --gf-surface: #141A22;
+  --gf-surface-2: #1C2430;
+  --gf-border: #2A3441;
+  --gf-text: #F2F5F7;
+  --gf-text-muted: #9AA7B4;
+  --gf-primary: #C6FF00;
+  --gf-on-primary: #0B0F14;
+  --gf-secondary: #FF5A1F;
+  --gf-accent: #00D1FF;
+  --gf-success: #22C55E;
+  --gf-warning: #F59E0B;
+  --gf-danger: #EF4444;
+
+  /* Class types */
+  --gf-class-strength: #FF5A1F;
+  --gf-class-hiit: #C6FF00;
+  --gf-class-cardio: #00D1FF;
+  --gf-class-yoga: #A78BFA;
+  --gf-class-dance: #F472B6;
+  --gf-class-boxing: #EF4444;
+  --gf-class-recovery: #34D399;
+
+  --gf-font-head: "Bebas Neue", "Noto Sans Devanagari", Impact, sans-serif;
+  --gf-font-body: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+[data-bs-theme="light"] {
+  --gf-bg: #F7F8FA;
+  --gf-surface: #FFFFFF;
+  --gf-surface-2: #EEF1F5;
+  --gf-border: #D9DEE5;
+  --gf-text: #0B0F14;
+  --gf-text-muted: #5B6775;
+  --gf-secondary: #E84A12;
+  --gf-accent: #0091B3;
+  --gf-success: #15803D;
+  --gf-warning: #B45309;
+  --gf-danger: #B91C1C;
+}

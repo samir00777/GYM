@@ -1,0 +1,5 @@
+extend-exclude = ["migrations"]
+
+# The project package must be called GainzFit, as the spec asks.
+[lint.per-file-ignores]
+"GainzFit/__init__.py" = ["N999"]
