@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}You are on the list · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow text-center">
+  {% include "components/check_mark.html" %}
+  {% include "components/page_header.html" with title="You are on the list" %}
+  <p class="gf-muted">New articles will come to {{ subscriber.email }}.</p>
+  <div class="gf-actions justify-content-center">
+    <a class="btn btn-primary" href="{% url 'blog:list' %}">Read the articles</a>
+    <form method="post">{% csrf_token %}<button class="btn btn-link">Take me off the list</button></form>
+  </div>
+</div>
+{% endblock %}

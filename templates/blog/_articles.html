@@ -1,0 +1,10 @@
+{% if articles %}
+<div class="gf-grid">
+  {% for article in articles %}{% include "blog/_article_card.html" with level="h2" %}{% endfor %}
+</div>
+{% include "components/pagination.html" %}
+{% else %}
+{% url 'blog:list' as all_articles %}
+{% if request.GET.q or request.GET.category or request.GET.tag %}{% include "components/empty_state.html" with text="No article matches this search." url=all_articles action="Show all articles" %}
+{% else %}{% include "components/empty_state.html" with text="No articles have been published yet." %}{% endif %}
+{% endif %}

@@ -1,0 +1,7 @@
+Someone asked for the {{ SITE_NAME }} newsletter with this email address.
+
+Open this link to confirm it:
+{{ link }}
+
+The same page has a button to leave the list again.
+If this was not you, ignore this email and nothing will be sent to you.

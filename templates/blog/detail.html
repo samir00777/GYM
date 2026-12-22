@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ article.excerpt }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% if is_draft %}
+  <div class="gf-card gf-pad gf-static mb-4" role="status">
+    <strong>This is a draft.</strong> Only you and the admins can see it. It goes online once an admin publishes it.
+    <div class="gf-actions">
+      {% if article.author_id == user.pk and user.is_trainer %}<a class="btn btn-primary" href="{% url 'blog:create' %}?draft={{ article.slug }}">Edit draft</a>{% endif %}
+      {% if user.is_staff %}<a class="btn btn-primary" href="{% url 'admin:blog_article_change' article.pk %}">Review in the admin</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+  <article>
+    {% include "components/page_header.html" with title=article.title text=article.excerpt %}
+    <div class="gf-chips mb-4">
+      <a class="gf-chip" href="{% url 'blog:list' %}?category={{ article.category.slug }}">{{ article.category }}</a>
+      {% for tag in article.tags.all %}<a class="gf-chip" href="{% url 'blog:list' %}?tag={{ tag.slug }}">{{ tag }}</a>{% endfor %}
+    </div>
+    <p class="gf-muted">
+      {% if article.author %}By {{ article.author }}. {% endif %}
+      {% if article.published_at %}{{ article.published_at|date:"j F Y" }}. {% endif %}
+      {{ article.read_minutes }} minute read. {{ article.views }} view{{ article.views|pluralize }}.
+    </p>
+    {% if article.cover %}<img class="img-fluid rounded-4 mb-4" src="{{ article.cover.url }}" alt="">{% endif %}
+    {{ article.body|linebreaks }}
+  </article>
+
+  {% if not is_draft %}
+  <section class="gf-section pb-0" id="comments" aria-labelledby="comments-title">
+    <h2 id="comments-title">Comments</h2>
+    {% if comments %}
+    <ul class="gf-list">
+      {% for comment in comments %}
+      <li><div><strong>{{ comment.user.first_name|default:"Member" }}</strong> <small class="gf-muted">{{ comment.created_at|date:"j M Y" }}</small>{{ comment.text|linebreaks }}</div></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="gf-muted">No comments yet.</p>{% endif %}
+    {% if user.is_authenticated %}
+    <form class="gf-form gf-card gf-pad gf-static mt-4" method="post" action="{% url 'blog:comment' article.slug %}" novalidate>
+      {% csrf_token %}
+      {{ comment_form }}
+      <div class="gf-actions"><button class="btn btn-primary">Send comment</button></div>
+    </form>
+    {% else %}
+    <p><a href="{% url 'accounts:login' %}?next={{ article.get_absolute_url|urlencode }}%23comments">Log in to comment</a></p>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% if related %}
+<section class="gf-section pt-0" aria-labelledby="related-title">
+  <div class="container gf-narrow">
+    <h2 id="related-title" class="mb-4">Read next</h2>
+    <div class="gf-grid">{% for article in related %}{% include "blog/_article_card.html" with level="h3" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

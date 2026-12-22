@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Articles · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Articles on training, food, recovery and posture from the trainers at {{ SITE_NAME }}.{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Articles" text="Training, food and recovery, written by our trainers." %}
+  {% if user.is_authenticated and user.is_trainer %}
+  <p><a class="btn btn-primary" href="{% url 'blog:create' %}">Write an article</a></p>
+  {% endif %}
+  <form class="gf-form gf-filters gf-card gf-static" method="get" action="{% url 'blog:list' %}"
+        hx-get="{% url 'blog:list' %}" hx-target="#articles" hx-push-url="true"
+        hx-trigger="submit, change, input changed delay:350ms from:#id_q">
+    <div class="gf-field"><label for="id_q">Search</label><input type="search" name="q" id="id_q" value="{{ request.GET.q }}"></div>
+    <div class="gf-field"><label for="id_category">Category</label>
+      <select name="category" id="id_category"><option value="">All categories</option>
+        {% for category in categories %}<option value="{{ category.slug }}"{% if request.GET.category == category.slug %} selected{% endif %}>{{ category.name }} ({{ category.online }})</option>{% endfor %}
+      </select></div>
+    <div class="gf-field"><label for="id_tag">Topic</label>
+      <select name="tag" id="id_tag"><option value="">All topics</option>
+        {% for tag in tags %}<option value="{{ tag.slug }}"{% if request.GET.tag == tag.slug %} selected{% endif %}>{{ tag.name }} ({{ tag.online }})</option>{% endfor %}
+      </select></div>
+    <div class="gf-field"><button class="btn btn-outline-light w-100">Show articles</button></div>
+  </form>
+  <div id="articles" class="gf-swap" aria-live="polite">{% include "blog/_articles.html" %}</div>
+
+  <section class="gf-section" aria-labelledby="newsletter-title">
+    <form class="gf-form gf-card gf-pad gf-static" method="post" action="{% url 'blog:newsletter' %}" novalidate>
+      {% csrf_token %}
+      <h2 id="newsletter-title">Newsletter</h2>
+      <p class="gf-muted">New articles by email. We send a link first, and you are only added once you open it.</p>
+      <div class="gf-inline">
+        {{ newsletter_form.email.as_field_group }}
+        <button class="btn btn-primary">Send me the link</button>
+      </div>
+    </form>
+    <p class="gf-muted mt-3 mb-0">Prefer a feed reader? <a href="{% url 'blog:feed' %}">Use the RSS feed</a>.</p>
+  </section>
+</div>
+{% endblock %}

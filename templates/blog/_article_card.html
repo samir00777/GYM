@@ -1,0 +1,9 @@
+<article class="gf-card position-relative">
+  {% if article.cover %}<img class="gf-card-img" src="{{ article.cover.url }}" alt="" loading="lazy">{% endif %}
+  <div class="gf-pad">
+    <div class="gf-chips mb-3"><span class="gf-chip">{{ article.category }}</span><span class="gf-chip">{{ article.read_minutes }} min read</span></div>
+    {% if level == "h3" %}<h3><a class="stretched-link" href="{{ article.get_absolute_url }}">{{ article.title }}</a></h3>{% else %}<h2><a class="stretched-link" href="{{ article.get_absolute_url }}">{{ article.title }}</a></h2>{% endif %}
+    <p class="gf-muted">{{ article.excerpt }}</p>
+    <small class="gf-muted">{% if article.author %}{{ article.author }}, {% endif %}{{ article.published_at|date:"j M Y" }}</small>
+  </div>
+</article>

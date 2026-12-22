@@ -5,6 +5,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Count, Q
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.core.models import TimeStampedModel
 
@@ -82,7 +83,9 @@ class Article(TimeStampedModel):
     def related_articles(self):
         """Up to 3 published articles, those sharing the most tags first."""
         return (
-            Article.objects.filter(status=self.Status.PUBLISHED)
+            Article.objects.filter(
+                status=self.Status.PUBLISHED, published_at__lte=timezone.now()
+            )
             .exclude(pk=self.pk)
             .filter(Q(category=self.category) | Q(tags__in=self.tags.all()))
             .annotate(shared=Count("tags", filter=Q(tags__in=self.tags.all())))
