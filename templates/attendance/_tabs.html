@@ -1,0 +1,11 @@
+{% load gainz_tags %}{% if user.is_authenticated %}{% if user.is_member %}
+<nav class="gf-tabs" aria-label="Visits">
+  <a class="{% active_link 'attendance:my_attendance' %}" href="{% url 'attendance:my_attendance' %}">My visits</a>
+  <a class="{% active_link 'attendance:crowd' %}" href="{% url 'attendance:crowd' %}">How busy is it</a>
+</nav>{% elif user.is_staff_role %}
+<nav class="gf-tabs" aria-label="Check-in">
+  <a class="{% active_link 'attendance:scan' %}" href="{% url 'attendance:scan' %}">Scan QR code</a>
+  <a class="{% active_link 'attendance:manual' %}" href="{% url 'attendance:manual' %}">Enter a code</a>
+  <a class="{% active_link 'attendance:kiosk' %}" href="{% url 'attendance:kiosk' %}">Kiosk</a>
+  <a class="{% active_link 'attendance:crowd' %}" href="{% url 'attendance:crowd' %}">How busy is it</a>
+</nav>{% endif %}{% endif %}

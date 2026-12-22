@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Kiosk check-in · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block navbar %}{# main.js expects these two elements on every page. #}<nav class="gf-navbar" hidden><div id="mainNav"></div></nav>{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="gf-kiosk">
+  <h1>{{ SITE_NAME }}{% if branch %} <span class="visually-hidden">check-in, {{ branch }}</span>{% endif %}</h1>
+  <div id="kiosk">{% include "attendance/_kiosk_panel.html" %}</div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/attendance-kiosk.js' %}"></script>{% endblock %}

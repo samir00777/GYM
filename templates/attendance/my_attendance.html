@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static gainz_tags %}
+{% block title %}My visits · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="My visits" %}
+  {% include "attendance/_tabs.html" %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="row g-3 mb-4">
+        <div class="col-4"><div class="gf-card gf-pad gf-static h-100">{% include "components/streak.html" with days=streak %}</div></div>
+        <div class="col-4"><div class="gf-card gf-pad gf-static gf-figure h-100"><strong>{{ this_month }}</strong><span>this month</span></div></div>
+        <div class="col-4"><div class="gf-card gf-pad gf-static gf-figure h-100"><strong>{{ total }}</strong><span>in total</span></div></div>
+      </div>
+      <section class="gf-card gf-pad gf-static mb-4">
+        <h2>Last {{ weeks|length }} weeks</h2>
+        <div class="gf-heat" role="img" aria-label="Calendar of your visits. The list below has the same dates.">{% for week in weeks %}{% for day in week %}<i class="{% if day.is_future %}next{% elif day.visits %}on{% endif %}" title="{{ day.date|date:'D j M' }}{% if day.visits %}, visited{% endif %}"></i>{% endfor %}{% endfor %}</div>
+        <p class="gf-muted mt-2 mb-0">Each square is a day, Monday on top. Filled days are days you came.</p>
+      </section>
+      <div class="gf-section-head"><h2>Visits</h2></div>
+      {% if visits %}
+      <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Visits"><table class="gf-table">
+        <thead><tr><th scope="col">Date</th><th scope="col">Branch</th><th scope="col">In</th><th scope="col">Out</th><th scope="col" class="num">Minutes</th></tr></thead>
+        <tbody>{% for visit in visits %}<tr><td>{{ visit.checked_in_at|date:"D j M Y" }}</td><td>{{ visit.branch }}</td><td>{{ visit.checked_in_at|date:"g:i A" }}</td><td>{% if visit.checked_out_at %}{{ visit.checked_out_at|date:"g:i A" }}{% else %}<span class="gf-chip is-ok">Inside</span>{% endif %}</td><td class="num">{{ visit.duration_minutes }}</td></tr>{% endfor %}</tbody></table></div>
+      {% include "components/pagination.html" %}
+      {% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="No visits yet. Show your QR code at the front desk." %}</div>{% endif %}
+    </div>
+    <div class="col-lg-4">
+      <section class="gf-card gf-pad gf-static mb-4 text-center"><h2>Your QR code</h2><img class="gf-qr" src="{% url 'members:qr' %}" width="240" height="240" alt="QR code for check-in"><p class="mb-0">Member code <strong>{{ member.member_code }}</strong></p></section>
+      <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+        <h2>{% if has_pin %}Change your PIN{% else %}Set a PIN{% endif %}</h2>
+        <p class="gf-muted">With your member number and PIN you can check in at the kiosk without your phone.</p>
+        {% csrf_token %}{{ pin_form }}
+        <button class="btn btn-primary">Save PIN</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

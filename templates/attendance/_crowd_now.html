@@ -1,0 +1,4 @@
+<div class="gf-card gf-pad gf-static" id="crowd-now" hx-get="{% url 'attendance:crowd' %}?branch={{ branch.pk }}" hx-trigger="every 60s" hx-swap="outerHTML">
+  <h2>Now</h2>
+  {% include "attendance/_inside.html" %}
+</div>

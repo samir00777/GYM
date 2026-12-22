@@ -1,0 +1,14 @@
+{% load gainz_tags %}
+{% if visit or error %}<div class="mb-3" data-result>{% include "attendance/_result.html" with hide_details=True %}</div>
+{% else %}<p class="text-center gf-muted">Enter your member number and PIN to check in or out.</p>{% endif %}
+<form class="gf-form" method="post" action="{{ request.get_full_path }}" hx-post="{{ request.get_full_path }}" hx-target="#kiosk" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <div class="gf-pad-keys" aria-label="Number keys" role="group">
+    {% for number in 9|times %}<button class="btn btn-outline-light" type="button" data-key="{{ forloop.counter }}">{{ forloop.counter }}</button>{% endfor %}
+    <button class="btn btn-outline-light" type="button" data-key="clear">Clear</button>
+    <button class="btn btn-outline-light" type="button" data-key="0">0</button>
+    <button class="btn btn-outline-light" type="button" data-key="next">Next</button>
+  </div>
+  <button class="btn btn-primary">Check in or out</button>
+</form>

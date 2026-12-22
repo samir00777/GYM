@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Scan QR code · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Scan QR code" text="Hold the member's QR code or trial pass in front of the camera. A second scan checks the person out." %}
+  {% include "attendance/_tabs.html" %}
+  {% include "attendance/_branch_picker.html" %}
+  {% if branch %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="gf-scanner" id="scanner" data-url="{% url 'attendance:qr_checkin' %}?branch={{ branch.pk }}"></div>
+      <p class="gf-muted mt-3" id="scanner-status" role="status">The camera is off.</p>
+      <button class="btn btn-primary" id="scanner-start" type="button">Start the camera</button>
+    </div>
+    <div class="col-lg-5">
+      <div id="result" class="mb-4" aria-live="assertive"></div>
+      <div class="gf-card gf-pad gf-static"><div id="crowd">{% include "attendance/_inside.html" %}</div></div>
+    </div>
+  </div>
+  {% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="Your account has no branch. Ask an admin to set one." %}</div>{% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}{% if branch %}<script src="{% static 'vendor/html5-qrcode.min.js' %}"></script><script src="{% static 'js/attendance-scan.js' %}"></script>{% endif %}{% endblock %}

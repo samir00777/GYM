@@ -1,0 +1,5 @@
+{% if branches %}
+<form class="gf-form gf-inline mb-4" method="get">
+  <div><label for="branch">Branch</label><select id="branch" name="branch">{% for item in branches %}<option value="{{ item.pk }}"{% if item == branch %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+  <button class="btn btn-outline-light">Change branch</button>
+</form>{% elif branch %}<p class="gf-muted">{{ branch }}</p>{% endif %}

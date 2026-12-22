@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static gainz_tags %}
+{% block title %}How busy is it{% if branch %} at {{ branch }}{% endif %} · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}See how full each {{ SITE_NAME }} branch is right now and when it is usually quiet.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="How busy is it" text="People inside now, and the usual check-ins per hour over the last 8 weeks." %}
+  {% include "attendance/_tabs.html" %}
+  {% if branch %}
+  {% include "attendance/_branch_picker.html" %}
+  <div class="row g-4">
+    <div class="col-lg-4">
+      {% include "attendance/_crowd_now.html" %}
+      <div class="gf-card gf-pad gf-static mt-4"><h2>Best time to go</h2>
+        <p class="mb-0">{% if best %}On {{ weekday_name }} it is usually quietest at {{ best|join:", " }}.{% else %}There are not enough visits on {{ weekday_name }}s yet to say.{% endif %}</p></div>
+    </div>
+    <div class="col-lg-8">
+      <section class="gf-card gf-pad gf-static">
+        <h2>Usual check-ins on {{ weekday_name }}</h2>
+        <nav class="gf-chips my-3" aria-label="Day of the week">{% for number, name in weekdays %}<a class="gf-chip{% if number == weekday %} is-active{% endif %}"{% if number == weekday %} aria-current="true"{% endif %} href="{% query_string day=number branch=branch.pk %}">{{ name }}</a>{% endfor %}</nav>
+        {% if has_data %}
+        <ol class="gf-hours">{% for row in hours %}<li{% if row.is_best %} class="is-best"{% endif %}><span>{{ row.label }}</span><span class="gf-bar" aria-hidden="true"><i style="width: {{ row.percent }}%"></i></span><span>{{ row.average|floatformat }}{% if row.is_best %} <span class="gf-muted">quiet</span>{% endif %}{% if row.today is not None %} <span class="gf-muted">({{ row.today }} inside today)</span>{% endif %}</span></li>{% endfor %}</ol>
+        {% else %}{% include "components/empty_state.html" with text="No check-ins on this day in the last 8 weeks." %}{% endif %}
+      </section>
+    </div>
+  </div>
+  {% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="There are no branches yet." %}</div>{% endif %}
+</div>
+{% endblock %}

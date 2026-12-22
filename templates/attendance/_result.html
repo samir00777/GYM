@@ -1,0 +1,10 @@
+{% if error %}
+<div class="gf-card gf-pad gf-static gf-result is-bad" role="alert"><h2>Not checked in</h2><p class="mb-0">{{ error }}</p></div>
+{% elif visit %}
+<div class="gf-card gf-pad gf-static gf-result{% if visit.checked_out_at %} is-out{% endif %}" role="status">
+  <h2>{% if visit.checked_out_at %}Checked out{% else %}Checked in{% endif %}</h2>
+  <p class="mb-1"><strong>{% if visit.member %}{{ visit.member.user }}{% else %}{{ visit.trial_pass.enquiry.name }}{% endif %}</strong>{% if not hide_details and visit.member %}, {{ visit.member.member_code }}{% elif visit.trial_pass %}, trial visit{% endif %}</p>
+  {% if visit.checked_out_at %}<p class="mb-0 gf-muted">The visit took {{ visit.duration_minutes }} minutes.</p>
+  {% elif subscription %}<p class="mb-0 gf-muted">{{ subscription.plan.name }}, {{ subscription.days_left }} day{{ subscription.days_left|pluralize }} left</p>{% endif %}
+</div>
+{% endif %}

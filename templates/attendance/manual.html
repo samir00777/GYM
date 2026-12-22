@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Check in by code · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Check in by code" text="Enter a member code or a trial pass code. The code of someone who is inside checks them out." %}
+  {% include "attendance/_tabs.html" %}
+  {% include "attendance/_branch_picker.html" %}
+  {% if branch %}
+  <div class="row g-4">
+    <div class="col-lg-6">
+      {% if visit or error %}<div class="mb-4">{% include "attendance/_result.html" %}</div>{% endif %}
+      <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>{% csrf_token %}{{ form }}<div class="gf-actions"><button class="btn btn-primary">Check in or out</button></div></form>
+    </div>
+    <div class="col-lg-6"><div class="gf-card gf-pad gf-static">{% include "attendance/_inside.html" %}</div></div>
+  </div>
+  <section class="mt-5"><div class="gf-section-head"><h2>Inside now</h2></div>
+    {% if inside %}
+    <div class="gf-card gf-pad gf-static"><ul class="gf-list">{% for item in inside %}
+      <li><span>{% if item.member %}{{ item.member.user }} <span class="gf-muted">{{ item.member.member_code }}</span>{% else %}{{ item.trial_pass.enquiry.name }} <span class="gf-muted">trial visit</span>{% endif %}<br><span class="gf-muted">Since {{ item.checked_in_at|date:"g:i A" }}</span></span>
+        <form method="post">{% csrf_token %}<input type="hidden" name="member_code" value="{% if item.member %}{{ item.member.member_code }}{% else %}{{ item.trial_pass.code }}{% endif %}"><button class="btn btn-outline-light btn-sm" aria-label="Check out {% if item.member %}{{ item.member.user }}{% else %}{{ item.trial_pass.enquiry.name }}{% endif %}">Check out</button></form></li>{% endfor %}</ul></div>
+    {% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="Nobody is checked in right now." %}</div>{% endif %}</section>
+  {% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="Your account has no branch. Ask an admin to set one." %}</div>{% endif %}
+</div>
+{% endblock %}
