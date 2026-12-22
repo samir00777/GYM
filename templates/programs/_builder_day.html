@@ -1,0 +1,8 @@
+<section class="gf-b-day" data-day>
+  <div class="gf-b-head"><h4 class="h5 mb-3">Day <span data-day-number></span></h4></div>
+  <div class="gf-b-day-fields">{% for field in day %}{% include "programs/_builder_field.html" %}{% endfor %}</div>
+  <input type="hidden" name="{{ day.prefix }}-exercises-TOTAL_FORMS" value="0" data-count="lines">
+  <input type="hidden" name="{{ day.prefix }}-exercises-INITIAL_FORMS" value="0">
+  <div data-lines>{% for line in day.lines.forms %}{% include "programs/_builder_line.html" %}{% endfor %}</div>
+  <button class="btn btn-outline-light btn-sm mt-2" type="button" data-add-line>Add an exercise</button>
+</section>

@@ -1,0 +1,1 @@
+{% if recent %}<section class="gf-card gf-pad gf-static"><h2>Other days</h2><ul class="gf-list">{% for item in recent %}<li><a href="{{ item.get_absolute_url }}">{{ item.title }}</a><span class="gf-muted">{{ item.date|date:"D j M" }}</span></li>{% endfor %}</ul></section>{% endif %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Program generator · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Program generator" text="Answer six questions and get a full program from our exercise library, with exercises that load a sore muscle left out." %}
+  {% include "programs/_tabs.html" %}
+  {% if has_injuries %}<p class="gf-card gf-pad gf-static">Your reported injuries are ticked below and always count, along with the muscles that work with them. <a href="{% url 'assessments:list' %}">Update your injuries</a></p>{% endif %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <div class="gf-actions"><button class="btn btn-primary">Build my program</button></div>
+  </form>
+  <p class="gf-muted mt-3">The generator follows simple training rules. It does not replace a doctor or a physiotherapist. If something hurts, stop and ask a trainer.</p>
+</div>
+{% endblock %}

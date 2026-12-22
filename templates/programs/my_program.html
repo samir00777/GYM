@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}My program · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="My program" %}
+  {% include "programs/_tabs.html" %}
+  {% if not enrollment %}
+    {% url 'programs:list' as list_url %}
+    {% include "components/empty_state.html" with text="You are not on a program yet. Pick one and your workouts are laid out day by day." url=list_url action="Find a program" %}
+    <p class="text-center"><a href="{% url 'programs:generator' %}">Or have one built for you</a></p>
+  {% else %}
+  <section class="gf-card gf-pad gf-static mb-4">
+    <div class="d-flex flex-wrap align-items-center gap-4">
+      {% include "components/progress_ring.html" with percent=enrollment.progress_percent label="Time passed" %}
+      <div class="flex-grow-1">
+        <h2 class="mb-2"><a class="text-reset text-decoration-none" href="{{ enrollment.program.get_absolute_url }}">{{ enrollment.program.title }}</a></h2>
+        <p class="gf-muted mb-0">{% if starts_later %}Starts {{ enrollment.start_date|date:"l j F" }}{% elif is_over %}Finished. Pick your next program when you are ready.{% else %}Week {{ week_number }} of {{ enrollment.program.duration_weeks }}{% endif %}</p>
+      </div>
+      <a class="btn btn-outline-light" href="{% url 'programs:list' %}">{% if is_over %}Pick the next one{% else %}Change program{% endif %}</a>
+    </div>
+  </section>
+
+  {% if not is_over %}
+  <section class="mb-4" aria-labelledby="this-week">
+    <h2 id="this-week" class="mb-3">{% if starts_later %}First week{% else %}This week{% endif %}</h2>
+    <ul class="gf-week">
+      {% for entry in week %}<li class="gf-card gf-static{% if entry.is_today %} is-today{% endif %}"{% if entry.is_today %} aria-current="date"{% endif %}><span class="gf-muted">{{ entry.date|date:"D j M" }}</span><strong>{% if entry.day %}{{ entry.day.title }}{% else %}Rest{% endif %}</strong></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if day %}
+  <section aria-labelledby="today">
+    <div class="gf-section-head">
+      <h2 id="today">Today: {{ day.title }}</h2>
+      {% if open_session %}<a class="btn btn-primary" href="{% url 'workouts:logger' open_session.pk %}">Continue your workout</a>
+      {% elif done_session %}<a class="btn btn-outline-light" href="{% url 'workouts:summary' done_session.pk %}">Done today. See the summary</a>
+      {% else %}<form method="post" action="{% url 'workouts:start' %}">{% csrf_token %}<input type="hidden" name="program_day" value="{{ day.pk }}"><button class="btn btn-primary">Start this workout</button></form>{% endif %}
+    </div>
+    {% if day.notes %}<p class="gf-muted">{{ day.notes }}</p>{% endif %}
+    {% if has_swaps %}<p class="gf-muted">Exercises that load your injury are swapped for safer ones.</p>{% endif %}
+    {% include "programs/_day_table.html" %}
+  </section>
+  {% elif not is_over and not starts_later %}
+  <section class="gf-card gf-pad gf-static">
+    <h2>Rest day</h2>
+    <p class="gf-muted">Nothing planned for today. Recovery is part of the program.</p>
+    <form method="post" action="{% url 'workouts:start' %}">{% csrf_token %}<button class="btn btn-outline-light">Log a workout anyway</button></form>
+  </section>
+  {% endif %}
+  {% endif %}
+
+  {% if own_programs %}
+  <section class="mt-5" aria-labelledby="built">
+    <h2 id="built" class="mb-3">Built for you</h2>
+    <div class="gf-grid">{% for program in own_programs %}{% include "programs/_program_card.html" %}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_css %}{% load static %}<link rel="stylesheet" href="{% static 'css/programs.css' %}">{% endblock %}

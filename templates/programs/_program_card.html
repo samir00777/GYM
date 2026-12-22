@@ -1,0 +1,15 @@
+<article class="gf-card position-relative">
+  {% if program.cover %}<img class="gf-card-img" src="{{ program.cover.url }}" alt="" loading="lazy">{% endif %}
+  <div class="gf-pad">
+    <h3><a class="stretched-link" href="{{ program.get_absolute_url }}">{{ program.title }}</a></h3>
+    <div class="gf-chips mb-3">
+      <span class="gf-chip">{{ program.get_goal_display }}</span>
+      <span class="gf-chip">{{ program.get_level_display }}</span>
+      {% if program.gender_focus != "ALL" %}<span class="gf-chip">{{ program.get_gender_focus_display }}</span>{% endif %}
+      {% if program.is_premium %}<span class="gf-chip is-hot">Premium</span>{% endif %}
+      {% if not program.is_published and not program.generated_for_id %}<span class="gf-chip is-warn">Draft</span>{% endif %}
+    </div>
+    <p class="gf-muted">{{ program.summary|truncatewords:24 }}</p>
+    <p class="mb-0">{{ program.duration_weeks }} week{{ program.duration_weeks|pluralize }} · {{ program.days_per_week }} day{{ program.days_per_week|pluralize }} a week · {{ program.minutes_per_session }} min · {{ program.get_equipment_display }}</p>
+  </div>
+</article>

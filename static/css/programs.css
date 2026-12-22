@@ -1,0 +1,44 @@
+/* My program: seven days in a row */
+.gf-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.gf-week li { padding: .875rem 1rem; }
+.gf-week li span { display: block; font-size: .875rem; }
+.gf-week li strong { font-weight: 600; }
+.gf-week .is-today { border-color: var(--gf-primary); box-shadow: inset 0 3px 0 var(--gf-primary); }
+
+/* A training day. On a phone every exercise is a small block with its numbers below. */
+@media (max-width: 575px) {
+  .gf-day-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .gf-day-table tr { display: grid; grid-template-columns: 1.4fr .6fr 1fr; gap: .5rem 1rem; padding: .875rem 1rem; }
+  .gf-day-table tr + tr { border-top: 1px solid var(--gf-border); }
+  .gf-day-table td { padding: 0; border: 0; }
+  .gf-day-table td:first-child, .gf-day-table td:last-child { grid-column: 1 / -1; }
+  .gf-day-table td[data-label]::before { content: attr(data-label); display: block; font-size: .8125rem; color: var(--gf-text-muted); }
+  .gf-day-table td.is-none { display: none; }
+}
+
+/* Program builder */
+.gf-builder-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 1rem; }
+.gf-builder-fields .wide { grid-column: 1 / -1; }
+.gf-b-week { margin-bottom: 1.25rem; }
+.gf-b-week > summary, .gf-b-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.gf-b-options { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 0 1rem; align-items: end; margin-top: 1rem; }
+.gf-b-options .gf-field:has([type=checkbox]) { padding-bottom: .625rem; }
+.gf-b-day { padding: 1rem; margin-top: 1rem; border: 1px solid var(--gf-border); border-radius: 12px; }
+.gf-b-day-fields { display: grid; grid-template-columns: 1fr 2fr; gap: 0 1rem; }
+.gf-b-line { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 .75rem; padding: 1rem 0 .25rem; border-top: 1px solid var(--gf-border); }
+.gf-b-line .gf-field { grid-column: span 2; margin-bottom: .75rem; }
+.gf-b-line .f-exercise { grid-column: span 4; }
+.gf-b-line .f-scaled_alternative { grid-column: span 4; }
+.gf-b-line .f-notes { grid-column: span 4; }
+.gf-b-line .gf-b-tools { grid-column: span 2; display: flex; justify-content: flex-end; align-items: end; gap: .25rem; margin-bottom: .75rem; }
+.gf-b-line label { font-size: .8125rem !important; color: var(--gf-text-muted); }
+.gf-b-handle { cursor: grab; touch-action: none; }
+.gf-b-week.is-repeat .gf-b-days { display: none; }
+.gf-b-week:first-of-type .gf-b-repeat { visibility: hidden; }
+@media (max-width: 767px) {
+  .gf-b-options, .gf-b-day-fields { grid-template-columns: 1fr; }
+  .gf-b-line { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gf-b-line .gf-field { grid-column: span 1; }
+  .gf-b-line :is(.f-exercise, .f-scaled_alternative, .f-notes, .gf-b-tools) { grid-column: 1 / -1; }
+  .gf-b-day { padding: .875rem; }
+}

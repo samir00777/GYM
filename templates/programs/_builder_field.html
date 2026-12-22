@@ -1,0 +1,1 @@
+<div class="gf-field f-{{ field.name }}{% if field.errors %} has-error{% endif %}">{% if field.field.widget.input_type == "checkbox" %}<label class="gf-check" for="{{ field.id_for_label }}">{{ field }} <span>{{ field.label }}</span></label>{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}{{ field.errors }}</div>

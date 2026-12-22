@@ -1,0 +1,11 @@
+<details class="gf-card gf-pad gf-static gf-b-week" data-week open>
+  <summary><h3 class="m-0">Week <span data-week-number></span></h3><span class="gf-muted" data-week-note></span></summary>
+  <div class="gf-b-options">
+    {% include "programs/_builder_field.html" with field=week.focus %}
+    {% include "programs/_builder_field.html" with field=week.is_deload %}
+    <div class="gf-b-repeat">{% include "programs/_builder_field.html" with field=week.repeat %}</div>
+  </div>
+  <input type="hidden" name="{{ week.prefix }}-days-TOTAL_FORMS" value="0" data-count="days">
+  <input type="hidden" name="{{ week.prefix }}-days-INITIAL_FORMS" value="0">
+  <div class="gf-b-days" data-days>{% for day in week.days.forms %}{% include "programs/_builder_day.html" %}{% endfor %}</div>
+</details>

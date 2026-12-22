@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ program.title }} · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ program.summary|truncatechars:150 }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/programs.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title=program.title text=program.summary %}
+  {% include "programs/_tabs.html" %}
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      {% if program.cover %}<img class="gf-card-img mb-4" src="{{ program.cover.url }}" alt="">{% endif %}
+      <div class="gf-card gf-pad gf-static">
+        <h2>Summary</h2>
+        <ul class="gf-list">
+          <li><span class="gf-muted">Goal</span><span>{{ program.get_goal_display }}</span></li>
+          <li><span class="gf-muted">Level</span><span>{{ program.get_level_display }}</span></li>
+          <li><span class="gf-muted">Length</span><span>{{ program.duration_weeks }} week{{ program.duration_weeks|pluralize }}, {{ program.total_workouts }} workouts</span></li>
+          <li><span class="gf-muted">Each week</span><span>{{ program.days_per_week }} day{{ program.days_per_week|pluralize }}, about {{ program.weekly_minutes }} minutes</span></li>
+          <li><span class="gf-muted">Equipment</span><span>{{ program.get_equipment_display }}</span></li>
+          <li><span class="gf-muted">Made for</span><span>{{ program.get_gender_focus_display }}</span></li>
+          {% if program.category %}<li><span class="gf-muted">Category</span><span>{{ program.category }}</span></li>{% endif %}
+          {% if program.author %}<li><span class="gf-muted">Written by</span><span>{{ program.author }}</span></li>{% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="gf-card gf-pad gf-static">
+        <h2>{% if enrollment %}You are on this program{% elif user.is_authenticated and not user.is_member %}The full plan{% else %}Follow it{% endif %}</h2>
+        {% if program.is_premium and not full_access %}
+        <p>This is a premium program. You can read week 1 here. The rest, and the PDF, open with any active membership.</p>
+        <a class="btn btn-primary" href="{% url 'billing:plans' %}">See membership plans</a>
+        {% else %}
+        <p class="gf-muted">{% if enrollment %}Started {{ enrollment.start_date|date:"j M Y" }}. {{ enrollment.progress_percent }}% of the time has passed.{% elif user.is_authenticated and not user.is_member %}All {{ program.duration_weeks }} weeks are below, and in the PDF.{% else %}Pick a start date and your workout of the day is worked out for you.{% endif %}</p>
+        <div class="gf-actions mt-3">
+          {% if enrollment %}<a class="btn btn-primary" href="{% url 'programs:my_program' %}">Open today's workout</a>
+          {% elif user.is_authenticated and user.is_member %}<a class="btn btn-primary" href="{% url 'programs:enroll' program.slug %}">Start this program</a>
+          {% elif not user.is_authenticated %}<a class="btn btn-primary" href="{% url 'programs:enroll' program.slug %}">Log in to start</a>{% endif %}
+          <a class="btn btn-outline-light" href="{% url 'programs:pdf' program.slug %}">Download PDF</a>
+          {% if user.is_authenticated and user.is_trainer and program.author_id == user.pk and not program.generated_for_id %}<a class="btn btn-outline-light" href="{% url 'programs:builder' %}?program={{ program.slug }}">Edit program</a>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+      <p class="gf-muted mt-3">RIR means reps in reserve: how many more reps you could have done when you stopped.</p>
+    </div>
+  </div>
+
+  {% if week %}
+  <section id="plan" aria-label="The plan">
+    <nav class="gf-tabs" aria-label="Weeks">
+      {% for item in open_weeks %}<a href="?week={{ item.week_number }}#plan"{% if item == week %} class="active" aria-current="true"{% endif %}>Week {{ item.week_number }}</a>{% endfor %}
+    </nav>
+    <div class="gf-section-head">
+      <h2>Week {{ week.week_number }}</h2>
+      <div class="gf-chips">{% if week.focus %}<span class="gf-chip">{{ week.focus }}</span>{% endif %}{% if week.is_deload %}<span class="gf-chip is-warn">Deload week</span>{% endif %}</div>
+    </div>
+    {% if has_swaps %}<p class="gf-card gf-pad gf-static">Some exercises are swapped because you reported an injury. <a href="{% url 'assessments:list' %}">See your injuries</a></p>{% endif %}
+    {% for entry in days %}
+    <h3 class="mt-4">{{ entry.day }}</h3>
+    {% if entry.day.notes %}<p class="gf-muted">{{ entry.day.notes }}</p>{% endif %}
+    {% include "programs/_day_table.html" with lines=entry.lines %}
+    {% endfor %}
+    {% if not full_access and weeks|length > 1 %}<p class="gf-muted mt-4">Weeks 2 to {{ program.duration_weeks }} open with any active membership.</p>{% endif %}
+  </section>
+  {% else %}
+  {% include "components/empty_state.html" with text="The training days of this program have not been written yet." %}
+  {% endif %}
+</div>
+{% endblock %}

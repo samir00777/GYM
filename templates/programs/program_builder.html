@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Program builder · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/programs.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% if object %}{% include "components/page_header.html" with title="Edit program" text=object.title %}
+  {% else %}{% include "components/page_header.html" with title="Program builder" text="Write week 1, then let the other weeks repeat it or give them their own days." %}{% endif %}
+  {% include "programs/_tabs.html" %}
+
+  {% if own_programs %}
+  <details class="gf-card gf-pad gf-static mb-4">
+    <summary>Your programs ({{ own_programs|length }})</summary>
+    <ul class="gf-list mt-2">
+      {% for program in own_programs %}<li><a href="{{ program.get_absolute_url }}">{{ program.title }}</a><span class="gf-inline"><span class="gf-chip {% if program.is_published %}is-ok{% else %}is-warn{% endif %}">{% if program.is_published %}Published{% else %}Draft{% endif %}</span><a href="?program={{ program.slug }}">Edit<span class="visually-hidden"> {{ program.title }}</span></a></span></li>{% endfor %}
+    </ul>
+    {% if object %}<a href="{% url 'programs:builder' %}">Start a new program</a>{% endif %}
+  </details>
+  {% endif %}
+
+  <noscript><p class="gf-card gf-pad gf-static">The builder needs JavaScript to add weeks, days and exercises. Turn it on and reload the page.</p></noscript>
+
+  <form class="gf-form" method="post" enctype="multipart/form-data" novalidate id="builder">
+    {% csrf_token %}
+    <section class="gf-card gf-pad gf-static mb-4" aria-labelledby="details">
+      <h2 id="details" class="mb-3">Details</h2>
+      {{ form.non_field_errors }}
+      <div class="gf-builder-fields">
+        {% for field in form %}<div class="{% if field.name in 'title summary cover is_premium is_published' %}wide{% endif %}">{{ field.as_field_group }}</div>{% endfor %}
+      </div>
+    </section>
+
+    <section aria-labelledby="plan">
+      <h2 id="plan" class="mb-2">The plan</h2>
+      <p class="gf-muted">The number of weeks and training days comes from the details above. A repeated week copies the last week you wrote. If it is also a deload week, it gets about 60% of the sets and two more reps in reserve. RIR means reps in reserve.</p>
+      {% if plan.errors %}<ul class="errorlist nonfield" role="alert">{% for error in plan.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+      <p class="errorlist nonfield" role="alert" data-too-big hidden>This plan is too long to save in one go. Let some weeks repeat an earlier week.</p>
+      <input type="hidden" name="weeks-TOTAL_FORMS" value="0" data-count="weeks">
+      <input type="hidden" name="weeks-INITIAL_FORMS" value="0">
+      <div data-weeks>{% for week in plan.weeks.forms %}{% include "programs/_builder_week.html" %}{% endfor %}</div>
+    </section>
+
+    <div class="gf-actions"><button class="btn btn-primary">Save program</button><a class="btn btn-link" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'programs:list' %}{% endif %}">Cancel</a></div>
+  </form>
+
+  <template id="blank-week">{% with week=plan.blank_week %}{% include "programs/_builder_week.html" %}{% endwith %}</template>
+  <template id="blank-day">{% with day=plan.blank_day %}{% include "programs/_builder_day.html" %}{% endwith %}</template>
+  <template id="blank-line">{% with line=plan.blank_line %}{% include "programs/_builder_line.html" %}{% endwith %}</template>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/sortable.min.js' %}"></script>
+<script src="{% static 'js/programs-builder.js' %}"></script>
+{% endblock %}

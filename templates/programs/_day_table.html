@@ -1,0 +1,21 @@
+{% comment %}One training day. Context: lines from services.safe_exercises.{% endcomment %}
+<div class="gf-table-wrap">
+  <table class="gf-table gf-day-table">
+    <thead><tr><th scope="col">Exercise</th><th scope="col">Sets and reps</th><th scope="col"><abbr title="Reps in reserve">RIR</abbr></th><th scope="col">Rest</th><th scope="col">Easier option</th></tr></thead>
+    <tbody>
+    {% for line in lines %}
+      <tr>
+        <td>
+          {% if line.exercise %}<a href="{{ line.exercise.get_absolute_url }}">{{ line.exercise.name }}</a>{% else %}Skip this one{% endif %}
+          {% if line.replaces %}<br><small class="gf-muted">Instead of {{ line.replaces.name }}, because of your injury</small>{% endif %}
+          {% if line.item.tempo or line.item.notes %}<br><small class="gf-muted">{% if line.item.tempo %}Tempo {{ line.item.tempo }}{% if line.item.notes %}, {% endif %}{% endif %}{{ line.item.notes }}</small>{% endif %}
+        </td>
+        <td class="text-nowrap" data-label="Sets and reps">{{ line.item.sets }} × {{ line.item.reps }}</td>
+        <td data-label="RIR">{{ line.item.target_rir|default_if_none:"-" }}</td>
+        <td data-label="Rest">{{ line.item.rest_seconds }}s</td>
+        <td data-label="Easier option"{% if line.replaces or not line.item.scaled_alternative %} class="is-none"{% endif %}>{% if line.item.scaled_alternative and not line.replaces %}<a href="{{ line.item.scaled_alternative.get_absolute_url }}">{{ line.item.scaled_alternative.name }}</a>{% else %}-{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>

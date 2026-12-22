@@ -1,0 +1,10 @@
+{% load gainz_tags %}<nav class="gf-tabs" aria-label="Programs">
+  <a class="{% active_link 'programs:list' 'programs:detail' %}" href="{% url 'programs:list' %}">Find a program</a>
+  {% if user.is_authenticated and user.is_member %}
+  <a class="{% active_link 'programs:my_program' 'programs:enroll' %}" href="{% url 'programs:my_program' %}">My program</a>
+  <a class="{% active_link 'programs:generator' %}" href="{% url 'programs:generator' %}">Program generator</a>
+  {% elif user.is_authenticated and user.is_trainer %}
+  <a class="{% active_link 'programs:builder' %}" href="{% url 'programs:builder' %}">Program builder</a>
+  {% endif %}
+  <a class="{% active_link 'programs:wod' 'programs:wod_score' %}" href="{% url 'programs:wod' %}">Workout of the day</a>
+</nav>

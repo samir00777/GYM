@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Workout of the day · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}One workout a day, in an Rx and a scaled version, with a score board.{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Workout of the day" text="Rx is the workout as written. Scaled is the lighter version. Do either one and post your score." %}
+  {% include "programs/_tabs.html" %}
+  {% if wod %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <section class="gf-card gf-pad gf-static mb-4">
+        <p class="gf-muted mb-1">{{ wod.date|date:"l j F Y" }}</p>
+        <h2>{{ wod.title }}</h2>
+        <div class="gf-chips mb-3"><span class="gf-chip">Score: {{ wod.get_score_type_display }}</span>{% if wod.time_cap %}<span class="gf-chip">Time cap {{ wod.time_cap }} min</span>{% endif %}</div>
+        <div class="row g-4">
+          <div class="col-md-6"><h3>Rx</h3>{{ wod.rx_version|linebreaks }}</div>
+          {% if wod.scaled_version %}<div class="col-md-6"><h3>Scaled</h3>{{ wod.scaled_version|linebreaks }}</div>{% endif %}
+        </div>
+      </section>
+      <section aria-labelledby="board">
+        <h2 id="board" class="mb-3">Score board</h2>
+        {% if scoreboard %}
+        <div class="gf-table-wrap"><table class="gf-table">
+          <thead><tr><th scope="col">Rank</th><th scope="col">Member</th><th scope="col">Version</th><th scope="col" class="num">Score</th></tr></thead>
+          <tbody>{% for row in scoreboard %}<tr{% if row.entry == own_score %} aria-current="true"{% endif %}><td>{{ row.rank }}</td><td>{{ row.entry.member.user.first_name|default:"Member" }}{% if row.entry == own_score %} (you){% endif %}{% if row.entry.member.branch %}<br><small class="gf-muted">{{ row.entry.member.branch }}</small>{% endif %}</td><td>{% if row.entry.is_rx %}Rx{% else %}Scaled{% endif %}</td><td class="num text-nowrap">{{ row.score }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+        {% else %}{% include "components/empty_state.html" with text="No scores yet. Be the first to post one." %}{% endif %}
+      </section>
+    </div>
+    <div class="col-lg-5">
+      {% if score_form %}
+      <form class="gf-form gf-card gf-pad gf-static mb-4" method="post" action="{% url 'programs:wod_score' wod.pk %}" novalidate>
+        <h2>{% if own_score %}Change your score{% else %}Post your score{% endif %}</h2>
+        {% csrf_token %}{{ score_form }}
+        <button class="btn btn-primary">{% if own_score %}Save new score{% else %}Post score{% endif %}</button>
+      </form>
+      {% elif not user.is_authenticated %}
+      <div class="gf-card gf-pad gf-static mb-4"><h2>Post your score</h2><p>Members can put their score on the board.</p><a class="btn btn-primary" href="{% url 'accounts:login' %}?next={{ wod.get_absolute_url|urlencode }}">Log in</a></div>
+      {% endif %}
+      {% include "programs/_recent_wods.html" %}
+    </div>
+  </div>
+  {% else %}
+    {% if day == today %}{% include "components/empty_state.html" with text="Today's workout has not been posted yet." %}
+    {% else %}{% url 'programs:wod' as wod_url %}{% include "components/empty_state.html" with text="There was no workout on that day." url=wod_url action="See today's workout" %}{% endif %}
+    {% include "programs/_recent_wods.html" %}
+  {% endif %}
+</div>
+{% endblock %}

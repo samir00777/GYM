@@ -1,0 +1,8 @@
+<div class="gf-b-line" data-line>
+  {% for field in line %}{% include "programs/_builder_field.html" %}{% endfor %}
+  <div class="gf-b-tools">
+    <button class="gf-icon-btn gf-b-handle" type="button" data-up aria-label="Move this exercise up" title="Move up, or drag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    <button class="gf-icon-btn" type="button" data-down aria-label="Move this exercise down" title="Move down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+    <button class="gf-icon-btn" type="button" data-remove-line aria-label="Remove this exercise" title="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</div>

@@ -1,0 +1,8 @@
+<p class="gf-muted" role="status">{{ paginator.count }} program{{ paginator.count|pluralize }}</p>
+{% if programs %}
+<div class="gf-grid">{% for program in programs %}{% include "programs/_program_card.html" %}{% endfor %}</div>
+{% include "components/pagination.html" %}
+{% else %}
+{% url 'programs:list' as list_url %}
+{% include "components/empty_state.html" with text="No program matches these filters." url=list_url action="Clear the filters" %}
+{% endif %}
