@@ -73,7 +73,7 @@
           <ul class="dropdown-menu">
             <li><a class="dropdown-item" href="{% url 'classes:schedule' %}">{% translate "Timetable" %}</a></li>
             <li><a class="dropdown-item" href="{% url 'classes:videos' %}">{% translate "Class videos" %}</a></li>
-            <li><a class="dropdown-item" href="{% url 'classes:facilities' %}">{% translate "Sauna and recovery" %}</a></li>
+            {% if not user.is_trainer %}<li><a class="dropdown-item" href="{% url 'classes:facilities' %}">{% translate "Sauna and recovery" %}</a></li>{% endif %}
           </ul>
         </li>
         <li class="nav-item"><a class="nav-link {% active_link 'trainers' %}" href="{% url 'trainers:list' %}">{% translate "Trainers" %}</a></li>

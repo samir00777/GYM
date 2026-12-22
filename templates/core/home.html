@@ -11,8 +11,13 @@
         </h1>
         <p class="gf-hero-text">{% blocktranslate %}Your membership, classes, coaching, workouts and nutrition, all in {{ SITE_NAME }}.{% endblocktranslate %}</p>
         <div class="gf-hero-actions">
+          {% if user.is_authenticated %}
+          <a class="btn btn-primary btn-lg" href="{% url 'accounts:dashboard' %}">{% translate "Dashboard" %}</a>
+          <a class="btn btn-outline-light btn-lg" href="{% url 'classes:schedule' %}">{% translate "See the timetable" %}</a>
+          {% else %}
           <a class="btn btn-primary btn-lg" href="{% url 'enquiries:trial' %}">{% translate "Start free trial" %}</a>
           <a class="btn btn-outline-light btn-lg" href="{% url 'tours:list' %}">{% translate "Book a tour" %}</a>
+          {% endif %}
         </div>
       </div>
       <div class="col-lg-5 d-none d-lg-block"><img class="gf-plate" src="{% static 'img/plate.svg' %}" width="440" height="440" alt=""></div>
@@ -68,7 +73,7 @@
       <h3>{{ plan.name }}</h3>
       <p class="gf-price">{{ plan.monthly_equivalent|inr }} <small>{% translate "a month, GST included" %}</small></p>
       <ul class="gf-ticks">{% for feature in plan.features|slice:":4" %}<li>{{ feature }}</li>{% endfor %}</ul>
-      <a class="btn {% if plan.is_popular %}btn-primary{% else %}btn-outline-light{% endif %} w-100" href="{% url 'billing:checkout' %}?plan={{ plan.slug }}">{% blocktranslate with name=plan.name %}Choose {{ name }}{% endblocktranslate %}</a>
+      {% if not user.is_trainer %}<a class="btn {% if plan.is_popular %}btn-primary{% else %}btn-outline-light{% endif %} w-100" href="{% url 'billing:checkout' %}?plan={{ plan.slug }}">{% blocktranslate with name=plan.name %}Choose {{ name }}{% endblocktranslate %}</a>{% endif %}
     </article>
     {% endfor %}
   </div>

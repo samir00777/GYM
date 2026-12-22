@@ -8,7 +8,8 @@
     {% if day.slots %}
     <div class="gf-slots">
       {% for slot in day.slots %}
-      {% if slot.places_left > 0 %}<a class="gf-slot" href="{% url 'tours:book' slot.pk %}" aria-label="Book {{ slot.starts_at|date:'l j F, g:i a' }}, {{ slot.places_left }} place{{ slot.places_left|pluralize }} left">{{ slot.starts_at|time:"g:i a" }}<small>{{ slot.places_left }} left</small></a>
+      {% if slot.places_left > 0 and user.is_trainer %}<span class="gf-slot">{{ slot.starts_at|time:"g:i a" }}<small>{{ slot.places_left }} left</small></span>
+      {% elif slot.places_left > 0 %}<a class="gf-slot" href="{% url 'tours:book' slot.pk %}" aria-label="Book {{ slot.starts_at|date:'l j F, g:i a' }}, {{ slot.places_left }} place{{ slot.places_left|pluralize }} left">{{ slot.starts_at|time:"g:i a" }}<small>{{ slot.places_left }} left</small></a>
       {% else %}<span class="gf-slot is-full" aria-disabled="true">{{ slot.starts_at|time:"g:i a" }}<small>Full</small></span>{% endif %}
       {% endfor %}
     </div>

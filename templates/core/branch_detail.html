@@ -13,7 +13,7 @@
       {% if branch.is_24x7 %}<p>Open 24 hours, every day.</p>{% else %}<ul class="gf-hours">{% for row in hours %}<li{% if row.today %} class="today"{% endif %}><span>{{ row.day }}</span><span>{% if row.hours %}{{ row.hours.0 }} to {{ row.hours.1 }}{% else %}Closed{% endif %}</span></li>{% endfor %}</ul>{% endif %}
     </section></div>
     <div class="col-lg-4"><section class="gf-card gf-pad gf-static h-100"><h2>Visit us</h2><p>{{ branch.address }}</p>
-      <div class="d-grid gap-2"><a class="btn btn-primary" href="{% url 'tours:list' %}?branch={{ branch.slug }}">Book a tour</a><a class="btn btn-outline-light" href="{% url 'enquiries:trial' %}?branch={{ branch.pk }}">Get a free trial pass</a>{% if branch.phone %}<a class="btn btn-link" href="tel:{{ branch.phone|cut:' ' }}">Call {{ branch.phone }}</a>{% endif %}{% if branch.latitude %}<a class="btn btn-link" href="https://www.openstreetmap.org/?mlat={{ branch.latitude }}&amp;mlon={{ branch.longitude }}#map=16/{{ branch.latitude }}/{{ branch.longitude }}" rel="noopener">Open the map</a>{% endif %}</div>
+      <div class="d-grid gap-2"><a class="btn btn-primary" href="{% url 'tours:list' %}?branch={{ branch.slug }}">Book a tour</a>{% if not user.is_trainer %}<a class="btn btn-outline-light" href="{% url 'enquiries:trial' %}?branch={{ branch.pk }}">Get a free trial pass</a>{% endif %}{% if branch.phone %}<a class="btn btn-link" href="tel:{{ branch.phone|cut:' ' }}">Call {{ branch.phone }}</a>{% endif %}{% if branch.latitude %}<a class="btn btn-link" href="https://www.openstreetmap.org/?mlat={{ branch.latitude }}&amp;mlon={{ branch.longitude }}#map=16/{{ branch.latitude }}/{{ branch.longitude }}" rel="noopener">Open the map</a>{% endif %}</div>
     </section></div>
   </div>
 

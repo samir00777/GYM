@@ -25,8 +25,10 @@
         <ul class="list-unstyled mb-0">
           <li><a href="{% url 'core:branches' %}">{% translate "Branches" %}</a></li>
           <li><a href="{% url 'tours:list' %}">{% translate "Book a tour" %}</a></li>
+          {% if not user.is_authenticated or user.is_member %}
           <li><a href="{% url 'enquiries:trial' %}">{% translate "Free trial" %}</a></li>
           <li><a href="{% url 'store:gift_card' %}">{% translate "Gift cards" %}</a></li>
+          {% endif %}
         </ul>
       </div>
       <div class="col-6 col-lg-2">

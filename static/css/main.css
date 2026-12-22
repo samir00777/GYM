@@ -186,7 +186,8 @@ a.gf-chip:hover { border-color: var(--gf-text-muted); color: var(--gf-text); }
 .gf-list > li:first-child { border-top: 0; }
 
 /* Numbers */
-.gf-figure strong { display: block; font-family: var(--gf-font-head); font-weight: 400; font-size: 2.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.gf-figure { min-width: 0; }
+.gf-figure strong { display: block; overflow-wrap: anywhere; font-family: var(--gf-font-head); font-weight: 400; font-size: 2.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .gf-figure span { color: var(--gf-text-muted); font-size: .9375rem; }
 
 /* Avatars */
