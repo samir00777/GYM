@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -219,6 +220,16 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=3600)
     CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
+    # The dummy gateway accepts every payment, so on a live site plans would be free.
+    if (
+        PAYMENT_GATEWAY == "dummy"
+        and "test" not in sys.argv
+        and not env.bool("ALLOW_DUMMY_PAYMENTS", default=False)
+    ):
+        raise ImproperlyConfigured(
+            "Set PAYMENT_GATEWAY=razorpay and its keys in .env. For a demo site that "
+            "takes no real money, set ALLOW_DUMMY_PAYMENTS=True."
+        )
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
