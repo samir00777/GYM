@@ -142,3 +142,13 @@ class CoreViewTests(TestCase):
         ):
             response = self.client.get(f"/private-media/{path}")
             self.assertEqual(response.status_code, 404, path)
+
+    def test_back_button_gets_the_full_page(self):
+        url, live = reverse("core:branches"), {"HX-Request": "true"}
+        partial = self.client.get(url, headers=live)
+        self.assertNotContains(partial, "<html")
+        self.assertIn("HX-Request", partial["Vary"])
+        restored = self.client.get(
+            url, headers={**live, "HX-History-Restore-Request": "true"}
+        )
+        self.assertContains(restored, "<html")

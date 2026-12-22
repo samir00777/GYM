@@ -1,5 +1,6 @@
 from django.contrib.auth.mixins import AccessMixin
 from django.core.exceptions import PermissionDenied
+from django.utils.cache import patch_vary_headers
 
 
 class RoleRequiredMixin(AccessMixin):
@@ -49,11 +50,25 @@ class BranchScopedMixin:
 
 
 class HTMXTemplateMixin:
-    """Returns partial_template_name for HTMX requests, the full page otherwise."""
+    """Returns partial_template_name for HTMX requests, the full page otherwise.
+
+    The back button can ask for the same address again, so caches must keep the two
+    apart, and HTMX's own history request needs the full page.
+    """
 
     partial_template_name = None
 
     def get_template_names(self):
-        if self.partial_template_name and self.request.headers.get("HX-Request"):
+        headers = self.request.headers
+        if (
+            self.partial_template_name
+            and headers.get("HX-Request")
+            and not headers.get("HX-History-Restore-Request")
+        ):
             return [self.partial_template_name]
         return super().get_template_names()
+
+    def render_to_response(self, context, **response_kwargs):
+        response = super().render_to_response(context, **response_kwargs)
+        patch_vary_headers(response, ["HX-Request"])
+        return response
