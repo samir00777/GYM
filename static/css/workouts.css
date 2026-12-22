@@ -1,0 +1,40 @@
+/* Workout logger */
+.gf-logger { padding-bottom: 11rem; }
+.gf-set-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0 .875rem; }
+.gf-last { margin-bottom: 1.125rem; padding: .75rem 1rem; border-left: 3px solid var(--gf-primary); border-radius: 0 12px 12px 0; background: var(--gf-surface-2); }
+.gf-text-btn { padding: 0; border: 0; background: none; color: var(--gf-accent); text-decoration: underline; }
+.gf-plan-pick { padding: .25rem 0; border: 0; background: none; color: var(--gf-text); font-weight: 600; text-align: left; }
+.gf-plan-pick:hover, .gf-plan-pick[aria-current] { text-decoration: underline; text-decoration-color: var(--gf-primary); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.gf-sets:has([data-set]) .gf-sets-empty { display: none; }
+.gf-list:empty { display: none; }
+.gf-sets > li { flex-wrap: nowrap; }
+.gf-set-numbers { display: flex; align-items: center; gap: .625rem; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gf-sets li[data-set] { animation: gf-set-in .4s ease-out; }
+@keyframes gf-set-in { from { background: color-mix(in srgb, var(--gf-primary) 25%, transparent); } }
+
+/* Rest timer: circle that empties, pulsing for the last 3 seconds */
+.gf-rest { position: fixed; inset: auto 0 1rem; z-index: 1035; display: flex; align-items: center; gap: 1rem; width: min(calc(100% - 2rem), 400px); margin-inline: auto; padding: .875rem 1.125rem; border: 1px solid var(--gf-border); border-radius: 16px; background: var(--gf-surface); box-shadow: 0 8px 32px rgba(0, 0, 0, .4); }
+.gf-rest[hidden] { display: none; }
+@media (max-width: 991px) { .gf-rest { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+.gf-rest-ring { position: relative; flex: none; width: 112px; height: 112px; }
+.gf-rest-ring svg { width: 100%; transform: rotate(-90deg); }
+.gf-rest-ring circle { fill: none; stroke: var(--gf-surface-2); stroke-width: 9; }
+.gf-rest-ring .fill { stroke: var(--gf-primary); transition: stroke-dasharray .25s linear; }
+.gf-rest-ring strong { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--gf-font-head); font-weight: 400; font-size: 2.5rem; font-variant-numeric: tabular-nums; }
+.gf-rest-side { display: grid; gap: .625rem; min-width: 0; }
+.gf-rest-side > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.gf-rest.is-last .gf-rest-ring { animation: gf-pulse 1s ease-in-out infinite; }
+.gf-rest.is-last .fill { stroke: var(--gf-secondary); }
+@keyframes gf-pulse { 50% { transform: scale(1.1); } }
+
+/* Totals, calendar and charts */
+.gf-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 1.25rem; }
+.gf-calendar { padding: .75rem; }
+.gf-calendar table { width: 100%; table-layout: fixed; text-align: center; font-variant-numeric: tabular-nums; }
+.gf-calendar th { padding: .5rem 0; font-size: .8125rem; font-weight: 500; color: var(--gf-text-muted); }
+.gf-calendar td { padding: 2px; }
+.gf-calendar td > * { display: grid; place-items: center; min-height: 44px; border-radius: 10px; }
+.gf-calendar td a { background: var(--gf-primary); color: var(--gf-on-primary); font-weight: 600; text-decoration: none; }
+.gf-calendar .is-other { opacity: .4; }
+.gf-calendar .is-today > * { outline: 2px solid var(--gf-text-muted); outline-offset: -2px; }
+.gf-chart { position: relative; height: 280px; }

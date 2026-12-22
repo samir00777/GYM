@@ -1,0 +1,5 @@
+<ol id="set-list" class="gf-list gf-sets">
+  <li class="gf-muted gf-sets-empty">No sets yet. Your first one appears here.</li>
+  {% for set in sets %}{% include "workouts/_set_row.html" %}{% endfor %}
+</ol>
+{% if is_partial %}{% include "workouts/_totals.html" %}{% include "workouts/_plan.html" %}{% endif %}

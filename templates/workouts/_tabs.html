@@ -1,0 +1,6 @@
+{% load gainz_tags %}<nav class="gf-tabs" aria-label="Workouts">
+  <a class="{% active_link 'workouts:history' 'workouts:summary' 'workouts:logger' %}" href="{% url 'workouts:history' %}">Workouts</a>
+  <a class="{% active_link 'workouts:records' %}" href="{% url 'workouts:records' %}">Records</a>
+  <a href="{% url 'programs:my_program' %}">My program</a>
+  <a href="{% url 'exercises:list' %}">Exercises</a>
+</nav>

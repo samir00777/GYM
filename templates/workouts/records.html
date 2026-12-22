@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Personal records · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Personal records" text="Your best lift for every exercise. The one-rep max is an estimate from sets of up to 12 reps." %}
+  {% include "workouts/_tabs.html" %}
+  {% if exercise %}
+  <section class="gf-card gf-pad gf-static mb-4">
+    <div class="gf-section-head"><h2>{{ exercise.name }}</h2><a href="{% url 'workouts:records' %}">Close</a></div>
+    {% if history|length > 1 %}
+    <div class="gf-chart"><canvas data-chart="history-data" data-unit="kg" data-label="Estimated one-rep max" role="img" aria-label="Estimated one-rep max for {{ exercise.name }} over time"></canvas></div>
+    {{ history|json_script:"history-data" }}
+    <details class="mt-3"><summary>Show the numbers</summary><ul class="gf-list">{% for point in history %}<li><span>{{ point.date }}</span><span>{{ point.value|floatformat:1 }} kg</span></li>{% endfor %}</ul></details>
+    {% else %}<p class="gf-muted mb-0">Log this exercise with weight in at least two workouts to see a chart.</p>{% endif %}
+  </section>
+  {% endif %}
+  {% if records %}
+  <div class="gf-table-wrap"><table class="gf-table">
+    <thead><tr><th scope="col">Exercise</th><th scope="col">Record</th><th scope="col" class="num">Weight</th><th scope="col">Date</th></tr></thead>
+    <tbody>{% for record in records %}<tr><td><a href="?exercise={{ record.exercise.slug }}">{{ record.exercise.name }}</a></td><td>{{ record.get_record_type_display }}</td><td class="num text-nowrap">{{ record.value|floatformat:1 }} kg</td><td class="text-nowrap">{{ record.achieved_on|date:"j M Y" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "components/pagination.html" %}
+  {% else %}
+  {% url 'workouts:history' as history_url %}
+  {% include "components/empty_state.html" with text="No records yet. Log a set with weight and it becomes the mark to beat." url=history_url action="Go to workouts" %}
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/workouts.css' %}">{% endblock %}
+{% block extra_js %}{% if history|length > 1 %}<script src="{% static 'vendor/chart.umd.min.js' %}"></script><script src="{% static 'js/progress-charts.js' %}"></script>{% endif %}{% endblock %}

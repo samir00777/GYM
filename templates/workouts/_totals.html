@@ -1,0 +1,4 @@
+<div id="session-totals" class="d-flex gap-4"{% if is_partial %} hx-swap-oob="true"{% endif %}>
+  <div class="gf-figure"><strong>{{ set_count }}</strong><span>working set{{ set_count|pluralize }}</span></div>
+  <div class="gf-figure"><strong>{{ volume|floatformat:"0g" }}</strong><span>kg lifted</span></div>
+</div>

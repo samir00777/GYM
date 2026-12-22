@@ -1,0 +1,9 @@
+<li id="set-{{ set.pk }}" data-set>
+  <span><strong>{{ set.exercise.name }}</strong><br>
+    <span class="gf-muted">Set {{ set.set_number }}{% if set.set_type != "WORKING" %}, {{ set.get_set_type_display|lower }}{% endif %}</span></span>
+  <span class="gf-set-numbers">
+    {% if set.is_pr %}<span class="gf-chip is-hot">Record</span>{% endif %}
+    <span>{% if set.weight_kg %}{{ set.weight_kg|floatformat }} kg × {{ set.reps }}{% else %}{{ set.reps }} rep{{ set.reps|pluralize }}{% endif %}{% if set.rir is not None %}<br><small class="gf-muted">RIR {{ set.rir }}</small>{% elif set.rpe is not None %}<br><small class="gf-muted">RPE {{ set.rpe|floatformat }}</small>{% endif %}</span>
+    <button class="gf-icon-btn" type="button" hx-post="{% url 'workouts:add_set' session.pk %}" hx-vals='{"remove_set": "{{ set.pk }}"}' hx-target="#set-list" hx-swap="outerHTML" hx-confirm="Remove this set?" aria-label="Remove {{ set.exercise.name }}, set {{ set.set_number }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </span>
+</li>

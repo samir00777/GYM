@@ -1,0 +1,8 @@
+{% comment %}Muscle heatmap. Context: heatmap from services.muscle_volume_heatmap, empty_text.{% endcomment %}
+{% if heatmap.rows %}
+{% include "exercises/_body_map.html" with map_mode="heat" heat=heatmap.levels map_label="Muscles trained, darker for more sets" %}
+<ul class="gf-list mt-3">
+  {% for row in heatmap.rows|slice:":6" %}<li><span><i class="gf-heat-dot" data-heat="{{ row.level }}"></i> {{ row.name }}</span><span>{{ row.sets|floatformat }} set{{ row.sets|pluralize }}</span></li>{% endfor %}
+</ul>
+<p class="gf-help mb-0">A set counts fully for the main muscle and half for the muscles that help.</p>
+{% else %}<p class="gf-muted mb-0">{{ empty_text }}</p>{% endif %}

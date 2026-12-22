@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ session.title }} · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/workouts.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page gf-logger" data-logger data-session="{{ session.pk }}">
+  {% include "components/page_header.html" with title=session.title %}
+  <div class="gf-section-head">
+    <p class="gf-muted m-0">Started at {{ session.started_at|date:"g:i A" }}. <span data-elapsed="{{ session.started_at|date:'c' }}">{{ session.duration_minutes }} min</span></p>
+    <button class="btn btn-outline-light btn-sm" type="button" data-voice aria-pressed="false">Voice coach: off</button>
+  </div>
+  <p class="gf-card gf-pad gf-static" data-pending hidden role="status"></p>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <form class="gf-form gf-card gf-pad gf-static mb-4" id="set-form" method="post" action="{% url 'workouts:add_set' session.pk %}"
+            hx-post="{% url 'workouts:add_set' session.pk %}" hx-target="#set-list" hx-swap="afterbegin" hx-disabled-elt="#save-set" novalidate>
+        {% csrf_token %}{{ set_form.client_id }}
+        <h2>Log a set</h2>
+        {% include "workouts/_set_errors.html" %}
+        <div class="gf-field">
+          <label for="id_exercise">Exercise</label>
+          <select name="exercise" id="id_exercise" required>
+            <option value="">Choose an exercise</option>
+            {% for muscle, options in exercise_groups %}<optgroup label="{{ muscle }}">{% for pk, name in options %}<option value="{{ pk }}"{% if pk|stringformat:"s" == chosen %} selected{% endif %}>{{ name }}</option>{% endfor %}</optgroup>{% endfor %}
+          </select>
+        </div>
+        <div class="gf-last" data-last aria-live="polite" hidden>
+          <p class="mb-1" data-last-sets></p>
+          <p class="mb-0 gf-muted" data-last-note></p>
+        </div>
+        <div class="gf-set-fields">
+          <div class="gf-field"><label for="id_weight_kg">Weight (kg)</label>{{ set_form.weight_kg }}</div>
+          <div class="gf-field"><label for="id_reps">Reps</label>{{ set_form.reps }}</div>
+          <div class="gf-field" data-scale="rir"><label for="id_rir"><abbr title="Reps in reserve: how many more you could have done">RIR</abbr></label>{{ set_form.rir }}</div>
+          <div class="gf-field" data-scale="rpe" hidden><label for="id_rpe"><abbr title="Rate of perceived exertion: 10 is everything you had">RPE</abbr></label>{{ set_form.rpe }}</div>
+          <div class="gf-field"><label for="id_set_type">Set type</label>{{ set_form.set_type }}</div>
+          <div class="gf-field"><label for="id_rest_seconds">Rest (s)</label>{{ set_form.rest_seconds }}</div>
+        </div>
+        <p class="gf-help mt-0">Leave the weight empty for bodyweight. <button class="gf-text-btn" type="button" data-swap-scale>Use RPE instead of RIR</button></p>
+        <button class="btn btn-primary btn-lg w-100" id="save-set">Save set</button>
+      </form>
+      <section class="gf-card gf-pad gf-static mb-4" aria-labelledby="sets-title">
+        <h2 id="sets-title">Your sets</h2>
+        <ul class="gf-list" data-waiting aria-label="Sets waiting to be sent"></ul>
+        {% include "workouts/_set_list.html" %}
+      </section>
+    </div>
+    <div class="col-lg-5">
+      {% include "workouts/_plan.html" %}
+      <section class="gf-card gf-pad gf-static mb-4">
+        <h2>So far</h2>
+        {% include "workouts/_totals.html" %}
+      </section>
+      <form class="gf-form gf-card gf-pad gf-static" method="post" action="{% url 'workouts:finish' session.pk %}" id="finish-form" novalidate>
+        <h2>Finish</h2>
+        {% csrf_token %}{{ finish_form }}
+        <div class="gf-actions"><button class="btn btn-primary">Finish workout</button></div>
+      </form>
+      <form class="mt-3 text-center" method="post" action="{% url 'workouts:finish' session.pk %}" data-confirm="Discard this workout and all its sets?">{% csrf_token %}<input type="hidden" name="discard" value="1"><button class="btn btn-link">Discard workout</button></form>
+    </div>
+  </div>
+
+  <section class="gf-rest" data-rest hidden aria-label="Rest timer">
+    <div class="gf-rest-ring" role="timer" aria-label="Seconds of rest left">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="fill" cx="50" cy="50" r="43" pathLength="100" stroke-dasharray="100 100"/></svg>
+      <strong data-rest-left>0</strong>
+    </div>
+    <div class="gf-rest-side">
+      <span data-rest-next>Rest</span>
+      <div>
+        <button class="btn btn-outline-light btn-sm" type="button" data-rest-add="-15" aria-label="15 seconds less">-15</button>
+        <button class="btn btn-outline-light btn-sm" type="button" data-rest-add="15" aria-label="15 seconds more">+15</button>
+        <button class="btn btn-primary btn-sm" type="button" data-rest-skip>Skip</button>
+      </div>
+    </div>
+  </section>
+  {{ logger_data|json_script:"logger-data" }}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/workouts-sync.js' %}" data-member="{{ user.member_profile.pk }}" data-url="{% url 'workouts:sync' %}"></script>
+<script src="{% static 'js/workouts-logger.js' %}"></script>
+{% endblock %}

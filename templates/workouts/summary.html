@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ session.title }}, summary · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/exercises.css' %}"><link rel="stylesheet" href="{% static 'css/workouts.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page"{% if just_finished and records and is_owner %} data-celebrate{% endif %}>
+  {% include "components/page_header.html" with title=session.title %}
+  {% if is_owner %}{% include "workouts/_tabs.html" %}{% endif %}
+  <p class="gf-muted">{% if not is_owner %}{{ session.member.user }}, {% endif %}{{ session.started_at|date:"l j F Y, g:i A" }}{% if session.mood %}. Felt {{ session.get_mood_display|lower }}{% endif %}</p>
+  <section class="gf-card gf-pad gf-static mb-4" aria-label="Totals">
+    <div class="gf-numbers">
+      <div class="gf-figure"><strong>{{ session.duration_minutes }}</strong><span>minute{{ session.duration_minutes|pluralize }}</span></div>
+      <div class="gf-figure"><strong>{{ set_count }}</strong><span>working set{{ set_count|pluralize }}</span></div>
+      <div class="gf-figure"><strong>{{ volume|floatformat:"0g" }}</strong><span>kg lifted</span></div>
+      <div class="gf-figure"><strong>{{ session.effort_points }}</strong><span>effort points</span></div>
+      <div class="gf-figure"><strong>{{ records|length }}</strong><span>record set{{ records|length|pluralize }}</span></div>
+    </div>
+    <p class="gf-help mb-0 mt-3">Effort points: 1 for each working set, 2 if you stopped at RIR 2, 3 at RIR 1 or less.</p>
+  </section>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      {% if session.notes %}<section class="gf-card gf-pad gf-static mb-4"><h2>Notes</h2><p class="mb-0">{{ session.notes|linebreaksbr }}</p></section>{% endif %}
+      {% for group in groups %}
+      <section class="gf-card gf-pad gf-static mb-4">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+          <h2 class="m-0"><a class="text-reset text-decoration-none" href="{{ group.exercise.get_absolute_url }}">{{ group.exercise.name }}</a></h2>
+          {% if group.next_weight %}<span class="gf-chip">Next time: {{ group.next_weight|floatformat }} kg</span>{% endif %}
+        </div>
+        <ol class="gf-list">
+          {% for set in group.sets %}<li><span>Set {{ set.set_number }}{% if set.set_type != "WORKING" %}, {{ set.get_set_type_display|lower }}{% endif %}{% if set.is_pr %} <span class="gf-chip is-hot">Record</span>{% endif %}</span><span>{% if set.weight_kg %}{{ set.weight_kg|floatformat }} kg × {{ set.reps }}{% else %}{{ set.reps }} rep{{ set.reps|pluralize }}{% endif %}{% if set.rir is not None %} <span class="gf-muted">RIR {{ set.rir }}</span>{% elif set.rpe is not None %} <span class="gf-muted">RPE {{ set.rpe|floatformat }}</span>{% endif %}</span></li>{% endfor %}
+        </ol>
+      </section>
+      {% empty %}{% include "components/empty_state.html" with text="No sets were logged in this workout." %}
+      {% endfor %}
+    </div>
+    <div class="col-lg-5">
+      <section class="gf-card gf-pad gf-static mb-4">
+        <h2>Muscles trained</h2>
+        {% include "workouts/_heatmap.html" with empty_text="Log a set to see which muscles it trains." %}
+      </section>
+      {% if is_owner %}
+      <div class="gf-actions">
+        <a class="btn btn-primary" href="{% url 'community:post_create' %}?workout={{ session.pk }}">Share in the feed</a>
+        <a class="btn btn-outline-light" href="{% url 'workouts:history' %}">All workouts</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

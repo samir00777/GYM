@@ -1,0 +1,16 @@
+<div id="session-plan"{% if is_partial %} hx-swap-oob="true"{% endif %}>
+{% if plan %}
+<section class="gf-card gf-pad gf-static mb-4">
+  <h2>Today's plan</h2>
+  <ul class="gf-list">
+    {% for line in plan %}
+    <li>
+      <span><button class="gf-plan-pick" type="button" data-pick="{{ line.exercise.pk }}" data-name="{{ line.exercise.name }}" data-sets="{{ line.item.sets }}" data-done="{{ line.done }}">{{ line.exercise.name }}</button><br>
+        <small class="gf-muted">{{ line.item.sets }} × {{ line.item.reps }}{% if line.item.target_rir is not None %}, RIR {{ line.item.target_rir }}{% endif %}{% if line.item.tempo %}, tempo {{ line.item.tempo }}{% endif %}{% if line.replaces %}. Instead of {{ line.replaces.name }}{% endif %}{% if line.item.notes %}. {{ line.item.notes }}{% endif %}</small></span>
+      <span class="gf-chip{% if line.done >= line.item.sets %} is-ok{% endif %}">{{ line.done }} of {{ line.item.sets }} set{{ line.item.sets|pluralize }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+</div>
