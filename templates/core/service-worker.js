@@ -1,16 +1,10 @@
 {% load static %}// Keeps the design files and an offline page on the phone. Personal pages are never stored.
-const CACHE = "gainzfit-v1";
+const CACHE = "gainzfit-{{ version }}";
 const OFFLINE = "{% url 'core:offline' %}";
 const FILES = [
   OFFLINE,
-  "{% static 'css/tokens.css' %}",
-  "{% static 'css/main.css' %}",
-  "{% static 'js/main.js' %}",
-  "{% static 'vendor/bootstrap.min.css' %}",
-  "{% static 'vendor/bootstrap.bundle.min.js' %}",
-  "{% static 'vendor/htmx.min.js' %}",
-  "{% static 'img/favicon.svg' %}",
-];
+{% for file in files %}  "{% static file %}",
+{% endfor %}];
 
 self.addEventListener("install", (event) => {
   // Fetched without cookies, so the stored offline page is the logged-out one.

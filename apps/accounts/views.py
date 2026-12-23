@@ -1,10 +1,18 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import (
+    LoginView,
+    LogoutView,
+    PasswordResetView,
+    redirect_to_login,
+)
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, RedirectView, UpdateView, View
+
+from apps.core.mixins import RateLimitMixin
 
 from .forms import LoginForm, ProfileForm, SignUpForm
 from .models import EmailVerificationToken, User
@@ -29,7 +37,8 @@ def remember_language(response, user):
     return response
 
 
-class SignUpView(CreateView):
+class SignUpView(RateLimitMixin, CreateView):
+    rate_scope, rate_limit = "signup", 30
     template_name = "accounts/signup.html"
     form_class = SignUpForm
 
@@ -65,6 +74,19 @@ class GainzLoginView(LoginView):
 
 class GainzLogoutView(LogoutView):
     http_method_names = ["post", "options"]
+
+
+class AdminLoginView(View):
+    """/admin/ uses the login page of the site, with the same limits."""
+
+    def get(self, request):
+        if request.user.is_authenticated:
+            raise PermissionDenied("Only administrators can open the data admin.")
+        return redirect_to_login(request.GET.get("next") or reverse("admin:index"))
+
+
+class GainzPasswordResetView(RateLimitMixin, PasswordResetView):
+    rate_scope, rate_limit = "password-reset", 10
 
 
 class VerifyEmailView(View):

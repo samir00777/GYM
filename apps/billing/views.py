@@ -138,7 +138,7 @@ class CheckoutView(RoleRequiredMixin, FormView):
             "coupon_code"
         )
         try:
-            coupon = services.find_coupon(code, plan)
+            coupon = services.try_coupon(code, plan, self.request.user)
         except ValidationError as problem:
             error = problem.message
         return {

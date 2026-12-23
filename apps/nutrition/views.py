@@ -22,7 +22,12 @@ from django.views.generic import (
     View,
 )
 
-from apps.core.mixins import HTMXTemplateMixin, MemberRequiredMixin, RoleRequiredMixin
+from apps.core.mixins import (
+    HTMXTemplateMixin,
+    MemberRequiredMixin,
+    RateLimitMixin,
+    RoleRequiredMixin,
+)
 from apps.core.utils import day_from_param
 
 from .forms import (
@@ -416,7 +421,10 @@ class NutritionTargetView(MemberRequiredMixin, UpdateView):
         return super().form_valid(form)
 
 
-class NutritionAssistantView(MemberRequiredMixin, HTMXTemplateMixin, FormView):
+class NutritionAssistantView(
+    MemberRequiredMixin, RateLimitMixin, HTMXTemplateMixin, FormView
+):
+    rate_scope, rate_limit = "assistant", 60
     form_class = AssistantQuestionForm
     template_name = "nutrition/assistant.html"
     partial_template_name = "nutrition/_answer.html"

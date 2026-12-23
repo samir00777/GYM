@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.utils import timezone
 
+from apps.core.forms import form_stamp
 from apps.core.testing import make_branch, make_member, make_user
 from apps.enquiries import services
 from apps.enquiries.forms import EnquiryForm, FollowUpForm, TrialPassForm
@@ -193,6 +194,7 @@ class EnquiriesModelTests(TestCase):
             "interest": "MEMBERSHIP",
             "preferred_time": "ANY",
             "source": "WEBSITE",
+            "opened": form_stamp(10),
         }
         form = EnquiryForm(data)
         self.assertTrue(form.is_valid(), form.errors)
@@ -213,6 +215,7 @@ class EnquiriesModelTests(TestCase):
             "phone": "9876543210",
             "email": "asha@example.com",
             "branch": self.branch.pk,
+            "opened": form_stamp(10),
         }
         for offset, valid in ((-1, False), (0, True), (30, True), (31, False)):
             day = self.today + timedelta(days=offset)

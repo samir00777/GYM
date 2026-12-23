@@ -5,6 +5,7 @@ from django.contrib.sitemaps import GenericSitemap
 from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
 
+from apps.accounts.views import AdminLoginView
 from apps.blog.views import ArticleSitemap
 from apps.core.models import Branch
 from apps.programs.models import Program
@@ -22,6 +23,7 @@ sitemaps = {
 }
 
 urlpatterns = [
+    path("admin/login/", AdminLoginView.as_view()),
     path("admin/", admin.site.urls),
     path("i18n/", include("django.conf.urls.i18n")),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),

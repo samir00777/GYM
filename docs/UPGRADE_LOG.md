@@ -3,7 +3,8 @@
 The plan is `UPGRADE_PROMPT.md`. The work is on the branch `upgrade`. This file says what each
 phase changed, which findings are closed, what is open and what was decided on the way.
 
-**Next step:** Phase 1 (money, access and safety), after Samir says yes to Phase 0.
+**Next step:** Phase 1 is running (Samir said yes on 23 December 2026). The list under "Phase 1" at
+the end of this file shows which parts are done.
 
 ## Phase 0. Safety net (23 December 2026)
 
@@ -164,3 +165,37 @@ and colours that fit together. This is not Phase 1.
   day. The day names stay in view while scrolling. Phones show a list and a row of days to jump to.
 - Speed, measured like in `SCORECARD.md`: home page 86 points and 3.2 s with the video (before: 86 and
   3.3 s). The page grew from 655 KB to 925 KB; the video is loaded last.
+
+## Phase 1. Money, access and safety (started 23 December 2026)
+
+After an update run `python manage.py migrate` once. It also makes the table for the shared cache.
+
+| Part | What | State |
+| --- | --- | --- |
+| 1 | Visitor addresses, limits, login protection, log, shared cache, versioned files, start-up checks | Done |
+| 2 | Outbox: no message gets lost silently | Open |
+| 3 | Payments with webhook and reconciliation | Open |
+| 4 | Refunds and credit notes | Open |
+| 5 | Tax registration for each state, invoices | Open |
+| 6 | Kiosk as its own device, changing QR code | Open |
+| 7 | Two-step login, invitations, login by code, log out everywhere | Open |
+| 8 | Legal pages, consent, inbox for contact messages | Open |
+
+### Part 1: closed B1, B2, B10, B18, N2
+
+- **B1:** `TRUSTED_PROXY_COUNT` says how many proxies stand in front of the site. Forty visitors behind
+  one proxy can send forty enquiries (tested).
+- **B2:** wrong passwords are counted for the account and for the address, each on its own. An account
+  waits 1 minute after 5 wrong tries and 15 minutes after 10. An address waits only after 100.
+- `/admin/` had a login page of its own without any limit. It now uses the login page of the site.
+- Enquiries, trial passes and tours: 3 a day for each phone number, 30 an hour for each address. When it
+  is too much, the page shows the phone number and WhatsApp, so no lead is lost silently.
+- **B10:** the log, the shared cache and versioned design files are set up. **B18:** a live site refuses
+  to start without `SITE_URL`, email server and payment keys, and says in one sentence what is missing.
+
+Decided on my own:
+
+- A public form that comes back in less than 3 seconds, or without having been opened, is asked to press
+  the button once more. No detail is lost.
+- Tests changed on purpose: the forms in the tests now carry the time stamp of the page, the login test
+  follows the new waiting times, and the trial task in the browser waits 3 seconds.

@@ -8,9 +8,9 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.core.forms import HoneypotMixin
 from apps.core.models import Branch
 from apps.core.utils import check_year, clean_indian_phone
-from apps.enquiries.forms import HoneypotMixin
 
 from .models import TourBooking, TourFeedback, TourSlot
 

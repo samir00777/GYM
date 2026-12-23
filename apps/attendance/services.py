@@ -2,12 +2,13 @@ from collections import Counter
 from datetime import date, datetime, time, timedelta
 
 from django.conf import settings
-from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Count, Max
 from django.db.models.functions import ExtractHour, TruncDate
 from django.utils import timezone
+
+from apps.core import ratelimit
 
 from .models import AccessPIN, CheckIn, OccupancySnapshot
 
@@ -183,22 +184,15 @@ def member_for_pin(code: str, pin: str):
     Unknown codes behave the same, so the kiosk does not tell which codes exist.
     """
     code = normalise_code(code)
-    key = f"pin-tries:{code}"
-    cache.add(key, 0, PIN_LOCK_SECONDS)
-    if cache.get(key, 0) >= PIN_TRIES:
+    if ratelimit.is_blocked("pin", code):
         raise ValidationError(_locked())
     member = find_member(code)
     access = AccessPIN.objects.filter(member=member).first() if member else None
     if access and access.check_pin(pin):
-        cache.delete(key)
+        ratelimit.clear("pin", code)
         return member
-    try:
-        tries = cache.incr(key)
-    except ValueError:  # The entry ran out between the two calls.
-        cache.set(key, 1, PIN_LOCK_SECONDS)
-        tries = 1
-    if tries >= PIN_TRIES:
-        cache.set(key, tries, PIN_LOCK_SECONDS)
+    if ratelimit.hit("pin", code, PIN_TRIES, PIN_LOCK_SECONDS) >= PIN_TRIES:
+        ratelimit.block("pin", code, PIN_LOCK_SECONDS)
         raise ValidationError(_locked())
     raise ValidationError(WRONG_PIN)
 

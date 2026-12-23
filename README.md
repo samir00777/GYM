@@ -116,11 +116,12 @@ Run these with Windows Task Scheduler, cron or your host's scheduler.
 
 1. Choose a host with a permanent disk, because the database is one SQLite file. PythonAnywhere is a simple fit.
 2. In `.env`, set `DEBUG=False`, a new `SECRET_KEY`, your domain in `ALLOWED_HOSTS`, `SITE_URL` and
-   `CSRF_TRUSTED_ORIGINS`, and your email server. `.env.example` lists every setting.
+   `CSRF_TRUSTED_ORIGINS`, `TRUSTED_PROXY_COUNT` (1 on most hosts) and your email server. `.env.example` lists every
+   setting. When one is missing, the site does not start and says which.
 3. Set `PAYMENT_GATEWAY=razorpay` and add your keys. The site refuses to start live with the test gateway, because that
    one accepts every payment.
-4. Run `python manage.py migrate` and `python manage.py collectstatic`. Let the host serve `/static/` from
-   `staticfiles/` and `/media/` from `media/`. **Never** serve `private_media/`: it holds progress photos and invoices.
+4. Run `python manage.py migrate` and `python manage.py collectstatic` after each update. The site serves `/static/`
+   itself, compressed. Let the host serve `/media/` from `media/`. **Never** serve `private_media/`: it holds progress photos and invoices.
 5. Set up the scheduled jobs, and back up the database, `media/` and `private_media/` every day.
 
 ## Not finished

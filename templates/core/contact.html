@@ -7,7 +7,7 @@
   <div class="row g-4">
     <div class="col-lg-7">
       <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
-        {% csrf_token %}{{ form.non_field_errors }}
+        {% csrf_token %}{{ form.non_field_errors }}{{ form.opened }}
         {{ form.name.as_field_group }}{{ form.email.as_field_group }}{{ form.phone.as_field_group }}{{ form.message.as_field_group }}
         <div class="gf-honeypot" aria-hidden="true"><label for="{{ form.website.id_for_label }}">{{ form.website.label }}</label><input type="text" name="website" id="{{ form.website.id_for_label }}" tabindex="-1" autocomplete="off"></div>
         <div class="gf-actions"><button class="btn btn-primary">Send message</button></div>

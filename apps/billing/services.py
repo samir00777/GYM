@@ -16,6 +16,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.core import ratelimit
 from apps.core.utils import format_inr, send_templated_email
 
 from .gateways import DummyGateway, GatewayError, PaymentGateway, RazorpayGateway
@@ -87,6 +88,17 @@ def quote_plan(
 
 def quote_pack(pack: ClassPack) -> Quote:
     return _quote(pack.price, pack.gst_percent)
+
+
+def try_coupon(code: str, plan: MembershipPlan | None, user) -> Coupon | None:
+    """find_coupon() for a code somebody typed. Ten wrong codes in an hour are enough."""
+    if (code or "").strip() and ratelimit.is_blocked("coupon", user.pk):
+        raise ValidationError("Too many wrong codes. Try again in an hour.")
+    try:
+        return find_coupon(code, plan)
+    except ValidationError:
+        ratelimit.hit("coupon", user.pk, 10, 3600)
+        raise
 
 
 def find_coupon(code: str, plan: MembershipPlan | None, *, lock=False) -> Coupon | None:

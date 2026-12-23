@@ -1,10 +1,12 @@
 """Door rules for closed accounts, unknown codes and a counter that ran out."""
 
+from datetime import timedelta
 from unittest import mock
 
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.utils import timezone
 
 from apps.attendance import services
 from apps.core.testing import give_membership, make_member
@@ -25,9 +27,14 @@ class DoorRuleTests(TestCase):
         with self.assertRaisesMessage(ValidationError, "No member has this code"):
             services.check_in_code("GF-000000", self.member.branch)
 
-    def test_wrong_pin_while_the_counter_runs_out(self):
+    def test_wrong_pin_after_the_wait_is_over(self):
+        code = self.member.member_code
+        for _ in range(5):
+            with self.assertRaises(ValidationError):
+                services.member_for_pin(code, "0000")
+        later = timezone.now() + timedelta(minutes=16)
         with (
-            mock.patch("apps.attendance.services.cache.incr", side_effect=ValueError),
-            self.assertRaises(ValidationError),
+            mock.patch("django.utils.timezone.now", return_value=later),
+            self.assertRaisesMessage(ValidationError, services.WRONG_PIN),
         ):
-            services.member_for_pin(self.member.member_code, "0000")
+            services.member_for_pin(code, "0000")

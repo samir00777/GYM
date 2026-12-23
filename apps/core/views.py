@@ -1,5 +1,6 @@
 import mimetypes
 from datetime import timedelta
+from hashlib import sha256
 from pathlib import PurePosixPath
 
 from django.contrib import messages
@@ -15,7 +16,7 @@ from django.views.decorators.cache import never_cache
 from django.views.generic import DetailView, FormView, ListView, TemplateView, View
 
 from .forms import ContactForm
-from .mixins import HTMXTemplateMixin
+from .mixins import HTMXTemplateMixin, RateLimitMixin
 from .models import (
     FAQ,
     Branch,
@@ -25,6 +26,16 @@ from .models import (
     private_storage,
 )
 from .photo_credits import PHOTOS
+
+WORKER_FILES = [
+    "css/tokens.css",
+    "css/main.css",
+    "js/main.js",
+    "vendor/bootstrap.min.css",
+    "vendor/bootstrap.bundle.min.js",
+    "vendor/htmx.min.js",
+    "img/favicon.svg",
+]
 
 DAY_NAMES = [
     "Monday",
@@ -198,7 +209,8 @@ class BranchDetailView(DetailView):
         return data
 
 
-class ContactView(FormView):
+class ContactView(RateLimitMixin, FormView):
+    rate_scope, rate_limit = "contact", 10
     template_name = "core/contact.html"
     form_class = ContactForm
     success_url = reverse_lazy("core:contact")
@@ -314,7 +326,8 @@ def custom_500(request):
     """Standalone page: the database or a context processor may be what broke."""
     from django.template.loader import get_template
 
-    return HttpResponse(get_template("500.html").render(), status=500)
+    context = {"request_id": getattr(request, "id", "")}
+    return HttpResponse(get_template("500.html").render(context), status=500)
 
 
 @never_cache
@@ -351,7 +364,15 @@ def manifest_view(request):
 
 
 def service_worker_view(request):
-    response = render(request, "core/service-worker.js", content_type="text/javascript")
+    """A new version of any design file gives the store on the phone a new name."""
+    names = "".join(static(name) for name in WORKER_FILES)
+    context = {
+        "files": WORKER_FILES,
+        "version": sha256(names.encode()).hexdigest()[:10],
+    }
+    response = render(
+        request, "core/service-worker.js", context, content_type="text/javascript"
+    )
     response["Cache-Control"] = "no-cache"
     return response
 

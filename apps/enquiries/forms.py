@@ -7,31 +7,13 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.core.forms import HoneypotMixin
 from apps.core.models import Branch
 from apps.core.utils import clean_indian_phone
 
 from .models import Enquiry, FollowUp
 
 TRIAL_DAYS_AHEAD = 30
-
-
-class HoneypotMixin(forms.Form):
-    """A field people never see. Bots fill it in, and the form is refused."""
-
-    website = forms.CharField(
-        required=False,
-        label="Leave this empty",
-        widget=forms.TextInput(attrs={"tabindex": "-1", "autocomplete": "off"}),
-    )
-
-    def clean(self):
-        data = super().clean()
-        if self.cleaned_data.get("website"):
-            raise ValidationError(
-                "We could not accept this form. Reload the page and try again, "
-                "or call the branch."
-            )
-        return data
 
 
 class EnquiryForm(HoneypotMixin, forms.ModelForm):

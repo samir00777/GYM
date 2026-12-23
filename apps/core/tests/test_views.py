@@ -6,6 +6,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.core.forms import form_stamp
 from apps.core.models import FAQ, CareerOpening, ContactMessage, Testimonial
 from apps.core.testing import make_branch, make_member, make_trainer, make_user
 
@@ -108,6 +109,7 @@ class CoreViewTests(TestCase):
             "email": "a@example.com",
             "phone": "98765 43210",
             "message": "Hi",
+            "opened": form_stamp(10),
         }
         self.assertContains(self.client.post(url, {**data, "phone": "123"}), "10-digit")
         self.assertContains(self.client.post(url, {}), "This field is required.")
@@ -120,6 +122,7 @@ class CoreViewTests(TestCase):
             "email": "b@example.com",
             "message": "Buy",
             "website": "spam",
+            "opened": form_stamp(10),
         }
         self.client.post(reverse("core:contact"), data)
         self.assertFalse(ContactMessage.objects.exists())

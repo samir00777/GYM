@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Please wait a moment · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow text-center">
+  <h1>Please wait a moment</h1>
+  <p class="gf-muted">That was tried too often. Try again in {{ wait }}.</p>
+  {% include "components/contact_lines.html" with text="In a hurry? Talk to us directly." %}
+  <a class="btn btn-primary" href="{% if user.is_authenticated %}{% url 'accounts:dashboard' %}{% else %}{% url 'core:home' %}{% endif %}">{% if user.is_authenticated %}Go to your dashboard{% else %}Go to the home page{% endif %}</a>
+</div>
+{% endblock %}

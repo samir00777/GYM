@@ -20,7 +20,7 @@ from django.views.generic import (
 )
 
 from apps.core.mixins import StaffRequiredMixin
-from apps.core.utils import client_ip
+from apps.core.utils import address_key, client_ip
 
 from . import services
 from .forms import (
@@ -33,10 +33,7 @@ from .forms import (
 from .models import Enquiry, FollowUp, TrialPass
 
 CARDS_PER_COLUMN = 25
-RATE_LIMIT_TEXT = (
-    "We already have several requests from your connection. Try again in an hour, "
-    "or call the branch."
-)
+RATE_LIMIT_TEXT = "We already have several requests from you. Try again later, or talk to us directly."
 
 
 class VisitorFormMixin:
@@ -70,10 +67,17 @@ class VisitorFormMixin:
             )
         return initial
 
+    limited = False
+
     def rate_limited(self, form):
         """The form again with status 429, or None when the visitor may go on."""
-        if self.staff_user or not services.is_rate_limited(client_ip(self.request)):
+        if self.staff_user:
             return None
+        address, phone = address_key(self.request), form.cleaned_data["phone"]
+        if not services.is_rate_limited(address, phone):
+            services.count_request(address, phone)
+            return None
+        self.limited = True  # The page then shows the phone number and WhatsApp.
         form.add_error(None, RATE_LIMIT_TEXT)
         response = self.form_invalid(form)
         response.status_code = 429

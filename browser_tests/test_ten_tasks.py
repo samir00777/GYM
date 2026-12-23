@@ -172,6 +172,7 @@ class TenTasks:
         self.main.get_by_label("Branch").select_option(label="Powai")
         day = timezone.localdate() + timedelta(days=1)
         self.main.get_by_label("Day of your visit").fill(day.isoformat())
+        self.page.wait_for_timeout(3200)  # Faster than any person is refused.
         self.press("Get my pass")
         self.sees_title("Your pass is ready")
         trial = TrialPass.objects.get(enquiry__email="meera@example.com")

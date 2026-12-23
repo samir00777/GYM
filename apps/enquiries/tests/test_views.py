@@ -1,11 +1,14 @@
 import json
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.core import mail
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.core.forms import form_stamp
+from apps.core.models import SiteSetting
 from apps.core.testing import make_branch, make_member, make_trainer, make_user
 from apps.enquiries.models import Enquiry, FollowUp, TrialPass
 
@@ -23,6 +26,7 @@ class EnquiriesViewTests(TestCase):
             "interest": "MEMBERSHIP",
             "preferred_time": "MORNING",
             "source": "WEBSITE",
+            "opened": form_stamp(10),
         }
 
     def url(self, name, *args):
@@ -73,18 +77,49 @@ class EnquiriesViewTests(TestCase):
             self.assertTrue(response.context["form"].errors)
         self.assertFalse(Enquiry.objects.exists())
 
-    def test_sixth_enquiry_within_an_hour_is_refused(self):
-        for _ in range(5):
-            self.assertEqual(
-                self.client.post(self.url("create"), self.data).status_code, 302
-            )
-        response = self.client.post(self.url("create"), self.data)
-        self.assertContains(response, "Try again in an hour", status_code=429)
-        self.assertEqual(Enquiry.objects.count(), 5)
-        Enquiry.objects.update(created_at=timezone.now() - timedelta(hours=2))
-        self.assertEqual(
-            self.client.post(self.url("create"), self.data).status_code, 302
+    def send(self, number=0, **headers):
+        """One enquiry; another number is another phone."""
+        data = {**self.data, "phone": f"98765{number:05d}"}
+        return self.client.post(self.url("create"), data, **headers).status_code
+
+    def test_fourth_enquiry_from_one_phone_shows_how_to_reach_us(self):
+        SiteSetting.objects.update_or_create(
+            pk=1, defaults={"phone": "080 4000 1234", "whatsapp": "918040001234"}
         )
+        self.assertEqual([self.send() for _ in range(4)], [302, 302, 302, 429])
+        self.assertEqual(self.send(number=1), 302)
+        page = self.client.post(
+            self.url("create"), {**self.data, "phone": "9876500000"}
+        )
+        self.assertContains(page, "080 4000 1234", status_code=429)
+        self.assertContains(page, "wa.me/918040001234", status_code=429)
+        with patch(
+            "django.utils.timezone.now",
+            return_value=timezone.now() + timedelta(hours=23),
+        ):
+            self.data["opened"] = form_stamp(10)
+            self.assertEqual(self.send(), 429)
+        with patch(
+            "django.utils.timezone.now",
+            return_value=timezone.now() + timedelta(hours=25),
+        ):
+            self.data["opened"] = form_stamp(10)
+            self.assertEqual(self.send(), 302)
+
+    def test_one_address_can_send_thirty_an_hour(self):
+        answers = [self.send(number) for number in range(31)]
+        self.assertEqual(answers, [302] * 30 + [429])
+
+    @override_settings(TRUSTED_PROXY_COUNT=1)
+    def test_b1_visitors_behind_proxy_are_counted_separately(self):
+        for number in range(40):
+            address = (
+                f"6.6.6.6, 203.0.113.{number}"  # visitors can write the first part
+            )
+            answer = self.send(number, headers={"X-Forwarded-For": address})
+            self.assertEqual(answer, 302, number)
+        self.assertEqual(Enquiry.objects.count(), 40)
+        self.assertFalse(Enquiry.objects.filter(ip_address="6.6.6.6").exists())
 
     def test_thanks_page_without_an_enquiry(self):
         self.lead()

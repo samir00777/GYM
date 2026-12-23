@@ -28,7 +28,17 @@ SECRET_KEY = env("SECRET_KEY")
 
 DEBUG = env("DEBUG")
 
+TESTING = "test" in sys.argv
+IS_LIVE = not DEBUG and not TESTING
+
+# Hosts and proxies
+
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["127.0.0.1", "localhost"])
+# How many proxies of the host stand in front of the site. 0 on your own computer.
+TRUSTED_PROXY_COUNT = env.int("TRUSTED_PROXY_COUNT", default=0)
+# Some hosts send the address in a header of their own, for example CF-Connecting-IP.
+CLIENT_IP_HEADER = env("CLIENT_IP_HEADER", default="")
+SECURE_PROXY_SSL_HEADER = None
 
 
 # Application definition
@@ -83,7 +93,9 @@ LOGOUT_REDIRECT_URL = "core:home"
 FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 
 MIDDLEWARE = [
+    "apps.core.logs.RequestIdMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -130,6 +142,27 @@ DATABASES = {
 }
 
 
+# Cache: also holds the counters against abuse, so all processes must share it. It is a
+# table in the database, and Redis when REDIS_URL is set.
+
+REDIS_URL = env("REDIS_URL", default="")
+if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+        }
+    }
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "gainzfit_cache",
+            "OPTIONS": {"MAX_ENTRIES": 100_000},
+        }
+    }
+
+
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
@@ -150,7 +183,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 # Tests make many users; the real password hasher is slow on purpose.
-if "test" in sys.argv:
+if TESTING:
     PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 
@@ -175,6 +208,19 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# On the live site each design file gets a name with its version, for example
+# main.4f2a.css. Browsers keep it for a year and still see a change at once.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage.CompressedManifestStaticFilesStorage"
+            if IS_LIVE
+            else "django.contrib.staticfiles.storage.StaticFilesStorage"
+        )
+    },
+}
 
 # Uploaded files
 
@@ -206,6 +252,7 @@ SITE_URL = env("SITE_URL", default="http://127.0.0.1:8000" if DEBUG else "")
 PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", default="dummy")  # "dummy" or "razorpay"
 RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", default="")
 RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", default="")
+RAZORPAY_WEBHOOK_SECRET = env("RAZORPAY_WEBHOOK_SECRET", default="")
 SMS_BACKEND = env("SMS_BACKEND", default="console")
 WHATSAPP_BACKEND = env("WHATSAPP_BACKEND", default="console")
 AI_MEAL_PHOTO_ENABLED = env.bool("AI_MEAL_PHOTO_ENABLED", default=False)
@@ -230,13 +277,40 @@ if not DEBUG:
     # The dummy gateway accepts every payment, so on a live site plans would be free.
     if (
         PAYMENT_GATEWAY == "dummy"
-        and "test" not in sys.argv
+        and not TESTING
         and not env.bool("ALLOW_DUMMY_PAYMENTS", default=False)
     ):
         raise ImproperlyConfigured(
             "Set PAYMENT_GATEWAY=razorpay and its keys in .env. For a demo site that "
             "takes no real money, set ALLOW_DUMMY_PAYMENTS=True."
         )
+
+# Log: readable lines on your own computer, JSON lines on the live site
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"request": {"()": "apps.core.logs.RequestFilter"}},
+    "formatters": {
+        "readable": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"},
+        "json": {"()": "apps.core.logs.JsonFormatter"},
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "filters": ["request"],
+            "formatter": "json" if IS_LIVE else "readable",
+        }
+    },
+    "root": {"handlers": ["console"], "level": "WARNING"},
+    "loggers": {
+        "django": {"level": "INFO"},
+        "apps": {"level": "INFO"},
+        "gainzfit": {"level": "INFO"},
+        # runserver already prints each request
+        "gainzfit.request": {"level": "INFO" if IS_LIVE else "WARNING"},
+    },
+}
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

@@ -8,13 +8,17 @@ from django.db.models import Count, Exists, F, Max, OuterRef, Q, QuerySet, Subqu
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.core import ratelimit
 from apps.core.models import Branch
 from apps.core.utils import send_templated_email
 
 from .models import Enquiry, FollowUp, TrialPass
 
-RATE_LIMIT = 5
+# Many people share the address of one office or one gym, so that limit is high.
+RATE_LIMIT = 30
 RATE_WINDOW = timedelta(hours=1)
+PHONE_LIMIT = 3
+PHONE_WINDOW = timedelta(days=1)
 
 # How far a lead has come. A lead never moves back by itself.
 FUNNEL = [
@@ -25,15 +29,19 @@ FUNNEL = [
 ]
 
 
-def is_rate_limited(ip: str | None) -> bool:
-    """True when this address already sent RATE_LIMIT enquiries in the last hour."""
-    if not ip:
-        return False
-    since = timezone.now() - RATE_WINDOW
-    return (
-        Enquiry.objects.filter(ip_address=ip, created_at__gte=since).count()
-        >= RATE_LIMIT
+def is_rate_limited(address: str | None, phone: str = "") -> bool:
+    """True when this address or this phone number sent too many requests."""
+    return bool(
+        (address and ratelimit.is_blocked("lead-address", address))
+        or (phone and ratelimit.is_blocked("lead-phone", phone))
     )
+
+
+def count_request(address: str, phone: str) -> None:
+    """Count one enquiry, trial pass or tour that a visitor sent."""
+    hour, day = RATE_WINDOW.total_seconds(), PHONE_WINDOW.total_seconds()
+    ratelimit.hit("lead-address", address, RATE_LIMIT, int(hour))
+    ratelimit.hit("lead-phone", phone, PHONE_LIMIT, int(day))
 
 
 def branch_from_param(value: str | None) -> Branch | None:

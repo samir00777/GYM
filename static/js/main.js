@@ -44,7 +44,9 @@
   // A view can answer an HTMX request with HX-Trigger: {"gainz:toast": "text", "gainz:confetti": true}
   document.addEventListener("gainz:toast", (event) => toast(event.detail.value));
   document.addEventListener("gainz:confetti", confetti);
-  document.addEventListener("htmx:responseError", () => toast("That did not work. Please try again."));
+  document.addEventListener("htmx:responseError", (event) => toast(event.detail.xhr.status === 429
+    ? "That was tried too often. Please wait a few minutes."
+    : "That did not work. Please try again."));
   document.addEventListener("htmx:sendError", () => toast("You seem to be offline. Please try again."));
 
   // Dark and light theme, remembered in this browser.

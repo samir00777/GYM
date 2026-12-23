@@ -2,6 +2,8 @@ from django.contrib.auth.mixins import AccessMixin
 from django.core.exceptions import PermissionDenied
 from django.utils.cache import patch_vary_headers
 
+from .ratelimit import hit, is_blocked, too_many_requests, visitor_key
+
 
 class RoleRequiredMixin(AccessMixin):
     """Lets in only logged-in users whose role is in allowed_roles."""
@@ -47,6 +49,28 @@ class BranchScopedMixin:
         if user.home_branch_id is None:
             return queryset.none()
         return queryset.filter(**{self.branch_field: user.home_branch_id})
+
+
+class RateLimitMixin:
+    """At most rate_limit requests a person in rate_seconds. Then a page says how long to
+    wait. Only requests that send a form are counted."""
+
+    rate_scope = ""
+    rate_limit = 20
+    rate_seconds = 3600
+    rate_methods = ("POST",)
+
+    def rate_key(self):
+        return visitor_key(self.request)
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.method in self.rate_methods:
+            key = self.rate_key()
+            wait = is_blocked(self.rate_scope, key)
+            if wait:
+                return too_many_requests(request, wait)
+            hit(self.rate_scope, key, self.rate_limit, self.rate_seconds)
+        return super().dispatch(request, *args, **kwargs)
 
 
 class HTMXTemplateMixin:

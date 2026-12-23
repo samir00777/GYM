@@ -1,7 +1,9 @@
 from datetime import date
 from decimal import Decimal
+from ipaddress import ip_address, ip_network
 from urllib.parse import quote
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
@@ -86,7 +88,6 @@ def clean_indian_phone(value: str) -> str:
 
 def validate_image(upload):
     """Images: real JPEG, PNG or WebP, up to MAX_IMAGE_MB."""
-    from django.conf import settings
     from PIL import Image, UnidentifiedImageError
 
     if upload.size > settings.MAX_IMAGE_MB * 1024 * 1024:
@@ -107,8 +108,6 @@ def validate_image(upload):
 def validate_document(upload):
     """Documents: PDF, JPG or PNG by extension and content, up to MAX_DOCUMENT_MB."""
     from pathlib import PurePath
-
-    from django.conf import settings
 
     if upload.size > settings.MAX_DOCUMENT_MB * 1024 * 1024:
         raise ValidationError(
@@ -139,5 +138,39 @@ def day_from_param(text: str | None) -> date | None:
     return day
 
 
+def _clean_ip(text: str) -> str | None:
+    """A real address without its port, or None."""
+    text = text.strip()
+    if text.startswith("["):  # [2001:db8::1]:443
+        text = text[1:].partition("]")[0]
+    elif text.count(":") == 1:  # 203.0.113.7:443
+        text = text.partition(":")[0]
+    try:
+        return str(ip_address(text))
+    except ValueError:
+        return None
+
+
 def client_ip(request) -> str | None:
-    return request.META.get("REMOTE_ADDR") or None
+    """The address of the visitor, also behind the proxy of a web host.
+
+    Each proxy adds the address it saw at the end of X-Forwarded-For, so only the last
+    TRUSTED_PROXY_COUNT entries are true. Visitors can write the others themselves.
+    """
+    direct = request.META.get("REMOTE_ADDR") or None
+    if settings.CLIENT_IP_HEADER:
+        return _clean_ip(request.headers.get(settings.CLIENT_IP_HEADER, "")) or direct
+    count = settings.TRUSTED_PROXY_COUNT
+    if count:
+        seen = request.headers.get("X-Forwarded-For", "").split(",")
+        if len(seen) >= count:
+            return _clean_ip(seen[-count]) or direct
+    return direct
+
+
+def address_key(request) -> str:
+    """The address for counting. One home with IPv6 has billions, so its network counts."""
+    address = client_ip(request) or "unknown"
+    if ":" in address:
+        return str(ip_network(f"{address}/64", strict=False))
+    return address

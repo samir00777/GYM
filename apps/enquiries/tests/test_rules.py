@@ -7,6 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.core.forms import form_stamp
 from apps.core.testing import make_branch, make_user
 from apps.enquiries import services
 from apps.enquiries.models import Enquiry
@@ -47,7 +48,11 @@ class EnquiryRuleTests(TestCase):
         desk = make_user("FRONT_DESK", home_branch=self.branch)
         self.client.force_login(desk)
         url = reverse("enquiries:trial")
-        data = {**self.visit, "branch": self.branch.pk}
+        data = {
+            **self.visit,
+            "branch": self.branch.pk,
+            "opened": form_stamp(10),
+        }
         self.assertEqual(self.client.post(url, data).status_code, 302)
         self.assertEqual(Enquiry.objects.get().source, "WALK_IN")
 
@@ -59,6 +64,23 @@ class EnquiryRuleTests(TestCase):
                     **self.visit,
                     "branch": self.branch.pk,
                     "interest": "MEMBERSHIP",
+                    "preferred_time": "ANY",
+                    "source": "WEBSITE",
+                    "opened": form_stamp(10),
                 }
-                self.client.post(url, data)
+                answer = self.client.post(url, data)
+                self.assertContains(answer, "talk to us directly", status_code=429)
         self.assertEqual(Enquiry.objects.count(), 0)
+
+    def test_form_that_comes_back_too_fast_or_without_a_stamp(self):
+        url = reverse("enquiries:trial")
+        data = {**self.visit, "branch": self.branch.pk}
+        for stamp in ("", "made up", form_stamp(1), form_stamp(25 * 3600)):
+            answer = self.client.post(url, {**data, "opened": stamp})
+            self.assertContains(answer, "press the button once more")
+        # The answer holds a new stamp: a moment later the same details are accepted.
+        fresh = answer.context["form"]["opened"].value()
+        later = timezone.now() + timedelta(seconds=5)
+        with mock.patch("django.utils.timezone.now", return_value=later):
+            answer = self.client.post(url, {**data, "opened": fresh})
+        self.assertEqual(answer.status_code, 302)

@@ -1,0 +1,7 @@
+Hello {{ user.first_name|default:"there" }},
+
+Somebody typed a wrong password for your account {{ tries }} times today. Nobody got in with these tries.
+
+If this was you, use "Forgot your password?" on the login page. If it was not you, choose a new, long password that you use nowhere else.
+
+{{ SITE_NAME }}

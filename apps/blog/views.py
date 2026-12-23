@@ -13,7 +13,11 @@ from django.urls import reverse, reverse_lazy
 from django.utils.functional import cached_property
 from django.views.generic import CreateView, DetailView, FormView, ListView, View
 
-from apps.core.mixins import HTMXTemplateMixin, TrainerRequiredMixin
+from apps.core.mixins import (
+    HTMXTemplateMixin,
+    RateLimitMixin,
+    TrainerRequiredMixin,
+)
 from apps.core.utils import generate_unique_slug
 
 from .forms import ArticleCommentForm, ArticleForm, NewsletterForm
@@ -161,7 +165,8 @@ class ArticleCommentCreateView(LoginRequiredMixin, CreateView):
         return self.article.get_absolute_url()
 
 
-class NewsletterSignupView(FormView):
+class NewsletterSignupView(RateLimitMixin, FormView):
+    rate_scope, rate_limit = "newsletter", 10
     form_class = NewsletterForm
     template_name = "components/form_page.html"
     success_url = reverse_lazy("blog:list")

@@ -1,22 +1,18 @@
-from datetime import timedelta
-
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
+from apps.core.ratelimit import wait_text
 from apps.core.utils import (
+    address_key,
     clean_indian_phone,
-    client_ip,
     delete_file_later,
     validate_image,
 )
 
-from .models import LoginActivity
-
 User = get_user_model()
-MAX_FAILED_LOGINS = 10
 
 
 def split_name(name: str) -> tuple[str, str]:
@@ -96,14 +92,13 @@ class LoginForm(AuthenticationForm):
         return self.cleaned_data["username"].lower()
 
     def clean(self):
-        failures = LoginActivity.objects.filter(
-            ip_address=client_ip(self.request),
-            success=False,
-            timestamp__gte=timezone.now() - timedelta(minutes=15),
-        ).count()
-        if failures >= MAX_FAILED_LOGINS:
+        from .services import login_is_blocked
+
+        email = self.cleaned_data.get("username", "")
+        wait = login_is_blocked(email, address_key(self.request))
+        if wait:
             raise ValidationError(
-                "Too many wrong tries. Wait 15 minutes and try again."
+                f"Too many wrong tries. Wait {wait_text(wait)} and try again."
             )
         return super().clean()
 

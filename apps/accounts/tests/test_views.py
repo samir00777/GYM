@@ -1,10 +1,12 @@
 import re
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import LoginActivity, User
 from apps.billing.models import Referral
@@ -93,16 +95,84 @@ class AccountsViewTests(TestCase):
             response = self.client.get(reverse("accounts:dashboard"))
             self.assertRedirects(response, reverse(page), fetch_redirect_response=False)
 
+    def log_in(self, email, password=PASSWORD, minutes=0, **headers):
+        """Try to log in, so many minutes from now. True when it worked."""
+        later = timezone.now() + timedelta(minutes=minutes)
+        with patch("django.utils.timezone.now", return_value=later):
+            self.answer = self.client.post(
+                LOGIN, {"username": email, "password": password}, headers=headers
+            )
+        done = self.answer.status_code == 302
+        if done:
+            self.client.logout()
+        return done
+
     def test_wrong_password_is_logged_and_limited(self):
+        """Five wrong tries wait a minute, ten wait 15 minutes. Then all is forgotten."""
         user = make_user()
-        wrong = {"username": user.email, "password": "wrong"}
-        for _ in range(10):
-            self.client.post(LOGIN, wrong)
+        for _ in range(5):
+            self.log_in(user.email, "wrong")
         self.assertEqual(
-            LoginActivity.objects.filter(user=user, success=False).count(), 10
+            LoginActivity.objects.filter(user=user, success=False).count(), 5
         )
-        response = self.client.post(LOGIN, {**wrong, "password": PASSWORD})
-        self.assertContains(response, "Too many wrong tries")
+        self.assertFalse(self.log_in(user.email))
+        self.assertContains(self.answer, "Too many wrong tries. Wait 1 minute")
+        for minutes in (2, 4, 6, 8, 10):
+            self.log_in(user.email, "wrong", minutes)
+        self.assertFalse(self.log_in(user.email, minutes=12))
+        self.assertContains(self.answer, "Wait 13 minutes")
+        self.assertTrue(self.log_in(user.email, minutes=26))
+        self.log_in(user.email, "wrong", 27)
+        self.assertTrue(self.log_in(user.email, minutes=27))
+
+    def test_b2_one_wifi_cannot_lock_everybody(self):
+        locked, other = make_user(), make_user("ADMIN")
+        for number in range(12):
+            self.log_in(locked.email, "wrong", minutes=number * 16)
+            self.log_in(f"nobody{number}@example.com", "wrong", minutes=number * 16)
+        self.assertFalse(self.log_in(locked.email, minutes=11 * 16 + 1))
+        self.assertTrue(self.log_in(other.email, minutes=11 * 16 + 1))
+
+    def test_unknown_account_gives_the_same_answers(self):
+        user = make_user()
+        texts = []
+        for email in (user.email, "nobody@example.com"):
+            answers = []
+            for _ in range(6):
+                self.log_in(email, "wrong")
+                answers.append(str(self.answer.context["form"].errors))
+            texts.append(answers)
+        self.assertEqual(*texts)
+
+    def test_hundred_wrong_tries_stop_an_address(self):
+        user = make_user()
+        for number in range(100):
+            self.log_in(f"nobody{number}@example.com", "wrong")
+        self.assertFalse(self.log_in(user.email))
+        self.assertTrue(self.log_in(user.email, minutes=16))
+
+    def test_owner_gets_one_warning_after_twenty_wrong_tries(self):
+        user = make_user()
+        for number in range(22):
+            self.log_in(user.email, "wrong", minutes=number * 16)
+        self.assertEqual([letter.to for letter in mail.outbox], [[user.email]])
+        self.assertIn("20 times", mail.outbox[0].body)
+
+    def test_data_admin_has_no_second_login_page(self):
+        answer = self.client.get("/admin/", follow=True)
+        self.assertEqual(answer.redirect_chain[-1][0], f"{LOGIN}?next=/admin/")
+        admin = make_user("ADMIN", is_staff=True, is_superuser=True)
+        self.client.post(
+            answer.redirect_chain[-1][0],
+            {
+                "username": admin.email,
+                "password": PASSWORD,
+                "next": "/admin/",
+            },
+        )
+        self.assertEqual(self.client.get("/admin/").status_code, 200)
+        self.client.force_login(make_user("BRANCH_MANAGER"))
+        self.assertEqual(self.client.get("/admin/", follow=True).status_code, 403)
 
     def test_login_ignores_next_on_another_site(self):
         user = make_user()

@@ -5,6 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.core.forms import form_stamp
 from apps.core.models import Branch
 from apps.core.testing import make_branch, make_member, make_trainer, make_user
 from apps.tours.models import TourBooking, TourSlot, VirtualTour
@@ -20,6 +21,7 @@ class ToursViewTests(TestCase):
             "name": "Asha",
             "phone": "98765 43210",
             "email": "asha@example.com",
+            "opened": form_stamp(10),
         }
 
     def url(self, name, *args):
