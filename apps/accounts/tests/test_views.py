@@ -20,6 +20,8 @@ NEW_USER = {
     "phone": "98765 43210",
     "password1": PASSWORD,
     "password2": PASSWORD,
+    "date_of_birth": "1995-04-02",
+    "terms": "on",
 }
 
 

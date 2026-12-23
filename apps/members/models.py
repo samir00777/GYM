@@ -69,6 +69,11 @@ class MemberProfile(TimeStampedModel):
     qr_token = models.CharField(
         max_length=40, unique=True, default=new_qr_token, editable=False
     )
+    paper_declaration_on = models.DateField(
+        null=True,
+        blank=True,
+        help_text="The health declaration was signed on paper on this day",
+    )
     has_card = models.BooleanField(
         default=False, help_text="A printed code opens the door as well"
     )
@@ -202,3 +207,36 @@ class MemberNote(TimeStampedModel):
 
     def __str__(self):
         return self.note[:50]
+
+
+class GuardianConsent(TimeStampedModel):
+    """The parent or legal guardian of a member under 18."""
+
+    class Relation(models.TextChoices):
+        PARENT = "PARENT", "Mother or father"
+        GUARDIAN = "GUARDIAN", "Legal guardian"
+
+    member = models.OneToOneField(
+        MemberProfile, on_delete=models.CASCADE, related_name="guardian"
+    )
+    name = models.CharField(max_length=100)
+    relation = models.CharField(max_length=10, choices=Relation.choices)
+    phone = models.CharField(max_length=15)
+    signed_name = models.CharField(max_length=100)
+    signed_at = models.DateTimeField(default=timezone.now)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    confirmed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+
+    def __str__(self):
+        return f"{self.name} for {self.member.user}"
+
+    def is_confirmed(self) -> bool:
+        """The front desk has seen the parent and an identity card."""
+        return self.confirmed_at is not None

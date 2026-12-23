@@ -2,6 +2,8 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from apps.core.legal import Purpose, record_consent
+
 from .models import FitnessGoal, HealthDeclaration
 
 BODIES = [
@@ -55,5 +57,11 @@ def load(ctx):
         )
     if not first.health_declarations.exists():
         HealthDeclaration.objects.create(
-            member=first, answers={}, waiver_accepted=True, signed_name=str(first.user)
+            member=first,
+            answers={"consent_to_store": True},
+            waiver_accepted=True,
+            signed_name=str(first.user),
         )
+    if not first.user.consents.exists():
+        for purpose in (Purpose.TERMS, Purpose.PRIVACY, Purpose.HEALTH):
+            record_consent(purpose, source="demo data", user=first.user)

@@ -42,6 +42,7 @@
         </ul>
       </div>
     </div>
+    {% include "partials/legal_links.html" %}
     <div class="gf-footer-end">
       <span class="gf-muted">© {% now "Y" %} {{ SITE_NAME }}{% if site.gst_number %} · GSTIN {{ site.gst_number }}{% endif %}</span>
       {% if site.instagram %}<a href="{{ site.instagram }}" rel="noopener">Instagram</a>{% endif %}

@@ -329,9 +329,16 @@ class GiftCardPurchaseView(MemberRequiredMixin, FormView):
         from apps.billing.services import payment_page
 
         data = form.cleaned_data
-        payment = services.buy_gift_card(
-            self.request.user, data["amount"], data["recipient_email"], data["method"]
-        )
+        try:
+            payment = services.buy_gift_card(
+                self.request.user,
+                data["amount"],
+                data["recipient_email"],
+                data["method"],
+            )
+        except ValidationError as error:
+            form.add_error(None, error)
+            return self.form_invalid(form)
         return payment_page(self.request, payment)
 
 

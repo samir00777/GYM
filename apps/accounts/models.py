@@ -23,6 +23,10 @@ def new_secret():
     return encrypt(pyotp.random_base32())
 
 
+def age_on(born, day) -> int:
+    return day.year - born.year - ((day.month, day.day) < (born.month, born.day))
+
+
 def hash_code(text: str) -> str:
     """Codes and tokens are stored like this, so a copy of the database opens nothing."""
     return salted_hmac("accounts.code", text, algorithm="sha256").hexdigest()
@@ -82,6 +86,10 @@ class User(AbstractUser):
     def is_member(self):
         return self.role == self.Role.MEMBER
 
+    def is_minor(self) -> bool:
+        age = self.age()
+        return age is not None and age < 18
+
     def is_trainer(self):
         return self.role == self.Role.TRAINER
 
@@ -104,11 +112,7 @@ class User(AbstractUser):
     def age(self):
         if not self.date_of_birth:
             return None
-        today = timezone.localdate()
-        born = self.date_of_birth
-        return (
-            today.year - born.year - ((today.month, today.day) < (born.month, born.day))
-        )
+        return age_on(self.date_of_birth, timezone.localdate())
 
 
 class EmailVerificationToken(TimeStampedModel):

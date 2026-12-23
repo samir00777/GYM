@@ -8,7 +8,8 @@ possible. "Until then" says what the site does in the meantime.
 | 1 | Is GainzFit a real gym chain or a study project? Which branches are real? | If it is a study project, say so and we show one line in the footer: "Demo project. No real gym, no real payments." | Sample branches stay, marked as sample data in the log | 1 |
 | 2 | Legal name, address and GSTIN for each state | Start with the state of your first real branch | Invoices keep the sample name | 1 |
 | 3 | From an accountant: GST rate for memberships, training, supplements, clothing, food and gift cards, and the refund rules | Ask whether 5% (since September 2025) applies to your memberships | The rate stays at 18% and the admin dashboard shows "GST rate not confirmed" | 1 |
-| 4 | From a lawyer: terms, privacy, refunds, health form, rules for people under 18 | We write drafts first, the lawyer only corrects them | Each page says "Draft" | 1 and 10 |
+| 4 | From a lawyer: terms, privacy, refunds, health form, rules for people under 18 | The drafts are ready under `/legal/`. The lawyer only corrects them | Each page says "Draft" | 1 and 10 |
+| 4b | Who answers complaints (name and email), and how long does a delivery take? | Fill in "contact for complaints" and "delivery time" in the site settings | The pages say "[to be added]" | 1 |
 | 5 | Razorpay account: test keys and webhook secret, later live keys | Open a test account, it is free. Put the keys in `.env`, never in a chat | The built-in test payment is used | 1 |
 | 6 | Photos and videos of the branches, with signed permissions | One day per branch with a good phone, list in section 9.1 | Drawings without people | 4 |
 | 7 | True trainer profiles: photo, certificates, languages, own words | Start with three trainers | Sample trainers, no photos | 4 |

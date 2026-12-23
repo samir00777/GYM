@@ -5,7 +5,9 @@ from .models import (
     Amenity,
     Branch,
     CareerOpening,
+    ConsentRecord,
     ContactMessage,
+    LegalDocument,
     SiteSetting,
     TaxRegistration,
     Testimonial,
@@ -75,3 +77,59 @@ class CareerOpeningAdmin(admin.ModelAdmin):
     list_display = ("title", "branch", "is_open", "created_at")
     list_filter = ("is_open", "branch")
     search_fields = ("title",)
+
+
+@admin.register(LegalDocument)
+class LegalDocumentAdmin(admin.ModelAdmin):
+    list_display = (
+        "kind",
+        "language",
+        "version",
+        "is_current",
+        "is_checked",
+        "is_important",
+        "effective_from",
+    )
+    list_filter = ("kind", "language", "is_current", "is_checked")
+    actions = ["make_new_version", "publish"]
+
+    def get_readonly_fields(self, request, obj=None):
+        """People agreed to the published text, so it stays as it was."""
+        if obj is None or not (obj.is_current or obj.consents.exists()):
+            return ()
+        return ("kind", "language", "version", "title", "body", "effective_from")
+
+    @admin.action(description="Make a new version from the chosen text")
+    def make_new_version(self, request, queryset):
+        for document in queryset:
+            copy = document.new_version()
+            self.message_user(request, f"{copy} is ready. Change it, then publish it.")
+
+    @admin.action(description="Publish the chosen version")
+    def publish(self, request, queryset):
+        for document in queryset:
+            document.publish()
+            self.message_user(request, f"{document} is on the site now.")
+
+
+@admin.register(ConsentRecord)
+class ConsentRecordAdmin(admin.ModelAdmin):
+    """Only to look at: a proof that somebody can change is no proof."""
+
+    list_display = ("given_at", "user", "email", "purpose", "document", "withdrawn_at")
+    list_filter = ("purpose", "source")
+    list_select_related = ("user", "document")
+    search_fields = ("user__email", "email")
+    actions = ["withdraw"]
+
+    @admin.action(description="Withdraw: the person asked for it")
+    def withdraw(self, request, queryset):
+        for record in queryset:
+            record.withdraw()
+        self.message_user(request, "The consent is withdrawn.")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

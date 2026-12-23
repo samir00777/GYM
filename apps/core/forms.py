@@ -82,6 +82,22 @@ class HoneypotMixin(OpenedMixin):
         return data
 
 
+class OffersMixin(forms.Form):
+    """The box for offers is separate and never ticked in advance."""
+
+    offers = forms.BooleanField(
+        required=False,
+        label="Send me offers and news by email too. I can stop this at any time.",
+    )
+
+    def clean(self):
+        data = super().clean()
+        if self.cleaned_data.get("offers") and not self.cleaned_data.get("email"):
+            if "email" not in self.errors:
+                self.add_error("email", "We need your email to send you offers.")
+        return data
+
+
 class ContactForm(OpenedMixin, forms.ModelForm):
     # Hidden from people; only spam bots fill it in.
     website = forms.CharField(required=False, label="Leave this empty")

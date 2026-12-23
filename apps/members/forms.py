@@ -8,10 +8,18 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.accounts.forms import check_birthday
+from apps.core.legal import Purpose, has_consent
 from apps.core.models import Branch
 from apps.core.utils import clean_indian_phone
 
-from .models import FitnessGoal, HealthDeclaration, MemberNote, MemberProfile
+from .models import (
+    FitnessGoal,
+    GuardianConsent,
+    HealthDeclaration,
+    MemberNote,
+    MemberProfile,
+)
 from .services import ENDING_SOON_DAYS
 
 SCREENING_QUESTIONS = {
@@ -25,6 +33,7 @@ SCREENING_QUESTIONS = {
     "supervision": "Has a doctor told you to exercise only under medical supervision?",
 }
 WAIVER_VERSION = "2026-1"
+# Only when somebody deleted the statement under Legal documents.
 WAIVER_TEXT = (
     "My answers are true and complete. I will tell the gym when my health changes. "
     "I understand that exercise carries a risk of injury, that I should stop and ask for "
@@ -48,6 +57,12 @@ class MemberProfileForm(forms.ModelForm):
         help_text="Used for calorie targets, strength levels and women-only classes.",
     )
 
+    health_consent = forms.BooleanField(
+        required=False,
+        label="I agree that the gym stores my medical notes to keep me safe while I "
+        "train. I can take this back at any time under My data.",
+    )
+
     class Meta:
         model = MemberProfile
         fields = [
@@ -59,6 +74,7 @@ class MemberProfileForm(forms.ModelForm):
             "date_of_birth",
             "gender",
             "medical_notes",
+            "health_consent",
             "emergency_name",
             "emergency_phone",
             "company_name",
@@ -76,7 +92,7 @@ class MemberProfileForm(forms.ModelForm):
         }
         help_texts = {
             "weight_kg": "A new weight is added to your progress chart for today.",
-            "medical_notes": "Injuries, conditions or allergies. Gym staff can read this.",
+            "medical_notes": "Injuries, conditions or allergies. Your branch manager can read this.",
             "company_name": "Only when your company pays for you.",
         }
         widgets = {
@@ -93,6 +109,8 @@ class MemberProfileForm(forms.ModelForm):
         self.fields["branch"].empty_label = "Choose a branch"
         self.fields["date_of_birth"].initial = self.instance.user.date_of_birth
         self.fields["gender"].initial = self.instance.user.gender
+        if has_consent(self.instance.user, Purpose.HEALTH):
+            del self.fields["health_consent"]
 
     def clean_height_cm(self):
         height = self.cleaned_data["height_cm"]
@@ -107,13 +125,15 @@ class MemberProfileForm(forms.ModelForm):
         return weight
 
     def clean_date_of_birth(self):
-        born = self.cleaned_data["date_of_birth"]
-        if born:
-            today = timezone.localdate()
-            before_birthday = (today.month, today.day) < (born.month, born.day)
-            if not 12 <= today.year - born.year - before_birthday <= 110:
-                raise ValidationError("Enter your real date of birth. Members are 12+.")
-        return born
+        return check_birthday(self.cleaned_data["date_of_birth"], self.instance.user)
+
+    def clean(self):
+        data = super().clean()
+        if data.get("medical_notes") and data.get("health_consent") is False:
+            self.add_error(
+                "health_consent", "We may store your notes only when you agree."
+            )
+        return data
 
     def clean_emergency_phone(self):
         phone = self.cleaned_data["emergency_phone"]
@@ -208,7 +228,7 @@ class HealthDeclarationForm(forms.ModelForm):
     )
     consent = forms.BooleanField(
         label="I agree that the gym stores these health answers to keep me safe while I train.",
-        help_text="You can download your data or ask for its deletion on your profile page.",
+        help_text="You can take this back at any time under My data. Then the answers are deleted.",
         error_messages={
             "required": "We can only keep your declaration if you agree to store it."
         },
@@ -223,9 +243,9 @@ class HealthDeclarationForm(forms.ModelForm):
         }
         widgets = {"signed_name": forms.TextInput(attrs={"autocomplete": "name"})}
 
-    def __init__(self, *args, user=None, **kwargs):
+    def __init__(self, *args, user=None, waiver_version=WAIVER_VERSION, **kwargs):
         super().__init__(*args, **kwargs)
-        self.user = user
+        self.user, self.waiver_version = user, waiver_version
         for key, question in SCREENING_QUESTIONS.items():
             self.fields[key] = forms.ChoiceField(
                 label=question,
@@ -259,7 +279,7 @@ class HealthDeclarationForm(forms.ModelForm):
             **answers,
             "details": data.get("details", ""),
             "consent_to_store": bool(data.get("consent")),
-            "waiver_version": WAIVER_VERSION,
+            "waiver_version": self.waiver_version,
         }
         return data
 
@@ -369,3 +389,49 @@ class DeleteAccountForm(forms.Form):
         if not self.user.check_password(password):
             raise ValidationError("That is not your password. Try again.")
         return password
+
+
+class GuardianConsentForm(forms.ModelForm):
+    """Filled in by the parent, on the phone of the child."""
+
+    field_order = ["name", "relation", "phone", "agree", "signed_name"]
+
+    agree = forms.BooleanField(
+        label="I am the parent or legal guardian. I agree that my child trains at the "
+        "gym and that the gym keeps the data described in the privacy notice."
+    )
+
+    class Meta:
+        model = GuardianConsent
+        fields = ["name", "relation", "phone", "signed_name"]
+        labels = {
+            "name": "Full name of the parent",
+            "relation": "You are the",
+            "phone": "Mobile number of the parent",
+            "signed_name": "Type your full name to sign",
+        }
+        widgets = {
+            "name": forms.TextInput(attrs={"autocomplete": "off"}),
+            "phone": forms.TextInput(attrs={"type": "tel", "autocomplete": "off"}),
+            "signed_name": forms.TextInput(attrs={"autocomplete": "off"}),
+        }
+
+    def __init__(self, *args, member, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.member = member
+
+    def clean_phone(self):
+        return clean_indian_phone(self.cleaned_data["phone"])
+
+    def clean(self):
+        data = super().clean()
+
+        def plain(text):
+            return " ".join((text or "").split()).casefold()
+
+        name = plain(data.get("name"))
+        if name and name == plain(self.member.user.get_full_name()):
+            self.add_error("name", "This is your own name. Ask your parent.")
+        if data.get("signed_name") and plain(data["signed_name"]) != name:
+            self.add_error("signed_name", "Sign with the name of the parent above.")
+        return data

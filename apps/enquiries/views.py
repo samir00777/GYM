@@ -19,6 +19,7 @@ from django.views.generic import (
     View,
 )
 
+from apps.core.legal import record_visitor
 from apps.core.mixins import StaffRequiredMixin
 from apps.core.utils import address_key, client_ip
 
@@ -69,6 +70,17 @@ class VisitorFormMixin:
 
     limited = False
 
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "is_staff": bool(self.staff_user)}
+
+    def note_consent(self, form, source: str) -> None:
+        """The visitor sent the form next to the privacy notice."""
+        if not self.staff_user:
+            data = form.cleaned_data
+            record_visitor(
+                self.request, data["email"], offers=data["offers"], source=source
+            )
+
     def rate_limited(self, form):
         """The form again with status 429, or None when the visitor may go on."""
         if self.staff_user:
@@ -88,9 +100,6 @@ class EnquiryCreateView(VisitorFormMixin, CreateView):
     form_class = EnquiryForm
     template_name = "enquiries/enquiry_form.html"
     success_url = reverse_lazy("enquiries:thanks")
-
-    def get_form_kwargs(self):
-        return {**super().get_form_kwargs(), "is_staff": bool(self.staff_user)}
 
     def get_initial(self):
         params = self.request.GET
@@ -114,6 +123,7 @@ class EnquiryCreateView(VisitorFormMixin, CreateView):
         if not self.staff_user:
             enquiry.ip_address = client_ip(self.request)
         services.register_enquiry(enquiry, by_user=self.staff_user)
+        self.note_consent(form, "enquiry")
         if self.staff_user:
             messages.success(self.request, f"{enquiry.name} is in the lead list.")
             return redirect("enquiries:pipeline")
@@ -167,6 +177,7 @@ class TrialPassRequestView(VisitorFormMixin, FormView):
         except ValidationError as error:
             form.add_error(None, error)
             return self.form_invalid(form)
+        self.note_consent(form, "trial pass")
         # What was typed, not the older enquiry the pass may be tied to.
         self.request.session["enquiry_thanks"] = {
             "trial": trial.pk,

@@ -159,6 +159,7 @@ class TourBookingCreateView(VisitorFormMixin, CreateView):
         except ValidationError as error:
             form.add_error(None, error)
             return self.form_invalid(form)
+        self.note_consent(form, "tour")
         self.request.session["booked_tour"] = booking.reference_code
         return redirect("tours:confirmation", code=booking.reference_code)
 

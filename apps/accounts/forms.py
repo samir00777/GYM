@@ -8,7 +8,9 @@ from django.contrib.auth.forms import (
 )
 from django.core.exceptions import ValidationError
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import format_html
 
 from apps.core.models import Branch
 from apps.core.ratelimit import wait_text
@@ -19,7 +21,7 @@ from apps.core.utils import (
     validate_image,
 )
 
-from .models import StaffInvite
+from .models import StaffInvite, age_on
 
 User = get_user_model()
 
@@ -27,6 +29,19 @@ User = get_user_model()
 def split_name(name: str) -> tuple[str, str]:
     first, _, last = name.strip().partition(" ")
     return first, last.strip()
+
+
+def check_birthday(born, user=None):
+    """Members are 12 or older, and nobody gets around the parent with a new birthday."""
+    age = age_on(born, timezone.localdate()) if born else None
+    if user is not None and user.is_minor() and (age is None or age >= 18):
+        raise ValidationError(
+            "Your account says that you are under 18. The front desk corrects a wrong "
+            "date of birth."
+        )
+    if age is not None and not 12 <= age <= 110:
+        raise ValidationError("Enter your real date of birth. Members are 12+.")
+    return born
 
 
 class SignUpForm(UserCreationForm):
@@ -40,14 +55,49 @@ class SignUpForm(UserCreationForm):
         max_length=15,
         widget=forms.TextInput(attrs={"type": "tel", "autocomplete": "tel"}),
     )
+    date_of_birth = forms.DateField(
+        help_text="Under 18, a parent must agree. We ask for their name in the next step.",
+        widget=forms.DateInput(
+            attrs={"type": "date", "autocomplete": "bday"}, format="%Y-%m-%d"
+        ),
+    )
     referral_code = forms.CharField(required=False, max_length=12)
+    terms = forms.BooleanField(
+        error_messages={"required": "Please agree to the terms to create an account."}
+    )
+    offers = forms.BooleanField(
+        required=False,
+        label="Send me offers and news by email. I can stop this at any time.",
+    )
 
-    field_order = ["name", "email", "phone", "password1", "password2", "referral_code"]
+    field_order = [
+        "name",
+        "email",
+        "phone",
+        "date_of_birth",
+        "password1",
+        "password2",
+        "referral_code",
+        "terms",
+        "offers",
+    ]
 
     class Meta:
         model = User
         fields = ["email"]
         widgets = {"email": forms.EmailInput(attrs={"autocomplete": "email"})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["terms"].label = format_html(
+            'I have read the <a href="{}" target="_blank">terms</a> and the '
+            '<a href="{}" target="_blank">privacy notice</a> and agree to them.',
+            reverse("core:legal", args=["terms"]),
+            reverse("core:legal", args=["privacy"]),
+        )
+
+    def clean_date_of_birth(self):
+        return check_birthday(self.cleaned_data["date_of_birth"])
 
     def clean_email(self):
         email = self.cleaned_data["email"].lower()
@@ -73,6 +123,7 @@ class SignUpForm(UserCreationForm):
         user = super().save(commit=False)
         user.first_name, user.last_name = split_name(self.cleaned_data["name"])
         user.phone = self.cleaned_data["phone"]
+        user.date_of_birth = self.cleaned_data["date_of_birth"]
         user.role = User.Role.MEMBER
         if commit:
             user.save()
@@ -358,7 +409,9 @@ class ProfileForm(forms.ModelForm):
         born = self.cleaned_data["date_of_birth"]
         if born and born >= timezone.localdate():
             raise ValidationError("Enter a date in the past.")
-        return born
+        return (
+            check_birthday(born, self.instance) if self.instance.is_member() else born
+        )
 
     def save(self, commit=True):
         self.instance.first_name, self.instance.last_name = split_name(

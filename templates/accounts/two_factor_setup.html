@@ -16,7 +16,7 @@
   {% include "components/page_header.html" with title="Two-step login" text="A password alone can be stolen. With the second step, your phone must be there too." %}
   {% if is_required %}<p class="gf-notice mb-4">Your role sees data of members, so this step is needed before you can open anything else.</p>{% endif %}
   <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>{% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-    <ol class="gf-steps">
+    <ol class="gf-howto">
       <li>Install an authenticator app on your phone, for example Google Authenticator or Microsoft Authenticator.</li>
       <li>Add an account in the app and scan this picture.
         <img class="gf-qr my-3" src="data:image/svg+xml;base64,{{ picture }}" width="240" height="240" alt="Code for the authenticator app">

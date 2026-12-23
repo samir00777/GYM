@@ -344,3 +344,41 @@ Decided on my own:
 - A colleague needs an email address without an account. One account cannot be member and team at the same time.
 - New accounts can no longer be added in `/admin/`, because there an admin would type the password.
 - This update logs everybody out once, because each session now carries a version number.
+
+### Part 8: closed B7 (legal pages and consent)
+
+- Eight pages under `/legal/`: terms, privacy, refunds, shipping and pickup, cookies, community rules, medical notice,
+  and the statement before training. The texts describe what this site really does. Numbers such as "2 hours before the
+  class" come from the code, and names come from the site settings. A missing fact is shown as "[to be added: ...]".
+- Every page says "Draft. A lawyer must check this before launch." until somebody ticks "checked by a lawyer" in
+  `/admin/core/legaldocument/`. A published text is locked. To change it: "Make a new version", edit, "Publish". Old
+  versions stay readable. After an important change, members see the new text at their next login.
+- `ConsentRecord` keeps who agreed, to which version, when, from which form and which internet address. Withdrawing
+  keeps the record with a date. Nobody can add or change records by hand in the admin.
+- Sign-up: one box for terms and privacy, and a separate box for offers that is never ticked in advance. Enquiry, trial
+  pass and tour link to the privacy notice and have the same separate box for offers.
+- Health answers and medical notes are stored only with their own consent. Without it a member can still join: the
+  front desk notes that the declaration was signed on paper.
+- "My data" (`/members/privacy/`): download, correct, take back a consent, close the account, complain. Taking back the
+  health consent deletes the answers and the notes.
+- Under 18: sign-up asks for the date of birth. A parent signs on the phone of the child, and the front desk checks the
+  identity card once. Before that there is no payment and no entry.
+- A manager who reads health answers is noted in the audit log, and types the password again after 30 quiet minutes.
+
+What the drafts are based on (read in summaries, not in the official texts, so the lawyer must check it):
+[DPDP Rules 2025](https://www.scconline.com/blog/post/2025/12/26/digital-personal-data-protection-rules-2025-key-highlights/)
+(notice, consent, parents of children; the main duties start 18 months after 14 November 2025),
+[E-Commerce Rules 2020](https://www.livelaw.in/columns/consumer-protection-in-the-online-marketplace-an-analysis-of-consumer-protection-e-commerce-rules-2020-161516)
+(a contact for complaints by name, 48 hours to confirm, one month to solve) and the
+[pages Razorpay asks for](https://razorpay.com/docs/payments/dashboard/account-settings/business-website-details/).
+
+Decided on my own:
+
+- There is no cookie question, because the site uses only cookies that it needs.
+- A member under 18 cannot change the date of birth to an older one. The front desk corrects a wrong date.
+- The offers box only stores the consent. The site sends no offers yet; that comes in Phase 6 and must ask
+  `has_consent()` first.
+- Members who signed the health declaration earlier had ticked the same consent, so a migration wrote it down for them.
+- The drafts are in English. A Hindi version can be added in the admin and is then shown to Hindi readers.
+- Accounts from before this change have no date of birth check. It starts when somebody fills in the birthday.
+- Tests changed on purpose: sign-up now sends a date of birth and the box for the terms.

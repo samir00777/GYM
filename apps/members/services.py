@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 
+from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import OuterRef, ProtectedError, Q, QuerySet, Subquery
 from django.utils import timezone
@@ -94,7 +95,7 @@ def setup_steps(member, membership: dict, goals: list, declaration) -> list[dict
             "text": "Yes or no questions, so your coach knows what to avoid.",
             "action": "Start the declaration",
             "url": "members:health",
-            "done": declaration is not None,
+            "done": declaration is not None or has_paper_declaration(member),
         },
         {
             "title": "Pick a membership",
@@ -111,6 +112,18 @@ def setup_steps(member, membership: dict, goals: list, declaration) -> list[dict
             "done": bool(goals),
         },
     ]
+    if member.user.is_minor():
+        guardian = getattr(member, "guardian", None)
+        steps.insert(
+            0,
+            {
+                "title": "Bring a parent to the front desk",
+                "text": "We check their identity card once. Then you can train and buy.",
+                "action": "What we need",
+                "url": "members:guardian",
+                "done": guardian is not None and guardian.is_confirmed(),
+            },
+        )
     return [] if all(step["done"] for step in steps) else steps
 
 
@@ -345,6 +358,31 @@ def goals_with_progress(
     return goals
 
 
+def has_paper_declaration(member: MemberProfile) -> bool:
+    """Signed at the front desk, by somebody who wants no health answers on the site."""
+    since = timezone.localdate() - timedelta(days=DECLARATION_VALID_DAYS)
+    return bool(member.paper_declaration_on and member.paper_declaration_on >= since)
+
+
+def check_guardian(member: MemberProfile) -> None:
+    """Raises when a member under 18 still needs the visit of a parent."""
+    if not member.user.is_minor():
+        return
+    guardian = getattr(member, "guardian", None)
+    if guardian is None or not guardian.is_confirmed():
+        raise ValidationError(
+            "Members under 18 need a parent. Please come to the front desk together, "
+            "with an identity card of the parent."
+        )
+
+
+def forget_health(member: MemberProfile) -> None:
+    """The member withdrew the consent, so the answers go."""
+    member.health_declarations.all().delete()
+    member.medical_notes = ""
+    member.save(update_fields=["medical_notes", "updated_at"])
+
+
 def current_declaration(member: MemberProfile) -> HealthDeclaration | None:
     """The newest health declaration, if it was signed within the last year."""
     since = timezone.now() - timedelta(days=DECLARATION_VALID_DAYS)
@@ -463,6 +501,9 @@ def export_member_data(member: MemberProfile) -> dict:
     }
     left_out = {MemberNote, MemberProfile, type(user)}
     left_out.add(registry.get_model("accounts.EmailVerificationToken"))
+    left_out.add(registry.get_model("accounts.LoginCode"))
+    left_out.add(registry.get_model("accounts.RecoveryCode"))
+    left_out.add(registry.get_model("accounts.TwoFactorDevice"))
     left_out.add(registry.get_model("attendance.AccessPIN"))
 
     def add(queryset, skip="", suffix=""):
@@ -567,7 +608,7 @@ def anonymise_member(member: MemberProfile) -> None:
         member.orders.update(address="", pincode="")
         _forget_visitor(email, phone)
 
-        for field in ("height_cm", "weight_kg"):
+        for field in ("height_cm", "weight_kg", "paper_declaration_on"):
             setattr(member, field, None)
         for field in (
             "medical_notes",
@@ -595,6 +636,7 @@ def anonymise_member(member: MemberProfile) -> None:
 def _forget_visitor(email: str, phone: str) -> None:
     """Blank the enquiries and tour bookings the person made with this contact."""
     from apps.blog.models import NewsletterSubscriber
+    from apps.core.models import ConsentRecord
     from apps.enquiries.models import Enquiry
     from apps.tours.models import TourBooking
 
@@ -606,3 +648,4 @@ def _forget_visitor(email: str, phone: str) -> None:
     Enquiry.objects.filter(mine).update(**blank, message="", ip_address=None)
     TourBooking.objects.filter(mine).update(**blank, notes="")
     NewsletterSubscriber.objects.filter(email__iexact=email).delete()
+    ConsentRecord.objects.filter(email__iexact=email).delete()

@@ -186,9 +186,11 @@ class TenTasks:
             Full_name="Nila Rao",
             Email_address=email,
             Mobile_number="9822233344",
+            Date_of_birth="1996-03-14",
             Password=PASSWORD,
             Password_confirmation=PASSWORD,
         )
+        self.main.get_by_role("checkbox", name=re.compile("I have read")).check()
         self.press("Create account")
         self.sees_title("Check your email")
         letter = next(letter for letter in mail.outbox if letter.to == [email])

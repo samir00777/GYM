@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Something changed · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% if documents %}
+  {% include "components/page_header.html" with title="We changed our rules" text="Please read what is new. You can close your account at any time if you do not agree." %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post">{% csrf_token %}
+    {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+    <ul class="gf-list mb-4">{% for document in documents %}<li><span>{{ document.title }}, version {{ document.version }}</span><a href="{{ document.get_absolute_url }}" target="_blank" rel="noopener">Read it</a></li>{% endfor %}</ul>
+    <div class="gf-actions"><button class="btn btn-primary" name="action" value="agree">I have read them and agree</button><button class="btn btn-link" name="action" value="later">Ask me at the next login</button></div>
+  </form>
+  {% else %}
+  {% include "components/page_header.html" with title="Nothing new" text="You have agreed to the current texts." %}
+  <a class="btn btn-primary" href="{% url 'accounts:dashboard' %}">Go to your dashboard</a>
+  {% endif %}
+</div>
+{% endblock %}

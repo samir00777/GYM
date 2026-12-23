@@ -6,12 +6,16 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth import logout
+from django.core.exceptions import ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.utils.formats import date_format
+from django.utils.functional import cached_property
+from django.utils.translation import get_language
 from django.views.generic import (
     CreateView,
     DetailView,
@@ -21,14 +25,29 @@ from django.views.generic import (
     UpdateView,
     View,
 )
+from django.views.generic.detail import SingleObjectMixin
 
+from apps.accounts.forms import check_birthday
+from apps.accounts.services import ASK_PASSWORD
+from apps.administration.services import log_action
+from apps.core.legal import (
+    FREE_CHOICES,
+    NEEDED,
+    Purpose,
+    document_html,
+    has_consent,
+    record_consent,
+    withdraw_consent,
+)
 from apps.core.mixins import (
     BranchScopedMixin,
     HTMXTemplateMixin,
     MemberRequiredMixin,
     StaffRequiredMixin,
 )
+from apps.core.models import LegalDocument
 from apps.core.utils import client_ip
+from apps.notifications.services import notify
 
 from . import services
 from .forms import (
@@ -37,6 +56,7 @@ from .forms import (
     DeleteAccountForm,
     FitnessGoalForm,
     GoalProgressForm,
+    GuardianConsentForm,
     HealthDeclarationForm,
     MemberFilterForm,
     MemberNoteForm,
@@ -126,6 +146,8 @@ class MemberProfileUpdateView(MemberRequiredMixin, UpdateView):
             date_of_birth=form.cleaned_data["date_of_birth"],
             gender=form.cleaned_data["gender"],
         )
+        if form.cleaned_data.get("health_consent"):
+            record_consent(Purpose.HEALTH, source="profile", request=self.request)
         messages.success(self.request, "Profile saved.")
         return redirect(self.success_url)
 
@@ -155,12 +177,19 @@ class HealthDeclarationView(MemberRequiredMixin, CreateView):
     template_name = "members/health.html"
     success_url = reverse_lazy("members:dashboard")
 
+    @cached_property
+    def waiver(self):
+        return LegalDocument.current("waiver", get_language())
+
     def get_form_kwargs(self):
-        return {**super().get_form_kwargs(), "user": self.request.user}
+        kwargs = {**super().get_form_kwargs(), "user": self.request.user}
+        if self.waiver:
+            kwargs["waiver_version"] = f"{self.waiver.version} {self.waiver.language}"
+        return kwargs
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(
-            waiver_text=WAIVER_TEXT,
+            waiver_text=document_html(self.waiver) if self.waiver else WAIVER_TEXT,
             declaration=services.current_declaration(self.request.user.member_profile),
             **kwargs,
         )
@@ -171,6 +200,10 @@ class HealthDeclarationView(MemberRequiredMixin, CreateView):
         declaration.signed_at = timezone.now()
         declaration.ip_address = client_ip(self.request)
         response = super().form_valid(form)
+        if not has_consent(self.request.user, Purpose.HEALTH):
+            record_consent(
+                Purpose.HEALTH, source="health declaration", request=self.request
+            )
         if declaration.requires_doctor_clearance():
             messages.warning(
                 self.request,
@@ -205,12 +238,88 @@ class MemberQRCodeView(MemberRequiredMixin, View):
         return response
 
 
+class PrivacyView(MemberRequiredMixin, TemplateView):
+    """My data: download, correct, take back a consent, delete, complain."""
+
+    template_name = "members/privacy.html"
+    needs_guardian = False
+
+    def get_context_data(self, **kwargs):
+        user = self.request.user
+        given = {
+            record.purpose: record
+            for record in user.consents.filter(withdrawn_at=None).order_by("given_at")
+        }
+        return super().get_context_data(
+            choices=[
+                {
+                    "value": purpose.value,
+                    "label": purpose.label,
+                    "record": given.get(purpose),
+                }
+                for purpose in FREE_CHOICES
+            ],
+            fixed=[given[purpose] for purpose in NEEDED if purpose in given],
+            **kwargs,
+        )
+
+    def post(self, request):
+        purpose = request.POST.get("purpose")
+        if purpose not in FREE_CHOICES:
+            messages.error(request, "Choose one of the consents.")
+        elif request.POST.get("action") == "withdraw":
+            withdraw_consent(purpose, user=request.user)
+            if purpose == Purpose.HEALTH:
+                services.forget_health(request.user.member_profile)
+            messages.success(request, "Done. You can change your mind at any time.")
+        elif purpose == Purpose.HEALTH:
+            return redirect("members:health")  # The consent is part of that form.
+        else:
+            if not has_consent(request.user, purpose):
+                record_consent(purpose, source="my data", request=request)
+            messages.success(request, "Saved.")
+        return redirect("members:privacy")
+
+
+class GuardianConsentView(MemberRequiredMixin, CreateView):
+    """A parent signs for a member under 18. The front desk checks it once."""
+
+    form_class = GuardianConsentForm
+    template_name = "members/guardian.html"
+    success_url = reverse_lazy("members:guardian")
+    needs_guardian = False
+
+    @cached_property
+    def member(self):
+        return self.request.user.member_profile
+
+    def get(self, request, *args, **kwargs):
+        if not request.user.is_minor():
+            return redirect("members:dashboard")
+        return super().get(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "member": self.member}
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            guardian=getattr(self.member, "guardian", None), **kwargs
+        )
+
+    def form_valid(self, form):
+        if hasattr(self.member, "guardian") or not self.request.user.is_minor():
+            return redirect(self.success_url)
+        form.instance.member = self.member
+        form.instance.ip_address = client_ip(self.request)
+        return super().form_valid(form)
+
+
 class DataExportView(MemberRequiredMixin, View):
     """Everything the gym holds about the member, as a JSON file."""
 
-    def get(self, request, *args, **kwargs):
-        from apps.administration.services import log_action
+    needs_guardian = False
 
+    def get(self, request, *args, **kwargs):
         member = request.user.member_profile
         content = json.dumps(
             services.export_member_data(member),
@@ -228,6 +337,7 @@ class DataExportView(MemberRequiredMixin, View):
 
 
 class DeleteAccountView(MemberRequiredMixin, FormView):
+    needs_guardian = False
     form_class = DeleteAccountForm
     template_name = "members/delete_account.html"
     success_url = reverse_lazy("core:home")
@@ -294,9 +404,14 @@ class MemberStaffDetailView(StaffRequiredMixin, BranchScopedMixin, DetailView):
     def get_context_data(self, **kwargs):
         member = self.object
         declaration = member.health_declarations.first()
-        # Health answers are private: the front desk sees only the flag.
-        may_read = self.request.user.role in ("BRANCH_MANAGER", "ADMIN")
+        # Health answers are private: the front desk sees only the flag. After 30 quiet
+        # minutes a manager types the password first, and each look is in the audit log.
+        is_manager = self.request.user.role in ("BRANCH_MANAGER", "ADMIN")
+        asks = bool(self.request.session.get(ASK_PASSWORD))
+        may_read = is_manager and not asks
         answers = declaration.answers if declaration and may_read else {}
+        if may_read and (declaration or member.medical_notes):
+            log_action("VIEW", "HealthDeclaration", member.pk)
         return super().get_context_data(
             membership=services.membership_summary(member),
             subscriptions=member.subscriptions.select_related("plan", "branch")[:5],
@@ -312,6 +427,9 @@ class MemberStaffDetailView(StaffRequiredMixin, BranchScopedMixin, DetailView):
                 if answers.get(key) == "yes"
             ],
             health_details=answers.get("details", ""),
+            health_hidden=is_manager and asks,
+            has_paper_declaration=services.has_paper_declaration(member),
+            guardian=getattr(member, "guardian", None),
             medical_notes=member.medical_notes if may_read else "",
             **kwargs,
         )
@@ -356,4 +474,59 @@ class MemberCardView(StaffRequiredMixin, BranchScopedMixin, DetailView):
             return redirect("members:card", pk=member.pk)
         block_card(member)
         messages.success(request, "The card is blocked.")
+        return redirect("members:staff_detail", pk=member.pk)
+
+
+def parse_day(text: str):
+    """The date somebody typed, or None."""
+    try:
+        return parse_date(text)
+    except ValueError:
+        return None
+
+
+class MemberPapersView(StaffRequiredMixin, BranchScopedMixin, SingleObjectMixin, View):
+    """What the front desk checks on paper: a parent, or the health declaration."""
+
+    model = MemberProfile
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        member = self.get_object()
+        action = request.POST.get("action")
+        guardian = getattr(member, "guardian", None)
+        if action == "paper":
+            member.paper_declaration_on = timezone.localdate()
+            member.save(update_fields=["paper_declaration_on", "updated_at"])
+            text = "The declaration on paper is noted."
+        elif action == "confirm" and guardian and not guardian.is_confirmed():
+            guardian.confirmed_at, guardian.confirmed_by = timezone.now(), request.user
+            guardian.save()
+            notify(
+                member.user,
+                "You can train now",
+                f"We checked the agreement of {guardian.name}.",
+                reverse("members:dashboard"),
+                "MEMBERSHIP",
+            )
+            text = f"{guardian.name} is confirmed. {member.user} can train now."
+        elif action == "refuse" and guardian:
+            guardian.delete()
+            text = "The form is removed. A parent has to fill it in again."
+        elif action == "birthday":
+            born = parse_day(request.POST.get("date_of_birth", ""))
+            try:
+                if born is None:
+                    raise ValidationError("Enter the date of birth.")
+                member.user.date_of_birth = check_birthday(born)
+            except ValidationError as error:
+                messages.error(request, error.message)
+                return redirect("members:staff_detail", pk=member.pk)
+            member.user.save(update_fields=["date_of_birth"])
+            text = "The date of birth is corrected."
+        else:
+            messages.error(request, "There is nothing to confirm.")
+            return redirect("members:staff_detail", pk=member.pk)
+        log_action("UPDATE", "MemberProfile", member.pk, {"papers": action})
+        messages.success(request, text)
         return redirect("members:staff_detail", pk=member.pk)

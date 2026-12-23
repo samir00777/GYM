@@ -15,6 +15,8 @@ urlpatterns = [
     path("contact/", views.ContactView.as_view(), name="contact"),
     path("staff/messages/", views.ContactInboxView.as_view(), name="contact_inbox"),
     path("faq/", views.FAQView.as_view(), name="faq"),
+    path("legal/update/", views.LegalUpdateView.as_view(), name="legal_update"),
+    path("legal/<slug:kind>/", views.LegalDocumentView.as_view(), name="legal"),
     path("careers/", views.CareersView.as_view(), name="careers"),
     path("stories/", views.StoriesView.as_view(), name="stories"),
     path(

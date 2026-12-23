@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My data · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="My data" text="See what we keep about you, and decide about it." %}
+  <section class="gf-card gf-pad gf-static mb-4"><h2>Your consents</h2>
+    <ul class="gf-list">
+      {% for choice in choices %}
+      <li><span>{{ choice.label }}<br><small class="gf-muted">{% if choice.record %}Given on {{ choice.record.given_at|date:"j M Y" }}{% else %}Not given{% endif %}</small></span>
+        <form method="post">{% csrf_token %}<input type="hidden" name="purpose" value="{{ choice.value }}">
+          {% if choice.record %}<button class="btn btn-outline-light btn-sm" name="action" value="withdraw">Take back<span class="visually-hidden">: {{ choice.label }}</span></button>
+          {% else %}<button class="btn btn-outline-light btn-sm" name="action" value="give">Agree<span class="visually-hidden">: {{ choice.label }}</span></button>{% endif %}</form></li>
+      {% endfor %}
+      {% for record in fixed %}<li><span>{{ record.get_purpose_display }}<br><small class="gf-muted">Agreed on {{ record.given_at|date:"j M Y" }}</small></span>{% if record.document %}<a href="{{ record.document.get_absolute_url }}?version={{ record.document.version }}">Read it</a>{% endif %}</li>{% endfor %}
+    </ul>
+    <p class="gf-help mb-0">When you take back the consent for health answers, we delete the answers and your medical notes. You can sign the declaration on paper at the front desk instead.</p>
+  </section>
+  <section class="gf-card gf-pad gf-static mb-4"><h2>See, correct, delete</h2>
+    <ul class="gf-list">
+      <li><span>Everything we keep about you, as a file</span><a href="{% url 'members:data_export' %}" download>Download my data</a></li>
+      <li><span>Name, phone, photo, birthday</span><a href="{% url 'accounts:profile' %}">Correct it</a></li>
+      <li><span>Logins and other devices</span><a href="{% url 'accounts:profile' %}#logins">Look at them</a></li>
+      <li><span>Close the account and remove your data</span><a href="{% url 'members:delete_account' %}">Delete my account</a></li>
+    </ul></section>
+  <section class="gf-card gf-pad gf-static"><h2>Questions and complaints</h2><p>We confirm a complaint within 48 hours and answer it within one month.</p><div class="gf-actions"><a class="btn btn-outline-light" href="{% url 'core:contact' %}?topic=COMPLAINT">Write to us</a><a class="btn btn-link" href="{% url 'core:legal' 'privacy' %}">Privacy notice</a></div></section>
+</div>
+{% endblock %}

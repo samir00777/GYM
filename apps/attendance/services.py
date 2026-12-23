@@ -61,9 +61,11 @@ def check_in_member(member, branch, method: str) -> CheckIn:
 def _check_access(member, branch) -> None:
     """A membership that covers the branch, or something booked here for today."""
     from apps.billing.services import membership_for
+    from apps.members.services import check_guardian
 
     if not member.user.is_active:
         raise ValidationError("This account is closed. Ask the branch manager.")
+    check_guardian(member)
     try:
         membership_for(member, branch)
     except ValidationError:

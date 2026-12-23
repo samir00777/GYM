@@ -5,7 +5,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.storage import FileSystemStorage
 from django.core.validators import MinValueValidator, RegexValidator
-from django.db import models
+from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
 
@@ -61,6 +61,20 @@ class SiteSetting(models.Model):
         default=False,
         help_text="Tick it when an accountant has checked all GST rates. Until then "
         "the dashboard of the admins shows a warning.",
+    )
+    legal_name = models.CharField(
+        max_length=150, blank=True, help_text="The company, for the legal pages"
+    )
+    legal_address = models.CharField(max_length=300, blank=True)
+    complaints_name = models.CharField(
+        "contact for complaints",
+        max_length=100,
+        blank=True,
+        help_text="The law asks for a person by name (grievance officer).",
+    )
+    complaints_email = models.EmailField("email for complaints", blank=True)
+    delivery_time = models.CharField(
+        max_length=60, blank=True, help_text="For example: 3 to 6 working days"
     )
     instagram = models.URLField(blank=True)
     facebook = models.URLField(blank=True)
@@ -301,3 +315,134 @@ class CareerOpening(TimeStampedModel):
 
     def __str__(self):
         return self.title
+
+
+class LegalDocument(TimeStampedModel):
+    """One version of a legal page. A text that people agreed to is never changed."""
+
+    class Kind(models.TextChoices):
+        TERMS = "terms", "Terms"
+        PRIVACY = "privacy", "Privacy"
+        REFUNDS = "refunds", "Refunds and cancellation"
+        SHIPPING = "shipping", "Shipping and pickup"
+        COOKIES = "cookies", "Cookies"
+        COMMUNITY = "community", "Community rules"
+        MEDICAL = "medical", "Medical notice"
+        WAIVER = "waiver", "Statement before training"
+
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    language = models.CharField(
+        max_length=2, choices=[("en", "English"), ("hi", "हिन्दी")], default="en"
+    )
+    version = models.PositiveSmallIntegerField(default=1)
+    title = models.CharField(max_length=120)
+    body = models.TextField(
+        help_text="Markdown. {{ email }}, {{ phone }}, {{ legal_name }} and others are "
+        "filled in from the site settings."
+    )
+    effective_from = models.DateField(null=True, blank=True)
+    is_current = models.BooleanField(default=False, editable=False)
+    is_checked = models.BooleanField(
+        "checked by a lawyer",
+        default=False,
+        help_text="Until then the page says that it is a draft.",
+    )
+    is_important = models.BooleanField(
+        "important change",
+        default=False,
+        help_text="Members see the new text at their next login and agree again.",
+    )
+
+    class Meta:
+        ordering = ["kind", "language", "-version"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["kind", "language", "version"], name="one_legal_version"
+            ),
+            models.UniqueConstraint(
+                fields=["kind", "language"],
+                condition=models.Q(is_current=True),
+                name="one_current_legal_text",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_kind_display()}, version {self.version} ({self.language})"
+
+    def get_absolute_url(self):
+        return reverse("core:legal", args=[self.kind])
+
+    @classmethod
+    def current(cls, kind: str, language: str = "en"):
+        """The text that counts now. English when there is no translation."""
+        found = cls.objects.filter(kind=kind, is_current=True)
+        return (
+            found.filter(language=language).first()
+            or found.filter(language="en").first()
+        )
+
+    def publish(self) -> None:
+        with transaction.atomic():
+            LegalDocument.objects.filter(
+                kind=self.kind, language=self.language, is_current=True
+            ).update(is_current=False)
+            self.is_current = True
+            self.effective_from = self.effective_from or timezone.localdate()
+            self.save()
+
+    def new_version(self):
+        """A copy to work on. The page changes when it is published."""
+        last = LegalDocument.objects.filter(kind=self.kind, language=self.language)
+        return LegalDocument.objects.create(
+            kind=self.kind,
+            language=self.language,
+            version=last.aggregate(last=models.Max("version"))["last"] + 1,
+            title=self.title,
+            body=self.body,
+        )
+
+
+class ConsentRecord(TimeStampedModel):
+    """Who agreed to what, and when. Withdrawing keeps the row with a date."""
+
+    class Purpose(models.TextChoices):
+        TERMS = "TERMS", "Terms of use"
+        PRIVACY = "PRIVACY", "Privacy notice"
+        HEALTH = "HEALTH", "Health answers and medical notes"
+        STORY = "STORY", "Photos and words in member stories"
+        OFFERS_EMAIL = "OFFERS_EMAIL", "Offers and news by email"
+        OFFERS_WHATSAPP = "OFFERS_WHATSAPP", "Offers and news by WhatsApp"
+        HEART_RATE = "HEART_RATE", "Heart rate on the screen in class"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="consents",
+    )
+    email = models.EmailField(blank=True, help_text="For visitors without an account")
+    purpose = models.CharField(max_length=16, choices=Purpose.choices)
+    document = models.ForeignKey(
+        LegalDocument,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="consents",
+    )
+    given_at = models.DateTimeField(default=timezone.now)
+    withdrawn_at = models.DateTimeField(null=True, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    source = models.CharField(max_length=30, help_text="The form, for example sign-up")
+
+    class Meta:
+        ordering = ["-given_at"]
+        indexes = [models.Index(fields=["email", "purpose"])]
+
+    def __str__(self):
+        return f"{self.get_purpose_display()}: {self.user or self.email or 'unknown'}"
+
+    def withdraw(self) -> None:
+        if self.withdrawn_at is None:
+            self.withdrawn_at = timezone.now()
+            self.save(update_fields=["withdrawn_at", "updated_at"])

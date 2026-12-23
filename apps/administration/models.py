@@ -12,6 +12,7 @@ class AuditLog(TimeStampedModel):
         UPDATE = "UPDATE", "Changed"
         DELETE = "DELETE", "Deleted"
         EXPORT = "EXPORT", "Exported"
+        VIEW = "VIEW", "Read"
 
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,

@@ -13,6 +13,7 @@ from django.utils.crypto import constant_time_compare
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from apps.core import ratelimit
+from apps.core.legal import changed_documents
 from apps.core.utils import client_ip, send_templated_email
 
 from .models import (
@@ -170,6 +171,8 @@ def finish_login(request, user, next_url: str = "", *, two_step=False):
     login(request, user, backend=BACKEND)
     if two_step:
         request.session[TWO_STEP_DONE] = True
+    if changed_documents(user):
+        next_url = with_next(reverse("core:legal_update"), next_url)
     return remember_language(redirect(next_url or "accounts:dashboard"), user)
 
 

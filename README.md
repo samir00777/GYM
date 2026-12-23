@@ -80,7 +80,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-There are 1,005 tests. Every function in the apps is run by at least one of them.
+There are 1,040 tests. Every function in the apps is run by at least one of them.
 
 Twenty more tests use the site in a real browser: the ten main tasks (find a gym, free day, join and pay, log in,
 book, cancel, log a set, add food, report an injury, write to the trainer) on a phone and on a desktop. They need
@@ -128,7 +128,9 @@ Run these with Windows Task Scheduler, cron or your host's scheduler.
 5. Log in as the first admin. The site asks you to connect an authenticator app and shows ten recovery codes. Then
    invite your colleagues under "People". If you lose the phone and the codes, run
    `python manage.py reset_two_step you@example.com`.
-6. Set up the scheduled jobs, and back up the database, `media/` and `private_media/` every day.
+6. Fill in the company, the contact for complaints and the delivery time in the site settings, and let a lawyer check
+   the drafts under `/admin/core/legaldocument/`. Until somebody ticks "checked by a lawyer", each page says "Draft".
+7. Set up the scheduled jobs, and back up the database, `media/` and `private_media/` every day.
 
 ## Not finished
 
@@ -141,8 +143,8 @@ Run these with Windows Task Scheduler, cron or your host's scheduler.
   It is a training aid, not a medical test.
 - **Barcode scanning:** the 97 sample foods have no barcodes yet. Staff can add them in the admin.
 - **Not tried on a real phone:** camera scanning, vibration, voice coach and sharing.
-- **Content:** the gym must supply its own photos, videos, member stories and prices. The health waiver text needs a
-  legal review.
+- **Content:** the gym must supply its own photos, videos, member stories and prices. All pages under `/legal/` are
+  drafts that a lawyer must check.
 
 ## Layout
 

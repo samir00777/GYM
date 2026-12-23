@@ -2,3 +2,4 @@
 {% if view.limited %}{% include "components/contact_lines.html" with text="We do not want to lose you." %}{% endif %}
 {% for field in form.visible_fields %}{% if field.name == "website" %}<div class="gf-honeypot" aria-hidden="true">{{ field.as_field_group }}</div>{% else %}{{ field.as_field_group }}{% endif %}{% endfor %}
 {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+{% if not view.staff_user %}<p class="gf-help">We use your details to answer you and to plan your visit. If you are under 18, please come with a parent. Read our <a href="{% url 'core:legal' 'privacy' %}" target="_blank">privacy notice</a>.</p>{% endif %}

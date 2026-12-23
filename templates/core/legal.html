@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ document.title }} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title=document.title %}
+  {% if not document.is_checked %}<p class="gf-notice mb-4" role="note"><strong>Draft.</strong> A lawyer must check this before launch.</p>{% endif %}
+  {% if not document.is_current %}<p class="gf-notice mb-4" role="note">This is an older version. <a href="{{ document.get_absolute_url }}">Read the current one</a>.</p>{% endif %}
+  {% if document.kind == "privacy" and user.is_authenticated and user.is_member %}<p class="mb-4"><a class="btn btn-primary" href="{% url 'members:privacy' %}">My data and my choices</a></p>{% endif %}
+  <article class="gf-card gf-pad gf-static gf-text">{{ html }}</article>
+  <p class="gf-muted mt-4">Version {{ document.version }}{% if document.effective_from %}, valid from {{ document.effective_from|date:"j F Y" }}{% endif %}.</p>
+  {% if versions %}<p>All versions: {% for item in versions %}<a href="?version={{ item.version }}">{{ item.version }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  {% include "partials/legal_links.html" %}
+</div>
+{% endblock %}

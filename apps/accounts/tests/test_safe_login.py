@@ -456,6 +456,8 @@ class LoginCodeTests(SafeLoginCase):
             "phone": "9876543210",
             "password1": PASSWORD,
             "password2": PASSWORD,
+            "date_of_birth": "1995-04-02",
+            "terms": "on",
         }
         for number, (given, kept) in enumerate(
             (("/faq/", "?next=%2Ffaq%2F"), ("//evil.example", ""))

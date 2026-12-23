@@ -8,7 +8,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils import timezone
 
-from apps.core.forms import HoneypotMixin
+from apps.core.forms import HoneypotMixin, OffersMixin
 from apps.core.models import Branch
 from apps.core.utils import check_year, clean_indian_phone
 
@@ -31,7 +31,7 @@ class TourFilterForm(forms.Form):
     )
 
 
-class TourBookingForm(HoneypotMixin, forms.ModelForm):
+class TourBookingForm(OffersMixin, HoneypotMixin, forms.ModelForm):
     class Meta:
         model = TourBooking
         fields = ["slot", "name", "phone", "email", "notes"]
@@ -49,6 +49,13 @@ class TourBookingForm(HoneypotMixin, forms.ModelForm):
             "email": forms.EmailInput(attrs={"autocomplete": "email"}),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
+
+    field_order = ["slot", "name", "phone", "email", "notes", "offers"]
+
+    def __init__(self, *args, is_staff=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if is_staff:
+            del self.fields["offers"]
 
     def clean_slot(self):
         slot = self.cleaned_data["slot"]

@@ -55,15 +55,39 @@
         {% else %}<p class="gf-muted mb-0">This person has never had a membership.</p>{% endif %}
       </section>
 
+      {% if member.user.is_minor %}
+      <section class="gf-card gf-pad gf-static">
+        <h2 class="mb-3">Under 18</h2>
+        {% if not guardian %}<p class="mb-0"><span class="gf-chip is-warn">No parent yet</span></p><p class="gf-muted mb-0 mt-2">A parent signs in the account of the member first.</p>
+        {% else %}
+        <p><span class="gf-chip {% if guardian.is_confirmed %}is-ok{% else %}is-warn{% endif %}">{% if guardian.is_confirmed %}Confirmed{% else %}To be checked{% endif %}</span></p>
+        <p>{{ guardian.name }}, {{ guardian.get_relation_display|lower }}<br><a href="tel:{{ guardian.phone }}">{{ guardian.phone }}</a></p>
+        <form class="gf-actions mt-0" method="post" action="{% url 'members:papers' member.pk %}">{% csrf_token %}
+          {% if guardian.is_confirmed %}<p class="gf-muted mb-0">Checked on {{ guardian.confirmed_at|date:"j M Y" }}{% if guardian.confirmed_by %} by {{ guardian.confirmed_by }}{% endif %}.</p>
+          {% else %}<button class="btn btn-primary btn-sm" name="action" value="confirm">I have seen the parent and the identity card</button><button class="btn btn-outline-light btn-sm" name="action" value="refuse">Something is wrong</button>{% endif %}
+        </form>
+        {% endif %}
+        <details class="mt-3"><summary>The date of birth is wrong</summary>
+          <form class="mt-2" method="post" action="{% url 'members:papers' member.pk %}">{% csrf_token %}
+            <label class="form-label" for="born">Date of birth on the identity card</label>
+            <input class="form-control mb-2" type="date" name="date_of_birth" id="born" value="{{ member.user.date_of_birth|date:'Y-m-d' }}" required>
+            <button class="btn btn-outline-light btn-sm" name="action" value="birthday">Correct it</button>
+          </form></details>
+      </section>
+      {% endif %}
       <section class="gf-card gf-pad gf-static">
         <h2 class="mb-3">Health</h2>
-        {% if not declaration %}<p class="mb-0"><span class="gf-chip is-warn">Not signed</span></p><p class="gf-muted mb-0 mt-2">Ask the member to sign the declaration in the app before training.</p>
+        {% if not declaration %}<p class="mb-0"><span class="gf-chip {% if has_paper_declaration %}is-ok{% else %}is-warn{% endif %}">{% if has_paper_declaration %}Signed on paper{% else %}Not signed{% endif %}</span></p>
+        {% if has_paper_declaration %}<p class="gf-muted mb-0 mt-2">On {{ member.paper_declaration_on|date:"j F Y" }}. Look at the paper in the branch.</p>
+        {% else %}<p class="gf-muted mt-2">Ask the member to sign the declaration in the app or on paper before training.</p>
+        <form method="post" action="{% url 'members:papers' member.pk %}">{% csrf_token %}<button class="btn btn-outline-light btn-sm" name="action" value="paper">It was signed on paper today</button></form>{% endif %}
         {% else %}
         <p><span class="gf-chip {% if declaration.requires_doctor_clearance %}is-warn{% else %}is-ok{% endif %}">{% if declaration.requires_doctor_clearance %}Doctor clearance needed{% else %}No risk reported{% endif %}</span></p>
         <p class="gf-muted">Signed on {{ declaration.signed_at|date:"j F Y" }}{% if not declaration_is_current %}, more than a year ago. Ask for a new one{% endif %}.</p>
         {% if health_answers %}<p class="mb-1">Answered yes to:</p><ul class="mb-0">{% for question in health_answers %}<li>{{ question }}</li>{% endfor %}</ul>{% endif %}
         {% if health_details %}<p class="mb-0 mt-2">{{ health_details|linebreaksbr }}</p>{% endif %}
         {% endif %}
+        {% if health_hidden %}<p class="mb-0"><a href="{% url 'accounts:confirm_password' %}?next={{ request.path }}">Type your password to see the answers</a></p>{% endif %}
         {% if medical_notes %}<p class="mb-1 mt-3">Medical notes on the profile:</p><p class="mb-0">{{ medical_notes|linebreaksbr }}</p>{% endif %}
       </section>
 

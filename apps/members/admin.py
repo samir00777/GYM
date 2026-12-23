@@ -2,7 +2,13 @@
 
 from django.contrib import admin
 
-from .models import FitnessGoal, HealthDeclaration, MemberNote, MemberProfile
+from .models import (
+    FitnessGoal,
+    GuardianConsent,
+    HealthDeclaration,
+    MemberNote,
+    MemberProfile,
+)
 
 
 @admin.register(MemberProfile)
@@ -75,3 +81,12 @@ class MemberNoteAdmin(admin.ModelAdmin):
     search_fields = ("note", "member__member_code", "member__user__email")
     list_select_related = ("member__user", "author")
     raw_id_fields = ("member", "author")
+
+
+@admin.register(GuardianConsent)
+class GuardianConsentAdmin(admin.ModelAdmin):
+    list_display = ("member", "name", "relation", "phone", "signed_at", "confirmed_at")
+    list_filter = ("relation",)
+    list_select_related = ("member__user",)
+    search_fields = ("name", "phone", "member__user__email")
+    raw_id_fields = ("member", "confirmed_by")

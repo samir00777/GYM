@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils import timezone
 
-from apps.core.forms import HoneypotMixin
+from apps.core.forms import HoneypotMixin, OffersMixin
 from apps.core.models import Branch
 from apps.core.utils import clean_indian_phone
 
@@ -16,7 +16,7 @@ from .models import Enquiry, FollowUp
 TRIAL_DAYS_AHEAD = 30
 
 
-class EnquiryForm(HoneypotMixin, forms.ModelForm):
+class EnquiryForm(OffersMixin, HoneypotMixin, forms.ModelForm):
     class Meta:
         model = Enquiry
         fields = [
@@ -46,7 +46,9 @@ class EnquiryForm(HoneypotMixin, forms.ModelForm):
     def __init__(self, *args, is_staff=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["branch"].empty_label = "Choose a branch"
-        if not is_staff:
+        if is_staff:
+            del self.fields["offers"]
+        else:
             self.fields["source"].choices = [
                 choice
                 for choice in Enquiry.Source.choices
@@ -87,7 +89,7 @@ class FollowUpForm(forms.ModelForm):
         return moment
 
 
-class TrialPassForm(HoneypotMixin):
+class TrialPassForm(OffersMixin, HoneypotMixin):
     name = forms.CharField(
         max_length=80, widget=forms.TextInput(attrs={"autocomplete": "name"})
     )
@@ -108,8 +110,12 @@ class TrialPassForm(HoneypotMixin):
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
     )
 
-    def __init__(self, *args, **kwargs):
+    field_order = ["name", "phone", "email", "branch", "valid_on", "offers"]
+
+    def __init__(self, *args, is_staff=False, **kwargs):
         super().__init__(*args, **kwargs)
+        if is_staff:
+            del self.fields["offers"]
         today = timezone.localdate()
         self.fields["valid_on"].widget.attrs.update(
             min=today.isoformat(),

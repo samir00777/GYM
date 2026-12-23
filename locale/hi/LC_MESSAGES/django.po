@@ -409,3 +409,35 @@ msgstr "बैकग्राउंड वीडियो रोकें"
 #: backdrop.html
 msgid "Play the background video"
 msgstr "बैकग्राउंड वीडियो चलाएँ"
+
+#. legal_links.html
+msgid "Legal"
+msgstr "कानूनी जानकारी"
+
+#. legal_links.html
+msgid "Terms"
+msgstr "नियम और शर्तें"
+
+#. legal_links.html
+msgid "Privacy"
+msgstr "निजता"
+
+#. legal_links.html
+msgid "Refunds"
+msgstr "रिफ़ंड"
+
+#. legal_links.html
+msgid "Shipping and pickup"
+msgstr "डिलीवरी और पिकअप"
+
+#. legal_links.html
+msgid "Cookies"
+msgstr "कुकीज़"
+
+#. legal_links.html
+msgid "Community rules"
+msgstr "कम्युनिटी के नियम"
+
+#. legal_links.html
+msgid "Medical notice"
+msgstr "स्वास्थ्य सूचना"

@@ -1,3 +1,4 @@
+from .legal import load_drafts
 from .models import FAQ, Amenity, Branch, CareerOpening, SiteSetting, Testimonial
 
 DAILY = {str(day): ["05:00", "23:00"] for day in range(7)}
@@ -151,6 +152,7 @@ def load(ctx):
             "hello@example.com",
         )
         site.save()
+    load_drafts()
     ctx.branches = []
     for (
         slug,

@@ -26,6 +26,7 @@ from django.views.generic import (
     View,
 )
 
+from apps.core.legal import Purpose, record_consent
 from apps.core.mixins import ManagerRequiredMixin, RateLimitMixin
 from apps.core.utils import address_key
 
@@ -92,6 +93,11 @@ class SignUpView(RateLimitMixin, CreateView):
 
     def form_valid(self, form):
         user = form.save()
+        purposes = [Purpose.TERMS, Purpose.PRIVACY]
+        if form.cleaned_data["offers"]:
+            purposes.append(Purpose.OFFERS_EMAIL)
+        for purpose in purposes:
+            record_consent(purpose, source="sign-up", request=self.request, user=user)
         link = send_verification_email(user, self.request, safe_next(self.request))
         return render(
             self.request,

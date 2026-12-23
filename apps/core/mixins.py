@@ -1,5 +1,8 @@
 from django.contrib.auth.mixins import AccessMixin
 from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
+from django.shortcuts import redirect
+from django.urls import reverse
 from django.utils.cache import patch_vary_headers
 
 from .ratelimit import hit, is_blocked, too_many_requests, visitor_key
@@ -25,7 +28,25 @@ class RoleRequiredMixin(AccessMixin):
 
 
 class MemberRequiredMixin(RoleRequiredMixin):
+    """Members only. Under 18, a parent signs before anything else opens."""
+
     allowed_roles = ("MEMBER",)
+    needs_guardian = True
+
+    def dispatch(self, request, *args, **kwargs):
+        user = request.user
+        if (
+            self.needs_guardian
+            and user.is_authenticated
+            and user.is_member()
+            and user.is_minor()
+            and not hasattr(user.member_profile, "guardian")
+        ):
+            url = reverse("members:guardian")
+            if request.headers.get("HX-Request"):
+                return HttpResponse(headers={"HX-Redirect": url})
+            return redirect(url)
+        return super().dispatch(request, *args, **kwargs)
 
 
 class TrainerRequiredMixin(RoleRequiredMixin):

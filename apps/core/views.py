@@ -18,9 +18,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.translation import get_language
 from django.views.decorators.cache import never_cache
 from django.views.generic import DetailView, FormView, ListView, TemplateView, View
 
+from apps.accounts.services import safe_next
+
+from . import legal
 from .forms import ContactForm
 from .mixins import HTMXTemplateMixin, RateLimitMixin, StaffRequiredMixin
 from .models import (
@@ -28,6 +32,7 @@ from .models import (
     Branch,
     CareerOpening,
     ContactMessage,
+    LegalDocument,
     SiteSetting,
     Testimonial,
     new_contact_reference,
@@ -453,3 +458,48 @@ def robots_view(request):
         f"Sitemap: {request.build_absolute_uri(reverse('sitemap'))}",
     ]
     return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")
+
+
+class LegalDocumentView(TemplateView):
+    """The current text, or an older version with ?version=1."""
+
+    template_name = "core/legal.html"
+
+    def get_context_data(self, **kwargs):
+        kind = self.kwargs["kind"]
+        document = LegalDocument.current(kind, get_language())
+        if document is None:
+            raise Http404("There is no such page.")
+        published = LegalDocument.objects.filter(
+            kind=kind, language=document.language, effective_from__isnull=False
+        )
+        version = self.request.GET.get("version", "")
+        if version.isdecimal() and len(version) < 5:
+            document = get_object_or_404(published, version=int(version))
+        return super().get_context_data(
+            document=document,
+            html=legal.document_html(document),
+            versions=published if published.count() > 1 else [],
+            **kwargs,
+        )
+
+
+class LegalUpdateView(LoginRequiredMixin, TemplateView):
+    """After the login, when terms or privacy changed in an important way."""
+
+    template_name = "core/legal_update.html"
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            documents=legal.changed_documents(self.request.user), **kwargs
+        )
+
+    def post(self, request):
+        names = {kind: purpose for purpose, kind in legal.NEEDED.items()}
+        if request.POST.get("action") == "agree":
+            for document in legal.changed_documents(request.user):
+                legal.record_consent(
+                    names[document.kind], source="new version", request=request
+                )
+            messages.success(request, "Thank you.")
+        return redirect(safe_next(request) or "accounts:dashboard")

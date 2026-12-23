@@ -157,8 +157,13 @@ def create_payment_order(
     """Save a started payment and open its order with the gateway.
 
     amount includes gst_amount. Cash needs no order. A payment of 0 is paid at once;
-    payment_page() then fulfils it.
+    payment_page() then fulfils it. Raises ValidationError for a member under 18 whose
+    parent was not at the front desk yet.
     """
+    from apps.members.services import check_guardian
+
+    if member:
+        check_guardian(member)
     gateway = get_gateway()
     is_cash = method == Payment.Method.CASH
     payment = Payment.objects.create(
