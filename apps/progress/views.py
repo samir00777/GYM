@@ -12,6 +12,7 @@ from django.views.generic import CreateView, FormView, TemplateView
 
 from apps.core.mixins import MemberRequiredMixin, RoleRequiredMixin
 from apps.core.models import SiteSetting
+from apps.core.utils import day_from_param
 
 from .forms import (
     HabitForm,
@@ -298,11 +299,8 @@ class MonthlyRecapView(MemberRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         user, today = self.request.user, timezone.localdate()
         this_month = today.replace(day=1)
-        try:
-            month = date.fromisoformat(f"{self.request.GET.get('month', '')}-01")
-        except ValueError:
-            month = this_month
-        if month > this_month or month.year < 2000:
+        month = day_from_param(f"{self.request.GET.get('month', '')}-01")
+        if month is None or month > this_month or month.year < 2000:
             month = this_month
         recap = build_monthly_recap(user.member_profile, month.year, month.month)
         previous = date(month.year - (month.month == 1), (month.month - 2) % 12 + 1, 1)

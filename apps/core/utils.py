@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 from urllib.parse import quote
 
@@ -113,6 +114,22 @@ def validate_document(upload):
     if magic is None or not start.startswith(magic):
         raise ValidationError("Upload a PDF, JPG or PNG file.")
     return upload
+
+
+def check_year(value) -> None:
+    """Form validator. A mistyped year such as 0026 or 9999 breaks sums with dates."""
+    if not 1900 <= value.year <= 2100:
+        raise ValidationError("Enter a year between 1900 and 2100.")
+
+
+def day_from_param(text: str | None) -> date | None:
+    """The day a web address asks for, as 2026-12-31. None when it is not a real one."""
+    try:
+        day = date.fromisoformat(text or "")
+        check_year(day)
+    except (ValueError, ValidationError):
+        return None
+    return day
 
 
 def client_ip(request) -> str | None:

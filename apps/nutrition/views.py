@@ -23,6 +23,7 @@ from django.views.generic import (
 )
 
 from apps.core.mixins import HTMXTemplateMixin, MemberRequiredMixin, RoleRequiredMixin
+from apps.core.utils import day_from_param
 
 from .forms import (
     AssistantQuestionForm,
@@ -65,10 +66,7 @@ WATER_STEPS = [250, 500, -250]
 def chosen_day(value) -> date:
     """A date from the address; today when it is missing, wrong or in the future."""
     today = timezone.localdate()
-    try:
-        return min(date.fromisoformat(value or ""), today)
-    except ValueError:
-        return today
+    return min(day_from_param(value) or today, today)
 
 
 def chosen_meal(value) -> str:

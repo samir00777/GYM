@@ -9,7 +9,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.core.models import Branch
-from apps.core.utils import clean_indian_phone
+from apps.core.utils import check_year, clean_indian_phone
 from apps.enquiries.forms import HoneypotMixin
 
 from .models import TourBooking, TourFeedback, TourSlot
@@ -25,6 +25,7 @@ class TourFilterForm(forms.Form):
     )
     date = forms.DateField(
         required=False,
+        validators=[check_year],
         label="From",
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
     )

@@ -3,6 +3,8 @@
 from django import forms
 from django.db.models import Q
 
+from apps.core.forms import ListField
+
 from .models import Equipment, Exercise, MuscleGroup
 
 
@@ -66,6 +68,11 @@ class CustomExerciseForm(forms.ModelForm):
             "common_mistakes",
             "video_url",
         ]
+        field_classes = {
+            "synergists": ListField,
+            "stabilizers": ListField,
+            "equipment": ListField,
+        }
         labels = {
             "primary_muscle": "Main muscle",
             "synergists": "Muscles that help",

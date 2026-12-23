@@ -4,6 +4,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
+from apps.core.forms import ListField
 from apps.core.models import Branch
 from apps.core.utils import validate_document
 
@@ -30,6 +31,7 @@ class TrainerProfileForm(forms.ModelForm):
             "intro_video_url",
             "is_accepting_clients",
         ]
+        field_classes = {"specializations": ListField}
         labels = {
             "specializations": "Specialisations",
             "years_experience": "Years of experience",

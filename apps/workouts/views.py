@@ -12,6 +12,7 @@ from django.views import View
 from django.views.generic import CreateView, DetailView, ListView
 
 from apps.core.mixins import MemberRequiredMixin, RoleRequiredMixin
+from apps.core.utils import day_from_param
 from apps.exercises.services import exercise_choices, visible_exercises
 
 from .forms import SetLogForm, WorkoutSessionForm, error_lines
@@ -270,11 +271,10 @@ class WorkoutHistoryView(MemberRequiredMixin, ListView):
     def get_month(self) -> date:
         """First day of ?month=2026-12, or of this month."""
         this_month = timezone.localdate().replace(day=1)
-        try:
-            month = date.fromisoformat(f"{self.request.GET.get('month', '')}-01")
-        except ValueError:
+        month = day_from_param(f"{self.request.GET.get('month', '')}-01")
+        if month is None or month.year < 2000 or month > this_month:
             return this_month
-        return month if 2000 <= month.year and month <= this_month else this_month
+        return month
 
     def get_queryset(self):
         self.month = self.get_month()

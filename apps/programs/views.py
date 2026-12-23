@@ -1,7 +1,5 @@
 """Fitness programs and workout of the day: views."""
 
-from datetime import date
-
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -23,6 +21,7 @@ from apps.core.mixins import (
     MemberRequiredMixin,
     TrainerRequiredMixin,
 )
+from apps.core.utils import day_from_param
 from apps.exercises.services import exercise_choices, visible_exercises
 
 from .forms import (
@@ -230,10 +229,7 @@ class WODView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         today = timezone.localdate()
-        try:
-            day = date.fromisoformat(self.request.GET.get("date", ""))
-        except ValueError:
-            day = today
+        day = day_from_param(self.request.GET.get("date")) or today
         posted = DailyWorkout.objects.filter(date__lte=today)
         wod = posted.filter(date=day).first()
         context.update(

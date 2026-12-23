@@ -22,6 +22,7 @@ from apps.core.mixins import (
     StaffRequiredMixin,
 )
 from apps.core.models import Branch
+from apps.core.utils import day_from_param
 
 from . import services
 from .forms import (
@@ -474,6 +475,8 @@ class TicketResolveView(StaffRequiredMixin, View):
         ticket.resolve()
         if ticket.asset.status == EquipmentAsset.Status.WORKING:
             text = f"Ticket closed. {ticket.asset.name} is working again."
+        elif ticket.asset.status == EquipmentAsset.Status.RETIRED:
+            text = f"Ticket closed. {ticket.asset.name} stays retired."
         else:
             text = f"Ticket closed. {ticket.asset.name} still has other open tickets."
         messages.success(request, text)
@@ -488,10 +491,7 @@ class StaffRosterView(StaffRequiredMixin, BranchScopedMixin, ListView):
     context_object_name = "shifts"
 
     def week_start(self) -> date:
-        try:
-            day = date.fromisoformat(self.request.GET.get("week", ""))
-        except ValueError:
-            day = timezone.localdate()
+        day = day_from_param(self.request.GET.get("week")) or timezone.localdate()
         return day - timedelta(days=day.weekday())
 
     def get_queryset(self):

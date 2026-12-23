@@ -6,6 +6,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.core.models import Branch
+from apps.core.utils import check_year
 
 from .models import Announcement, AuditLog, MaintenanceTicket, StaffShift
 from .services import reportable_assets
@@ -55,6 +56,8 @@ class AnnouncementForm(BranchLimitedFormMixin, forms.ModelForm):
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
         self.limit_branch(user)
+        for name in ("starts_at", "ends_at"):
+            self.fields[name].validators.append(check_year)
         if "branch" in self.fields:
             self.fields["branch"].empty_label = "All branches"
 
@@ -77,8 +80,10 @@ class ReportFilterForm(BranchLimitedFormMixin, forms.Form):
     branch = forms.ModelChoiceField(
         Branch.objects.all(), required=False, empty_label="All branches"
     )
-    date_from = forms.DateField(label="From", widget=date_input())
-    date_to = forms.DateField(label="To", widget=date_input())
+    date_from = forms.DateField(
+        label="From", widget=date_input(), validators=[check_year]
+    )
+    date_to = forms.DateField(label="To", widget=date_input(), validators=[check_year])
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)

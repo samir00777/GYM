@@ -3,6 +3,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 
+from apps.core.forms import ListField
 from apps.core.utils import validate_image
 
 from .models import Article, ArticleComment
@@ -12,6 +13,7 @@ class ArticleForm(forms.ModelForm):
     class Meta:
         model = Article
         fields = ["title", "category", "tags", "cover", "excerpt", "body"]
+        field_classes = {"tags": ListField}
         widgets = {
             "tags": forms.CheckboxSelectMultiple,
             "excerpt": forms.Textarea(attrs={"rows": 2}),

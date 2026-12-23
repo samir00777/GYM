@@ -8,12 +8,12 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.dateparse import parse_date
 from django.utils.functional import cached_property
 from django.views.generic import DetailView, FormView, ListView, View
 
 from apps.core.mixins import HTMXTemplateMixin, MemberRequiredMixin, RoleRequiredMixin
 from apps.core.models import Branch
+from apps.core.utils import day_from_param
 
 from . import services
 from .forms import BookingForm, ClassFilterForm, FacilityBookingForm, VideoFilterForm
@@ -65,10 +65,7 @@ class ClassScheduleView(HTMXTemplateMixin, ListView):
 
     @cached_property
     def week(self):
-        try:
-            day = parse_date(self.request.GET.get("week", ""))
-        except ValueError:
-            day = None
+        day = day_from_param(self.request.GET.get("week"))
         return services.week_bounds(day or timezone.localdate())
 
     @cached_property

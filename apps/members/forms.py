@@ -104,8 +104,9 @@ class MemberProfileForm(forms.ModelForm):
     def clean_date_of_birth(self):
         born = self.cleaned_data["date_of_birth"]
         if born:
-            years = timezone.localdate().year - born.year
-            if born > timezone.localdate() or not 12 <= years <= 110:
+            today = timezone.localdate()
+            before_birthday = (today.month, today.day) < (born.month, born.day)
+            if not 12 <= today.year - born.year - before_birthday <= 110:
                 raise ValidationError("Enter your real date of birth. Members are 12+.")
         return born
 

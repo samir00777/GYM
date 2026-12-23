@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation
 from django import forms
 from django.utils import timezone
 
+from apps.core.forms import ListField
 from apps.core.utils import validate_image
 from apps.exercises.models import Exercise, MuscleGroup
 
@@ -168,7 +169,7 @@ class ProgramGeneratorForm(forms.Form):
         initial=60,
         widget=forms.NumberInput(attrs={"step": 5}),
     )
-    injuries = forms.ModelMultipleChoiceField(
+    injuries = ListField(
         MuscleGroup.objects.all(),
         label="Sore or injured muscles",
         required=False,
