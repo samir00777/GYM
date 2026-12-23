@@ -36,8 +36,13 @@ and light mode.
 
 ## Pictures
 
-The gym pictures are 3D drawings made for this project, not photos of a real gym. Upload your own photo for a branch,
-class, program, product, recipe, article or challenge at `/admin/`, and the cards show it instead of the drawing.
+The photos are free stock photos, not photos of a real GainzFit gym: the people are not members or trainers. Names and
+licences are on the page `/photo-credits/` and in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md). Five shop goods are
+still drawings. Upload your own photo for a branch, class, program, product, recipe, article or challenge at `/admin/`,
+and the cards show it instead.
+
+The moving background on the home page and the dashboards is explained in
+[docs/BACKGROUND_VIDEO.md](docs/BACKGROUND_VIDEO.md).
 
 ## Built with
 

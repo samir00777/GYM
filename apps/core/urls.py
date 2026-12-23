@@ -7,6 +7,7 @@ app_name = "core"
 urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),
     path("about/", views.AboutView.as_view(), name="about"),
+    path("photo-credits/", views.PhotoCreditsView.as_view(), name="photo_credits"),
     path("branches/", views.BranchListView.as_view(), name="branches"),
     path(
         "branches/<slug:slug>/", views.BranchDetailView.as_view(), name="branch_detail"

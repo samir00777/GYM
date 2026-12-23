@@ -5,7 +5,7 @@
 {% block content %}
 <div class="container gf-page">
   {% if branch.cover %}<img class="gf-banner" src="{{ branch.cover.url }}" alt="Inside {{ branch.name }}">{% include "components/page_header.html" with title=branch.name text=branch.address %}
-  {% else %}{% include "components/page_header.html" with title=branch.name text=branch.address art=branch %}{% endif %}
+  {% else %}{% include "components/page_header.html" with title=branch.name text=branch.address art=branch %}<p class="gf-muted"><small>Example photo. A photo of this branch will follow.</small></p>{% endif %}
   <div class="gf-chips mb-4">{% if branch.is_open_now %}<span class="gf-chip is-ok">{% if branch.is_24x7 %}Open 24 hours{% else %}Open now{% endif %}</span>{% else %}<span class="gf-chip">Closed now</span>{% endif %}{% for amenity in branch.amenities.all %}<span class="gf-chip">{{ amenity }}</span>{% endfor %}</div>
   <div class="row g-4">
     <div class="col-lg-4"><section class="gf-card gf-pad gf-static h-100 text-center"><h2>How busy is it</h2>{% include "components/crowd_meter.html" with percent=crowd %}<a href="{% url 'attendance:crowd' %}?branch={{ branch.slug }}">See the quiet hours</a></section></div>

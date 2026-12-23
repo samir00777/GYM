@@ -25,6 +25,38 @@ class CoreViewTests(TestCase):
         stats = self.client.get(reverse("core:home")).context["stats"]
         self.assertEqual(stats, {"members": 1, "trainers": 1, "branches": 2})
 
+    def test_photo_credits_name_the_photographers(self):
+        response = self.client.get(reverse("core:photo_credits"))
+        for photo in response.context["photos"]:
+            self.assertContains(response, photo.author)
+            self.assertContains(response, photo.source)
+
+    def test_example_photos_are_marked(self):
+        """A visitor must not think that a stock photo shows the branch."""
+        branch = make_branch(name="Powai")
+        for url in (reverse("core:branches"), branch.get_absolute_url()):
+            self.assertContains(self.client.get(url), "Example photo")
+        branch.cover = "branches/powai.jpg"
+        branch.save()
+        page = self.client.get(branch.get_absolute_url())
+        self.assertNotContains(page, "Example photo")
+
+    def test_background_video_can_be_stopped(self):
+        page = self.client.get(reverse("core:home"))
+        self.assertContains(page, "training.mp4")
+        self.assertContains(page, "Pause the background video")
+        self.assertNotContains(page, "autoplay")
+
+    def test_dashboards_have_the_moving_background(self):
+        for role, name in [
+            ("MEMBER", "members:dashboard"),
+            ("TRAINER", "trainers:dashboard"),
+            ("ADMIN", "administration:dashboard"),
+        ]:
+            self.client.force_login(make_user(role))
+            page = self.client.get(reverse(name))
+            self.assertContains(page, "data-backdrop", count=1, msg_prefix=role)
+
     def test_unknown_url_returns_404(self):
         response = self.client.get("/no-such-page/")
         self.assertContains(response, "We cannot find that page", status_code=404)

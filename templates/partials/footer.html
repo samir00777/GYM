@@ -47,6 +47,7 @@
       {% if site.instagram %}<a href="{{ site.instagram }}" rel="noopener">Instagram</a>{% endif %}
       {% if site.facebook %}<a href="{{ site.facebook }}" rel="noopener">Facebook</a>{% endif %}
       {% if site.youtube %}<a href="{{ site.youtube }}" rel="noopener">YouTube</a>{% endif %}
+      <a href="{% url 'core:photo_credits' %}">{% translate "Photo credits" %}</a>
       <button class="btn btn-sm btn-outline-light" type="button" id="install-app" hidden>{% translate "Install the app" %}</button>
     </div>
   </div>

@@ -14,6 +14,7 @@
 <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21.500s7-6.400 7-11.700a7 7 0 0 0-14 0c0 5.300 7 11.700 7 11.700zM12 12.300a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></symbol>
 <symbol id="whistle" viewBox="0 0 24 24"><path d="M3 9h11.500l5.500-3v5.500a6 6 0 1 1-10.700 1.500H3zM14 16.500h.01"/></symbol>
 <symbol id="clock" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5.300l3.500 2"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8.500 5.500v13M15.500 5.500v13"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z"/></symbol>
 <symbol id="bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>

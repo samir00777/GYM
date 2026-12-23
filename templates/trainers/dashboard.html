@@ -4,8 +4,11 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/trainers.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Your day" %}
-  {% include "trainers/_tabs.html" %}
+  {% include "components/backdrop.html" %}
+  <div class="gf-stage" data-bs-theme="dark">
+    {% include "components/page_header.html" with title="Your day" %}
+    {% include "trainers/_tabs.html" %}
+  </div>
 
   {% if gaps %}
   <section class="gf-card gf-pad gf-static mb-3">

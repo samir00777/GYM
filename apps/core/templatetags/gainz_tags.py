@@ -18,14 +18,14 @@ MUSCLES = {
 
 @register.simple_tag
 def art_url(item):
-    """Address of the drawn picture for an item, or "" when there is none."""
+    """Address of the stand-in picture for an item, or "" when there is none."""
     name = art_name(item)
     return static(f"img/art/{name}.webp") if name else ""
 
 
 @register.inclusion_tag("components/card_art.html")
 def card_art(item, photo=None, alt=""):
-    """The uploaded photo of an item, or else the drawn picture that fits it."""
+    """The uploaded photo of an item, or else the stand-in picture that fits it."""
     return {"url": photo.url if photo else art_url(item), "alt": alt if photo else ""}
 
 

@@ -3,6 +3,7 @@
 
 {% block content %}
 <section class="gf-hero" data-bs-theme="dark">
+  {% include "components/backdrop.html" %}
   <div class="container">
     <h1 class="gf-hero-title" aria-label="{% translate 'Train hard. Track every rep.' %}">
       <span aria-hidden="true"><i>{% translate "Train" context "hero" %}</i> <i>{% translate "hard." context "hero" %}</i> <br><i>{% translate "Track" context "hero" %}</i> <i>{% translate "every" context "hero" %}</i> <i class="gf-lime">{% translate "rep." context "hero" %}</i></span>
@@ -18,10 +19,6 @@
       {% endif %}
     </div>
   </div>
-  <picture class="gf-hero-art">
-    <source media="(min-width: 992px)" srcset="{% static 'img/art/hero.webp' %}" width="1920" height="1000">
-    <img src="{% static 'img/art/heromobile.webp' %}" width="960" height="720" alt="" fetchpriority="high">
-  </picture>
 </section>
 
 <section class="gf-stats" aria-label="{% translate 'In numbers' %}">

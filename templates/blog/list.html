@@ -3,7 +3,7 @@
 {% block meta_description %}Articles on training, food, recovery and posture from the trainers at {{ SITE_NAME }}.{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Articles" text="Training, food and recovery, written by our trainers." art="nutrition" %}
+  {% include "components/page_header.html" with title="Articles" text="Training, food and recovery, written by our trainers." art="veg" %}
   {% if user.is_authenticated and user.is_trainer %}
   <p><a class="btn btn-primary" href="{% url 'blog:create' %}">Write an article</a></p>
   {% endif %}

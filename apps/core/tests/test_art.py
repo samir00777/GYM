@@ -12,6 +12,7 @@ from apps.classes.models import ClassType, OnDemandVideo
 from apps.community.models import Challenge
 from apps.core import art
 from apps.core.models import Branch
+from apps.core.photo_credits import DRAWINGS, PHOTOS
 from apps.core.templatetags import gainz_tags
 from apps.nutrition.models import DietType, MealPlan, Recipe
 from apps.programs.models import Program
@@ -40,7 +41,7 @@ class ArtNameTests(SimpleTestCase):
     def test_title_counts_before_the_category(self):
         category = BlogCategory(name="Nutrition")
         chai = Article(title="Losing fat without giving up chai", category=category)
-        self.assertEqual(art.art_name(chai), "coffee")
+        self.assertEqual(art.art_name(chai), "chai")
         plain = Article(title="What to eat today", category=category)
         self.assertEqual(art.art_name(plain), "veg")
         video = OnDemandVideo(
@@ -61,9 +62,33 @@ class ArtNameTests(SimpleTestCase):
         self.assertEqual(art.art_name(Recipe(title="Chicken curry")), "curry")
         self.assertEqual(art.art_name(Recipe(title="Pan-grilled paneer")), "veg")
 
+    def test_vegetarian_food_never_shows_meat(self):
+        for title in ("Soya chunks in tomato gravy", "Paneer masala", "Veg curry"):
+            self.assertEqual(art.art_name(Recipe(title=title)), "veg", title)
+        for diet in DietType.values:
+            picture = art.art_name(MealPlan(diet_type=diet))
+            self.assertEqual(picture == "curry", diet == "NON_VEG", diet)
+
+    def test_branches_do_not_all_look_the_same(self):
+        pictures = {art.art_name(Branch(pk=pk)) for pk in range(1, len(art.GYMS) + 1)}
+        self.assertEqual(pictures, set(art.GYMS))
+
+    def test_every_photo_names_its_photographer(self):
+        files = {path.stem for path in (STATIC / "art").glob("*.webp")}
+        self.assertEqual({photo.picture for photo in PHOTOS} | DRAWINGS, files)
+        document = Path(settings.BASE_DIR, "docs", "IMAGE_CREDITS.md").read_text(
+            "utf-8"
+        )
+        for photo in PHOTOS:
+            self.assertIn(photo.source, document)
+            self.assertTrue(photo.title and photo.author, photo.picture)
+            self.assertTrue(photo.source.startswith("https://"), photo.picture)
+            needs_link = photo.licence.startswith("CC")
+            self.assertEqual(bool(photo.licence_url), needs_link, photo.picture)
+
     def test_every_picture_is_a_file(self):
         names = {name for _, name in art.PICTURES + art.RECIPES}
-        names |= set(art.DIETS.values()) | {"veg"}
+        names |= set(art.DIETS.values()) | set(art.GYMS) | {"veg"}
         names |= {fallback for _, fallback in art.SOURCES.values() if fallback}
         for template in self.templates():
             names |= set(re.findall(r'(?:\bart=|art_url )"([\w-]+)"', template))

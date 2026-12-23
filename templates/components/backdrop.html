@@ -1,0 +1,17 @@
+{% load gainz_tags i18n static %}{% comment %}
+Moving background for the top of a page. The still picture is always there. js/main.js starts the
+video after the page has loaded, and not for visitors who save data or want less motion.
+How the files are made: docs/BACKGROUND_VIDEO.md
+{% endcomment %}<div class="gf-backdrop" data-backdrop>
+  <picture>
+    <source media="(max-width: 767px)" srcset="{% static 'video/training-phone.webp' %}" width="600" height="900">
+    <img src="{% static 'video/training.webp' %}" width="1600" height="900" alt="" fetchpriority="high">
+  </picture>
+  <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+    <source media="(max-width: 767px)" src="{% static 'video/training-phone.webm' %}" type="video/webm">
+    <source media="(max-width: 767px)" src="{% static 'video/training-phone.mp4' %}" type="video/mp4">
+    <source src="{% static 'video/training.webm' %}" type="video/webm">
+    <source src="{% static 'video/training.mp4' %}" type="video/mp4">
+  </video>
+</div>
+<button class="gf-backdrop-button" type="button" hidden>{% icon "pause" %}{% icon "play" %}<span class="visually-hidden" data-pause="{% translate 'Pause the background video' %}" data-play="{% translate 'Play the background video' %}"></span></button>

@@ -146,3 +146,17 @@ contrast values are right. These points need care:
 | Phase 3 wants no public menu entry that leads to a login, but the public pages for the café, gift cards, recipes and challenges come in Phases 4 and 6 | The menu shows an entry only when its public page exists |
 | Phase 4 adds `/hi/` addresses, but the Hindi texts come in Phase 9 | Build them in Phase 4, switch them on in Phase 9 |
 | `/blog/newsletter/issues/` would be read as a newsletter key by today's address `/blog/newsletter/<token>/` | The fixed address goes first, with a test |
+
+## Extra work asked for in the chat: photos and background video (23 December 2026)
+
+Samir asked for real photos instead of the drawn pictures, one background video for the dashboards,
+and colours that fit together. This is not Phase 1.
+
+- 31 real photos in place of the drawn ones, with credits (`docs/IMAGE_CREDITS.md`, `/photo-credits/`).
+  Five shop goods stay drawn until there are photos of the real products.
+- Moving background on the home page and the member, trainer and staff dashboards, with a pause button
+  (`docs/BACKGROUND_VIDEO.md`). It is a stock video, because the Higgsfield account has no credits.
+- A vegetarian dish no longer gets the curry picture, because that photo shows chicken.
+- Branches without their own photo say "Example photo" on the page.
+- The colours of the site did not change: dark photos and lime lights that fit them were chosen. The
+  new palette of the plan still belongs to Phase 2.

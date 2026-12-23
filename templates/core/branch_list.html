@@ -8,6 +8,7 @@
   <form class="gf-form mb-4" role="search" hx-get="{% url 'core:branches' %}" hx-target="#results" hx-trigger="input changed delay:300ms, submit" hx-push-url="true">
     <div class="gf-inline"><div><label for="q">City or area</label><input type="search" id="q" name="q" value="{{ search }}" placeholder="Bengaluru"></div><button class="btn btn-primary">Search</button></div>
   </form>
+  {% if example_photos %}<p class="gf-muted"><small>Example photos. Photos of the branches will follow.</small></p>{% endif %}
   <div id="map" class="gf-map" aria-label="Map of branches"></div>
   <div id="results" class="gf-swap">{% include "core/_branch_results.html" %}</div>
 </div>

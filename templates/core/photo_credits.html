@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Photo credits · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}The photographers behind the pictures on {{ SITE_NAME }}, with the source and the licence of each photo.{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Photo credits" text="Thank you to the photographers who share their work." %}
+  <p class="gf-measure">These are free photos from Wikimedia Commons. The people in them are not our members or trainers, and the places are not our branches. We cropped the photos, made them smaller and changed the brightness of some.</p>
+  <div class="gf-table-wrap">
+    <table class="table mb-0">
+      <thead><tr><th scope="col">Photo</th><th scope="col">Title and source</th><th scope="col">Photographer</th><th scope="col">Licence</th></tr></thead>
+      <tbody>
+        {% for photo in photos %}
+        <tr>
+          <td><img class="gf-credit-photo" src="{% static photo.path %}" width="96" height="60" alt="" loading="lazy" decoding="async"></td>
+          <td><a href="{{ photo.source }}" rel="noopener">{{ photo.title }}</a></td>
+          <td>{{ photo.author }}</td>
+          <td>{% if photo.licence_url %}<a href="{{ photo.licence_url }}" rel="noopener license">{{ photo.licence }}</a>{% else %}{{ photo.licence }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="gf-muted mt-3">Background video: <a href="https://mixkit.co/free-stock-video/a-young-man-training-his-muscular-physique-shaking-the-battle-52317/" rel="noopener">training with battle ropes</a>, from Mixkit, under the Mixkit Stock Video Free License.</p>
+</div>
+{% endblock %}

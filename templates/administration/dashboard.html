@@ -3,8 +3,11 @@
 {% block title %}Staff dashboard · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Staff dashboard" text="Today at a glance, and the members who may need a call." %}
-  {% include "administration/_tabs.html" %}
+  {% include "components/backdrop.html" %}
+  <div class="gf-stage" data-bs-theme="dark">
+    {% include "components/page_header.html" with title="Staff dashboard" text="Today at a glance, and the members who may need a call." %}
+    {% include "administration/_tabs.html" %}
+  </div>
   {% include "administration/_branch_filter.html" %}
 
   {% for announcement in announcements %}

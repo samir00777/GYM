@@ -24,6 +24,7 @@ from .models import (
     Testimonial,
     private_storage,
 )
+from .photo_credits import PHOTOS
 
 DAY_NAMES = [
     "Monday",
@@ -83,6 +84,13 @@ class AboutView(TemplateView):
     extra_context = {"branch_count": Branch.objects.count}
 
 
+class PhotoCreditsView(TemplateView):
+    """The licences of the free photos ask for the names of the photographers."""
+
+    template_name = "core/photo_credits.html"
+    extra_context = {"photos": PHOTOS}
+
+
 class BranchListView(HTMXTemplateMixin, ListView):
     template_name = "core/branch_list.html"
     partial_template_name = "core/_branch_results.html"
@@ -103,6 +111,7 @@ class BranchListView(HTMXTemplateMixin, ListView):
         context = super().get_context_data(**kwargs)
         for branch in context["branches"]:
             branch.crowd = min(100, round(branch.inside * 100 / branch.capacity))
+        context["example_photos"] = any(not b.cover for b in context["branches"])
         context["search"] = self.request.GET.get("q", "")
         context["map_points"] = [
             {

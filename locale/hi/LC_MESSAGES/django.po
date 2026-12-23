@@ -397,3 +397,15 @@ msgstr "प्रगति"
 #: tabbar.html
 msgid "Profile"
 msgstr "प्रोफ़ाइल"
+
+#: footer.html
+msgid "Photo credits"
+msgstr "फ़ोटो का श्रेय"
+
+#: backdrop.html
+msgid "Pause the background video"
+msgstr "बैकग्राउंड वीडियो रोकें"
+
+#: backdrop.html
+msgid "Play the background video"
+msgstr "बैकग्राउंड वीडियो चलाएँ"

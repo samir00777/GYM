@@ -77,14 +77,43 @@ main { position: relative; isolation: isolate; overflow-x: clip; }
 .btn-primary:hover { background: var(--gf-button); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 16px 32px -12px rgba(198, 255, 0, .75); }
 
 /* Hero */
-/* Hero: the picture fills the section on wide screens and follows the text on phones. Always dark. */
-.gf-hero { position: relative; isolation: isolate; padding: 7.5rem 0 0; overflow: hidden; background: #07090C; }
-.gf-hero-art img { display: block; width: 100%; height: auto; margin-top: -1.5rem; -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
-@media (min-width: 992px) {
-  .gf-hero-art img { position: absolute; inset: 0; z-index: -2; height: 100%; margin: 0; object-fit: cover; object-position: 100% 60%; -webkit-mask-image: none; mask-image: none; animation: gf-settle 1.6s cubic-bezier(.2, .7, .2, 1) both; }
-  .gf-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(7, 9, 12, .82) 0%, rgba(7, 9, 12, .45) 42%, transparent 62%), linear-gradient(0deg, #07090C 0%, transparent 26%); }
+/* Moving background: a still picture, and a silent video that fades in over it. Always dark. */
+.gf-backdrop { position: absolute; top: 0; left: 50%; z-index: -1; width: 100vw; height: 27rem; transform: translateX(-50%); overflow: hidden; background: #07090C; pointer-events: none; }
+.gf-backdrop img, .gf-backdrop video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.gf-backdrop video { opacity: 0; transition: opacity .8s; }
+.gf-backdrop video.is-on { opacity: 1; }
+.gf-backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--gf-bg), transparent 7rem), linear-gradient(180deg, rgba(7, 9, 12, .55), rgba(7, 9, 12, .78)); }
+/* In the light theme the picture ends with a clean edge behind the cards: a fade would turn grey */
+[data-bs-theme="light"] .gf-page > .gf-backdrop { height: 24rem; }
+[data-bs-theme="light"] .gf-page > .gf-backdrop::after { background: linear-gradient(180deg, rgba(7, 9, 12, .55), rgba(7, 9, 12, .78)); }
+@media (min-width: 768px) {
+  [data-bs-theme="light"] .gf-page > .gf-backdrop { height: 30rem; }
+  [data-bs-theme="light"] .gf-page > .gf-backdrop::after { background: linear-gradient(90deg, rgba(7, 9, 12, .86) 0%, rgba(7, 9, 12, .6) 45%, rgba(7, 9, 12, .15) 78%); }
 }
-@keyframes gf-settle { from { opacity: 0; transform: scale(1.06); } }
+.gf-page:has(> .gf-backdrop)::before { content: none; }
+.gf-stage { position: relative; }
+.gf-backdrop-button { position: absolute; top: 5.25rem; right: calc(var(--bs-gutter-x, 1.5rem) * .5); z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255, 255, 255, .28); border-radius: 50%; background: rgba(7, 9, 12, .62); color: #F2F5F7; }
+.gf-backdrop-button[hidden], .gf-backdrop-button[data-on] .gf-i:nth-of-type(2), .gf-backdrop-button:not([data-on]) .gf-i:nth-of-type(1) { display: none; }
+.gf-backdrop-button .gf-i { width: 20px; height: 20px; }
+@media (min-width: 768px) {
+  .gf-backdrop { height: 38rem; }
+  .gf-backdrop img, .gf-backdrop video { object-position: 50% 38%; }
+  .gf-backdrop::after { background: linear-gradient(0deg, var(--gf-bg), transparent 11rem), linear-gradient(90deg, rgba(7, 9, 12, .86) 0%, rgba(7, 9, 12, .6) 45%, rgba(7, 9, 12, .15) 78%); }
+}
+
+/* Hero: the first screen of the home page */
+.gf-hero { position: relative; isolation: isolate; display: flex; align-items: end; min-height: min(92svh, 760px); padding: 7.5rem 0 5.5rem; overflow: hidden; background: #07090C; }
+.gf-hero .gf-backdrop { height: 100%; }
+.gf-hero .gf-backdrop::after { background: linear-gradient(0deg, #07090C 6%, rgba(7, 9, 12, .8) 45%, rgba(7, 9, 12, .08) 80%, rgba(7, 9, 12, .4)); }
+/* The menu stands on the picture: a shade behind it and lighter words keep it readable. */
+[data-bs-theme="dark"] .gf-backdrop::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 1; height: 9rem; background: linear-gradient(180deg, rgba(7, 9, 12, .86) 45%, transparent); }
+[data-bs-theme="dark"] body:has(.gf-backdrop) .gf-navbar:not(.is-solid) .nav-link { color: #D5DCE4; }
+[data-bs-theme="dark"] body:has(.gf-backdrop) .gf-navbar:not(.is-solid) .nav-link:is(:hover, .active) { color: #FFFFFF; }
+.gf-hero .gf-backdrop-button { top: auto; right: 1rem; bottom: 1.25rem; }
+@media (min-width: 768px) {
+  .gf-hero .gf-backdrop::after { background: linear-gradient(0deg, #07090C 0%, transparent 26%), linear-gradient(90deg, rgba(7, 9, 12, .84) 0%, rgba(7, 9, 12, .5) 45%, transparent 72%); }
+  .gf-hero .gf-backdrop-button { right: 2rem; bottom: 6.5rem; }
+}
 .gf-hero-title { font-size: clamp(4rem, 19vw, 5rem); line-height: .92; margin-bottom: 1.5rem; }
 .gf-hero-title i { display: inline-block; font-style: normal; animation: gf-rise .8s cubic-bezier(.2, .8, .2, 1) both; }
 .gf-hero-title i:nth-of-type(2) { animation-delay: .08s; }
@@ -95,7 +124,7 @@ main { position: relative; isolation: isolate; overflow-x: clip; }
 .gf-hero-actions { display: flex; flex-direction: column; gap: .75rem; }
 @media (min-width: 576px) { .gf-hero-actions { flex-direction: row; } }
 @media (min-width: 992px) {
-  .gf-hero { display: grid; align-items: center; min-height: min(100vh, 860px); padding: 8rem 0 9rem; }
+  .gf-hero { align-items: center; min-height: min(100vh, 860px); padding: 8rem 0 9rem; }
   .gf-hero-title { font-size: clamp(7rem, 9.4vw, 9rem); }
 }
 @keyframes gf-rise { from { opacity: 0; transform: translateY(40px); } }
@@ -470,3 +499,6 @@ input::-webkit-calendar-picker-indicator { margin-inline-start: .25rem; }
   .js .gf-reveal:not(.is-seen) { opacity: 1; transform: none; }
   .btn:hover, .btn:active, .gf-card:hover, .gf-tile:hover, .gf-card:hover img, .gf-tile:hover > img { transform: none; }
 }
+
+/* Photo credits */
+.gf-credit-photo { width: 96px; height: 60px; object-fit: cover; border-radius: 8px; }

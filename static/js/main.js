@@ -55,6 +55,35 @@
     document.dispatchEvent(new Event("gainz:theme"));
   }));
 
+  // Moving background: starts after the page has loaded and rests while it is out of sight.
+  // Visitors who save data, have a slow line or want less motion see the still picture until
+  // they press play. The choice is remembered in this browser.
+  document.querySelectorAll("[data-backdrop]").forEach((backdrop) => {
+    const video = backdrop.querySelector("video");
+    const button = backdrop.nextElementSibling;
+    const label = button.querySelector("span");
+    const line = navigator.connection || {};
+    const calm = reducedMotion || line.saveData || /2g|3g/.test(line.effectiveType || "");
+    let wanted = (localStorage.getItem("gf-video") || (calm ? "off" : "on")) === "on";
+    let visible = false;
+    const update = () => {
+      button.toggleAttribute("data-on", wanted);
+      label.textContent = wanted ? label.dataset.pause : label.dataset.play;
+      if (wanted && visible) video.play().catch(() => {}); else video.pause();
+    };
+    video.addEventListener("playing", () => video.classList.add("is-on"));
+    button.addEventListener("click", () => {
+      wanted = !wanted;
+      localStorage.setItem("gf-video", wanted ? "on" : "off");
+      update();
+    });
+    const start = () => {
+      button.hidden = false;
+      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(backdrop);
+    };
+    if (document.readyState === "complete") start(); else addEventListener("load", start);
+  });
+
   // Before-and-after sliders, and filter forms that submit when a field changes.
   document.addEventListener("input", (event) => {
     const slider = event.target.closest(".gf-before-after input");
