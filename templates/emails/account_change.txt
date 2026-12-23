@@ -1,0 +1,5 @@
+Hello {{ user.first_name|default:"there" }},
+
+{{ text }}
+
+{{ SITE_NAME }}

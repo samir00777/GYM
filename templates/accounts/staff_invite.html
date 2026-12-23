@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Invite a colleague · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Invite a colleague" text="They get a link by email and choose their own password. The link works once, for 7 days." %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>{% csrf_token %}{{ form }}<div class="gf-actions"><button class="btn btn-primary">Send the invitation</button><a class="btn btn-link" href="{% url 'accounts:staff' %}">Cancel</a></div></form>
+</div>
+{% endblock %}

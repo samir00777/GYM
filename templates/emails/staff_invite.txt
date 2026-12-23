@@ -1,0 +1,9 @@
+Hello,
+
+{{ invite.invited_by }} invites you to work with {{ SITE_NAME }} as {{ invite.get_role_display|lower }}{% if invite.branch %} in {{ invite.branch }}{% endif %}.
+
+Create your account here: {{ link }}
+
+The link works once, for 7 days. If you do not know this gym, ignore this message.
+
+{{ SITE_NAME }}

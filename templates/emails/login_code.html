@@ -1,0 +1,7 @@
+{% extends "emails/base.html" %}
+{% block body %}
+<p>Hello {{ user.first_name|default:"there" }},</p>
+<p>This is your code to log in:</p>
+<p style="margin:0 0 20px;font-size:32px;font-weight:bold;letter-spacing:6px">{{ code }}</p>
+<p>It works once, for 10 minutes. Nobody from the gym will ever ask you for it. If you did not ask for a code, ignore this message.</p>
+{% endblock %}

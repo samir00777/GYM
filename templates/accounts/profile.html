@@ -6,8 +6,9 @@
   <div class="row g-4">
     <div class="col-lg-7"><form class="gf-form gf-card gf-pad gf-static" method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{{ form }}<div class="gf-actions"><button class="btn btn-primary">Save details</button></div></form></div>
     <div class="col-lg-5">
-      <section class="gf-card gf-pad gf-static mb-4"><h2>Security</h2><ul class="gf-list"><li><span>Password</span><a href="{% url 'accounts:password_change' %}">Change it</a></li><li><span>Reminders and messages</span><a href="{% url 'notifications:preferences' %}">Choose channels</a></li></ul></section>
-      <section class="gf-card gf-pad gf-static"><h2>Recent logins</h2><ul class="gf-list">{% for login in logins %}<li><span>{{ login.timestamp|date:"j M, g:i A" }}<br><small class="gf-muted">{{ login.ip_address|default:"Unknown address" }}</small></span><span class="gf-chip {% if login.success %}is-ok{% else %}is-bad{% endif %}">{% if login.success %}Logged in{% else %}Wrong password{% endif %}</span></li>{% empty %}<li>No logins recorded yet.</li>{% endfor %}</ul></section>
+      <section class="gf-card gf-pad gf-static mb-4"><h2>Security</h2><ul class="gf-list"><li><span>Password</span><a href="{% url 'accounts:password_change' %}">Change it</a></li>{% if not user.is_member %}<li><span>Two-step login</span><a href="{% url 'accounts:two_factor_setup' %}">{% if has_two_step %}It is on{% else %}Turn it on{% endif %}</a></li>{% endif %}<li><span>Reminders and messages</span><a href="{% url 'notifications:preferences' %}">Choose channels</a></li></ul></section>
+      <section class="gf-card gf-pad gf-static"><h2>Recent logins</h2><ul class="gf-list">{% for login in logins %}<li><span>{{ login.timestamp|date:"j M, g:i A" }}<br><small class="gf-muted">{{ login.ip_address|default:"Unknown address" }}</small></span><span class="gf-chip {% if login.success %}is-ok{% else %}is-bad{% endif %}">{% if login.success %}Logged in{% else %}Did not get in{% endif %}</span></li>{% empty %}<li>No logins recorded yet.</li>{% endfor %}</ul>
+        <form class="mt-3" method="post" action="{% url 'accounts:logout_all' %}">{% csrf_token %}<button class="btn btn-outline-light">Log out everywhere</button><p class="gf-help mt-2 mb-0">Use it when you lost your phone or see a login that was not yours.</p></form></section>
     </div>
   </div>
 </div>

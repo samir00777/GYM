@@ -22,7 +22,7 @@ and light mode.
 | For | Features | Apps |
 | --- | --- | --- |
 | Visitors | Branch finder with map and crowd meter, plans, timetable, trainers, enquiries, free trials, tour booking, blog, calculators | core, trainers, enquiries, tours, blog, tools |
-| Members | Email login, dashboard, goals, QR code that changes every 30 seconds and works offline, data export and account deletion | accounts, members |
+| Members | Login by password or email code, dashboard, goals, QR code that changes every 30 seconds and works offline, data export and account deletion | accounts, members |
 | Membership | Checkout, coupons, GST invoices as PDF, freeze, transfer, cancel, referrals | billing |
 | Training | Program finder, generator and builder, exercise library with body map, workout logger that works offline, personal records, workout of the day | programs, exercises, workouts |
 | Classes | Spot booking, waitlist, class credits, sauna and recovery booking, videos | classes |
@@ -31,7 +31,7 @@ and light mode.
 | Community | Feed, challenges, leaderboard, badges, streaks, gym buddies | community |
 | Shop | Products, cart, café pre-orders, gift cards | store |
 | Trainers | Clients, sessions, messages, weekly check-ins, class rosters, earnings | trainers, training |
-| Staff | QR, PIN and manual check-in, tablets at the entrance without a login, lead pipeline, point of sale, reports with CSV export, payroll, roster, equipment, audit log | attendance, enquiries, store, administration |
+| Staff | QR, PIN and manual check-in, tablets at the entrance without a login, lead pipeline, point of sale, reports with CSV export, payroll, roster, equipment, audit log, invitations and two-step login | attendance, enquiries, store, administration |
 | Everyone | Reminders in the app and by email, installable app | notifications |
 
 ## Pictures
@@ -80,7 +80,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-There are 808 tests. Every function in the apps is run by at least one of them.
+There are 1,005 tests. Every function in the apps is run by at least one of them.
 
 Twenty more tests use the site in a real browser: the ten main tasks (find a gym, free day, join and pay, log in,
 book, cancel, log a set, add food, report an injury, write to the trainer) on a phone and on a desktop. They need
@@ -121,11 +121,14 @@ Run these with Windows Task Scheduler, cron or your host's scheduler.
    setting. When one is missing, the site does not start and says which.
 3. Set `PAYMENT_GATEWAY=razorpay` and add your keys. In the Razorpay dashboard, add the webhook
    `https://your-domain/billing/webhook/razorpay/` with the events `payment.captured`, `payment.failed`, `order.paid`,
-   `refund.processed`, `refund.failed` and `payment.dispute.*`, and put its secret in `RAZORPAY_WEBHOOK_SECRET`. The site refuses to start live with the test gateway, because that
-   one accepts every payment.
+   `refund.processed`, `refund.failed` and `payment.dispute.*`, and put its secret in `RAZORPAY_WEBHOOK_SECRET`. The
+   site refuses to start live with the test gateway, because that one accepts every payment.
 4. Run `python manage.py migrate` and `python manage.py collectstatic` after each update. The site serves `/static/`
    itself, compressed. Let the host serve `/media/` from `media/`. **Never** serve `private_media/`: it holds progress photos and invoices.
-5. Set up the scheduled jobs, and back up the database, `media/` and `private_media/` every day.
+5. Log in as the first admin. The site asks you to connect an authenticator app and shows ten recovery codes. Then
+   invite your colleagues under "People". If you lose the phone and the codes, run
+   `python manage.py reset_two_step you@example.com`.
+6. Set up the scheduled jobs, and back up the database, `media/` and `private_media/` every day.
 
 ## Not finished
 

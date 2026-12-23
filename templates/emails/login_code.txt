@@ -1,0 +1,7 @@
+Hello {{ user.first_name|default:"there" }},
+
+This is your code to log in: {{ code }}
+
+It works once, for 10 minutes. Nobody from the gym will ever ask you for it. If you did not ask for a code, ignore this message.
+
+{{ SITE_NAME }}

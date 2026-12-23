@@ -5,6 +5,7 @@ from decimal import Decimal
 from django import forms
 from django.utils import timezone
 
+from apps.core import ratelimit
 from apps.core.models import Branch
 from apps.core.tax import STATES
 from apps.core.utils import format_inr
@@ -189,8 +190,9 @@ class StoreCheckoutForm(forms.Form):
     )
     method = online_method_field()
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
+        self.user = user
         if self.is_bound:
             self._require_for(self.data.get(self.add_prefix("fulfilment")))
 
@@ -239,8 +241,11 @@ class StoreCheckoutForm(forms.Form):
         code = self.cleaned_data["gift_code"]
         if not code:
             return None
+        if ratelimit.is_blocked("gift-card", self.user.pk):
+            raise forms.ValidationError("Too many wrong codes. Try again in an hour.")
         card = find_gift_card(code)
         if card is None:
+            ratelimit.hit("gift-card", self.user.pk, 10, 3600)
             raise forms.ValidationError(
                 "This code is not valid, has expired or has no balance left."
             )

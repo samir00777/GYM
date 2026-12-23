@@ -314,3 +314,33 @@ Decided on my own:
   the phone stays in front of the camera.
 - Tests changed on purpose: the kiosk without a login now asks for the code of the tablet instead of the login page,
   and check-in tests use the changing code.
+
+### Part 7: closed B17 (safe login for the team)
+
+- Two-step login with any authenticator app at `/accounts/two-step/setup/`. Managers and admins must use it on a live
+  site, before they can open anything else. Front desk and trainers can. A code works once, for its own half minute
+  and the next one. Five wrong codes stop for 15 minutes and warn the owner by email.
+- Ten recovery codes for a lost phone, shown once. An admin can remove the lost phone under "People". When the last
+  admin lost everything: `python manage.py reset_two_step name@example.com`.
+- "People" (`/staff/people/`): invite colleagues, change role and branch, stop the access. An invitation works once,
+  for 7 days, and the new colleague chooses the password. A manager invites front desk and trainers of the own branch.
+- Members can log in with six digits from an email. The page they wanted to open is kept through login, second step,
+  sign-up and the confirmation of the email address.
+- A session of the team ends after 12 hours. After 30 quiet minutes, reports, refunds, people, kiosks, audit log and
+  `/admin/` ask for the password again. "Log out everywhere" is in the account settings.
+- Gift card codes: ten wrong ones in an hour are enough.
+- Found and fixed: the email about many wrong passwords from part 1 was empty in its HTML version. A test now checks
+  this for every email.
+
+Decided on my own:
+
+- On your own computer the rule for managers is off (`TWO_FACTOR_REQUIRED`), so the demo accounts still log in with
+  the password only.
+- The key of the app is stored encrypted with the `SECRET_KEY`. With `SECRET_KEY_FALLBACKS` the key can be changed.
+- "Team" for the 12 hours and 30 minutes means front desk, managers and admins. Trainers log sets on their phone and
+  stay logged in.
+- The page of one member does not ask for the password again, because the emergency contact must open at once.
+- While somebody types a long text, the site knows that they are there, so the text is not lost.
+- A colleague needs an email address without an account. One account cannot be member and team at the same time.
+- New accounts can no longer be added in `/admin/`, because there an admin would type the password.
+- This update logs everybody out once, because each session now carries a version number.

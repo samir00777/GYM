@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Recovery codes · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% if codes %}
+  {% include "components/page_header.html" with title="Your recovery codes" text="Write them down or print them now. This page does not show them again." %}
+  <section class="gf-card gf-pad gf-static">
+    <ul class="gf-code-list">{% for code in codes %}<li class="gf-code">{{ code }}</li>{% endfor %}</ul>
+    <p>Each code opens your account once, when you do not have your phone. Keep them away from your phone.</p>
+    <div class="gf-actions d-print-none"><a class="btn btn-primary" href="{% if next %}{{ next }}{% else %}{% url 'accounts:dashboard' %}{% endif %}">I have them, continue</a><button class="btn btn-outline-light" type="button" onclick="print()">Print</button></div>
+  </section>
+  {% else %}
+  {% include "components/page_header.html" with title="New recovery codes" text="You get ten new codes. The old ones stop working." %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>{% csrf_token %}{{ form }}<div class="gf-actions"><button class="btn btn-primary">Make new codes</button><a class="btn btn-link" href="{% url 'accounts:two_factor_setup' %}">Cancel</a></div></form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -14,8 +14,7 @@ from PIL import Image
 
 from apps.accounts.forms import ProfileForm
 from apps.accounts.models import User
-from apps.accounts.services import resend_verification_email
-from apps.accounts.signals import _details
+from apps.accounts.services import login_details, resend_verification_email
 from apps.core.testing import form_error, make_user
 
 
@@ -41,7 +40,7 @@ class AccountRuleTests(TestCase):
             user.email_tokens.update(created_at=created_at)
 
     def test_login_without_a_browser_has_no_details(self):
-        self.assertEqual(_details(None), {})
+        self.assertEqual(login_details(None), {})
 
     def test_sign_up_page_sends_a_logged_in_person_on(self):
         self.client.force_login(make_user())

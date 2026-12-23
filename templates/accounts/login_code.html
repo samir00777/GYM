@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Log in with a code · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% if form.with_code %}
+  {% include "components/page_header.html" with title="Type the code" text="If this address has an account, six digits are on their way to it. They work for 10 minutes." %}
+  {% else %}
+  {% include "components/page_header.html" with title="Log in with a code" text="We send six digits to your email. You need no password." %}
+  {% endif %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>{% csrf_token %}
+    {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+    {{ form }}
+    <div class="gf-actions">
+      {% if form.with_code %}<button class="btn btn-primary" name="step" value="code">Log in</button><button class="btn btn-link" name="step" value="send" formnovalidate>Send a new code</button>
+      {% else %}<button class="btn btn-primary" name="step" value="send">Send the code</button>{% endif %}
+    </div>
+  </form>
+  <p class="mt-4"><a href="{% url 'accounts:login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Log in with your password</a></p>
+</div>
+{% endblock %}

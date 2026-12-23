@@ -61,9 +61,18 @@ class StoreRuleTests(TestCase):
         self.assertEqual(own.items.count(), 0)
         self.assertFalse(Cart.objects.filter(user=None).exists())
 
+    def test_guessing_gift_card_codes_is_stopped(self):
+        data = {"fulfilment": "PICKUP", "gift_code": "GUESS-1", "method": "UPI"}
+        for number in range(11):
+            form = StoreCheckoutForm(data, user=self.member.user)
+            text = "not valid" if number < 10 else "Too many wrong codes"
+            self.assertIn(text, form_error(form, "gift_code"))
+
     def test_checkout_needs_a_full_address_and_a_filled_cart(self):
         data = {"fulfilment": "DELIVERY", "address": "Road 1", "method": "UPI"}
-        self.assertTrue(form_error(StoreCheckoutForm(data), "address"))
+        self.assertTrue(
+            form_error(StoreCheckoutForm(data, user=self.member.user), "address")
+        )
         self.client.force_login(self.member.user)
         url = reverse("store:checkout")
         data = {"fulfilment": "PICKUP", "branch": self.member.branch.pk}

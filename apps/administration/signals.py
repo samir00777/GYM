@@ -17,6 +17,7 @@ from .services import log_action, schedule_announcement
 
 TRACKED = {
     "accounts.User": ["role", "is_active", "is_superuser", "home_branch"],
+    "accounts.StaffInvite": ["email", "role", "branch"],
     "billing.MembershipPlan": [
         "name",
         "tier",

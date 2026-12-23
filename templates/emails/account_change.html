@@ -1,0 +1,5 @@
+{% extends "emails/base.html" %}
+{% block body %}
+<p>Hello {{ user.first_name|default:"there" }},</p>
+<p>{{ text }}</p>
+{% endblock %}

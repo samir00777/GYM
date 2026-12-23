@@ -121,8 +121,19 @@
 
   // The next person on this phone must not find the check-in code of the last one.
   document.addEventListener("submit", (event) => {
-    if (event.target.action?.endsWith("/logout/")) localStorage.removeItem("gf-checkin");
+    if (/\/logout\/(all\/)?$/.test(event.target.action)) localStorage.removeItem("gf-checkin");
   });
+
+  // For the team: a long text must not be lost because the site thinks nobody is there.
+  const stillHere = document.body.dataset.stillHere;
+  if (stillHere) {
+    let last = Date.now();
+    document.addEventListener("input", () => {
+      if (Date.now() - last < 300000) return;
+      last = Date.now();
+      fetch(stillHere).catch(() => {});
+    });
+  }
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js").catch(() => {});
 

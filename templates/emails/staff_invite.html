@@ -1,0 +1,7 @@
+{% extends "emails/base.html" %}
+{% block body %}
+<p>Hello,</p>
+<p>{{ invite.invited_by }} invites you to work with {{ SITE_NAME }} as {{ invite.get_role_display|lower }}{% if invite.branch %} in {{ invite.branch }}{% endif %}.</p>
+<p><a href="{{ link }}" style="display:inline-block;padding:12px 20px;background:#C6FF00;color:#0B0F14;border-radius:8px;font-weight:bold;text-decoration:none">Create my account</a></p>
+<p>The link works once, for 7 days. If you do not know this gym, ignore this message.</p>
+{% endblock %}

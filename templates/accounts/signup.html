@@ -8,10 +8,11 @@
   <div class="gf-auth-body">
   {% include "components/page_header.html" with title="Create your account" text="Free to join. You can pick a membership afterwards." %}
   <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>{% csrf_token %}
+    {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
     {{ form }}
     <div class="gf-actions"><button class="btn btn-primary">Create account</button></div>
   </form>
-  <p class="mt-4">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+  <p class="mt-4">Already have an account? <a href="{% url 'accounts:login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Log in</a></p>
   </div>
   </div>
 </div>

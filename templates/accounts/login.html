@@ -12,7 +12,10 @@
     {{ form }}
     <div class="gf-actions"><button class="btn btn-primary">Log in</button><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></div>
   </form>
-  <p class="mt-4">New here? <a href="{% url 'accounts:signup' %}">Create an account</a></p>
+  {% with next=request.GET.next %}
+  <p class="mt-4"><a href="{% url 'accounts:login_code' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Send me a code by email instead</a></p>
+  <p>New here? <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+  {% endwith %}
   </div>
   </div>
 </div>

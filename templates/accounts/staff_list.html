@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}People · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="People" text="Who works here, and what they may open." %}
+  {% include "administration/_tabs.html" %}
+  <p><a class="btn btn-primary" href="{% url 'accounts:staff_invite' %}">Invite a colleague</a></p>
+  {% if invites %}
+  <section class="gf-card gf-pad gf-static mb-4"><h2>Open invitations</h2>
+    <ul class="gf-list">{% for invite in invites %}
+      <li><span>{{ invite.email }}<br><small class="gf-muted">{{ invite.get_role_display }}{% if invite.branch %}, {{ invite.branch }}{% endif %}, until {{ invite.expires_at|date:"j M, g:i A" }}</small></span>
+        <form method="post" action="{% url 'accounts:invite_cancel' invite.pk %}">{% csrf_token %}<button class="btn btn-outline-light btn-sm">Cancel<span class="visually-hidden"> the invitation for {{ invite.email }}</span></button></form></li>
+    {% endfor %}</ul></section>
+  {% endif %}
+  <div class="gf-grid">
+    {% for person in people %}
+    <article class="gf-card gf-pad gf-static" aria-labelledby="person-{{ person.pk }}">
+      <h2 class="h3" id="person-{{ person.pk }}">{{ person }}</h2>
+      <p class="gf-muted mb-2">{{ person.email }}<br>{% if person.last_login %}Last login {{ person.last_login|date:"j M Y, g:i A" }}{% else %}Never logged in{% endif %}</p>
+      <div class="gf-chips mb-3">
+        <span class="gf-chip">{{ person.get_role_display }}</span>
+        {% if person.home_branch %}<span class="gf-chip">{{ person.home_branch }}</span>{% endif %}
+        {% if not person.is_active %}<span class="gf-chip is-bad">Stopped</span>{% endif %}
+        <span class="gf-chip {% if person.has_two_step %}is-ok{% endif %}">Two-step login {{ person.has_two_step|yesno:"on,off" }}</span>
+      </div>
+      {% if person.form %}
+      <details><summary>Change</summary>
+        <form class="gf-form mt-3" method="post" action="{% url 'accounts:staff_state' person.pk %}">{% csrf_token %}
+          {{ person.form }}
+          <div class="gf-actions">
+            <button class="btn btn-primary btn-sm" name="action" value="save">Save</button>
+            {% if person.is_active %}<button class="btn btn-outline-light btn-sm" name="action" value="stop">Stop the access</button>{% else %}<button class="btn btn-outline-light btn-sm" name="action" value="allow">Allow the access again</button>{% endif %}
+            {% if person.has_two_step %}<button class="btn btn-outline-light btn-sm" name="action" value="reset">Remove the lost phone</button>{% endif %}
+          </div>
+        </form>
+      </details>
+      {% elif person == user %}<p class="mb-0"><a href="{% url 'accounts:profile' %}">Your own settings</a></p>{% endif %}
+    </article>
+    {% empty %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="Nobody works here yet. Invite the first colleague." %}</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -26,6 +26,8 @@ environ.Env.read_env(BASE_DIR / ".env")
 
 
 SECRET_KEY = env("SECRET_KEY")
+# Old keys, so that a new SECRET_KEY logs nobody out and stored secrets stay readable.
+SECRET_KEY_FALLBACKS = env.list("SECRET_KEY_FALLBACKS", default=[])
 
 DEBUG = env("DEBUG")
 
@@ -105,6 +107,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.administration.middleware.AuditLogMiddleware",
+    "apps.accounts.middleware.StaffSessionMiddleware",
 ]
 
 ROOT_URLCONF = "GainzFit.urls"
@@ -268,6 +271,10 @@ AI_NUTRITION_ENABLED = env.bool("AI_NUTRITION_ENABLED", default=False)
 
 # GainzFit rules
 
+# Managers and admins must use an authenticator app. Off on your own computer.
+TWO_FACTOR_REQUIRED = env.bool("TWO_FACTOR_REQUIRED", default=IS_LIVE)
+STAFF_SESSION_HOURS = 12
+STAFF_IDLE_MINUTES = 30
 CLASS_FREE_CANCEL_HOURS = 2
 VISIT_AUTO_CHECKOUT_HOURS = 4
 MAX_IMAGE_MB = 5

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Invitation is over · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="This invitation is over" text="It was used already, is older than 7 days, or was cancelled. Ask your manager for a new one." %}
+  <a class="btn btn-primary" href="{% url 'accounts:login' %}">Log in</a>
+</div>
+{% endblock %}

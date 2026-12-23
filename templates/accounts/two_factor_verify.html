@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Second step · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Second step" text="Open the authenticator app on your phone and type the six digits." %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>{% csrf_token %}
+    {{ form }}
+    <div class="gf-actions"><button class="btn btn-primary">Continue</button></div>
+  </form>
+  {% if "recovery" in request.GET %}<p class="mt-4"><a href="{% url 'accounts:two_factor_verify' %}">Use the code of the app</a></p><p class="gf-muted">Phone and recovery codes are both lost? An admin can remove the old phone under People.</p>
+  {% else %}<p class="mt-4"><a href="{% url 'accounts:two_factor_verify' %}?recovery=1">I do not have my phone</a></p>{% endif %}
+</div>
+{% endblock %}

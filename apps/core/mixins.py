@@ -38,6 +38,8 @@ class StaffRequiredMixin(RoleRequiredMixin):
 
 class ManagerRequiredMixin(RoleRequiredMixin):
     allowed_roles = ("BRANCH_MANAGER", "ADMIN")
+    # StaffSessionMiddleware asks for the password again after 30 quiet minutes.
+    sensitive = True
 
 
 class BranchScopedMixin:

@@ -626,6 +626,7 @@ class InvoiceDownloadView(RoleRequiredMixin, View):
 class RefundRequestView(RoleRequiredMixin, FormView):
     """A member asks for money back, or staff ask for them."""
 
+    sensitive = True
     allowed_roles = BUYERS
     form_class = RefundForm
     template_name = "billing/refund_form.html"
@@ -693,6 +694,7 @@ class RefundRequestView(RoleRequiredMixin, FormView):
 class RefundListView(RoleRequiredMixin, ListView):
     """Open refunds with their buttons, and the ones that are finished."""
 
+    sensitive = True
     allowed_roles = ("FRONT_DESK", "BRANCH_MANAGER", "ADMIN")
     template_name = "billing/refund_list.html"
     context_object_name = "refunds"
@@ -729,6 +731,7 @@ class RefundListView(RoleRequiredMixin, ListView):
 
 
 class RefundDecisionView(RoleRequiredMixin, View):
+    sensitive = True
     allowed_roles = ("FRONT_DESK", "BRANCH_MANAGER", "ADMIN")
     http_method_names = ["post"]
 

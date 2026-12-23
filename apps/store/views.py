@@ -248,6 +248,9 @@ class StoreCheckoutView(OrderFormMixin, FormView):
     def get_initial(self):
         return {"branch": self.request.user.member_profile.branch_id}
 
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "user": self.request.user}
+
     def get_context_data(self, **kwargs):
         return super().get_context_data(**cart_context(self.request), **kwargs)
 

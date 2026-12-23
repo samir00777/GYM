@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block title %}Two-step login · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% if device %}
+  {% include "components/page_header.html" with title="Two-step login is on" text="Your account asks for a code of your phone at each login." %}
+  <section class="gf-card gf-pad gf-static mb-4"><h2>Recovery codes</h2><p>{{ codes_left }} of your codes {{ codes_left|pluralize:"is,are" }} left. They open the account when you do not have your phone.</p><a class="btn btn-outline-light" href="{% url 'accounts:two_factor_codes' %}">Make new codes</a></section>
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>{% csrf_token %}
+    <h2>{% if is_required %}Connect another phone{% else %}Turn it off{% endif %}</h2>
+    {{ form }}
+    <div class="gf-actions"><button class="btn btn-outline-light">{% if is_required %}Remove this phone{% else %}Turn it off{% endif %}</button><a class="btn btn-link" href="{% url 'accounts:profile' %}">Back to your settings</a></div>
+  </form>
+  {% else %}
+  {% include "components/page_header.html" with title="Two-step login" text="A password alone can be stolen. With the second step, your phone must be there too." %}
+  {% if is_required %}<p class="gf-notice mb-4">Your role sees data of members, so this step is needed before you can open anything else.</p>{% endif %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>{% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <ol class="gf-steps">
+      <li>Install an authenticator app on your phone, for example Google Authenticator or Microsoft Authenticator.</li>
+      <li>Add an account in the app and scan this picture.
+        <img class="gf-qr my-3" src="data:image/svg+xml;base64,{{ picture }}" width="240" height="240" alt="Code for the authenticator app">
+        <details><summary>I cannot scan it</summary><p class="mt-2 mb-0">Type this key in the app: <span class="gf-code">{{ key }}</span></p></details></li>
+      <li>Type the six digits that the app shows now.</li>
+    </ol>
+    {{ form }}
+    <div class="gf-actions"><button class="btn btn-primary">Turn it on</button></div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
