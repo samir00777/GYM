@@ -1,6 +1,6 @@
 /* Visit calendar: one column a week, Monday on top */
-.gf-heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 16px); grid-auto-columns: 16px; gap: 4px; overflow-x: auto; padding-bottom: 6px; }
-.gf-heat i { border: 1px solid var(--gf-border); border-radius: 4px; background: var(--gf-surface-2); }
+.gf-heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-auto-columns: minmax(0, 16px); gap: clamp(2px, .8vw, 4px); padding-bottom: 6px; }
+.gf-heat i { aspect-ratio: 1; border: 1px solid var(--gf-border); border-radius: 4px; background: var(--gf-surface-2); }
 .gf-heat i.on { background: var(--gf-primary); border-color: var(--gf-primary); }
 .gf-heat i.next { visibility: hidden; }
 [data-bs-theme="light"] .gf-heat i.on { border-color: #5F7A00; }

@@ -2,7 +2,7 @@
 
 A reminder of your gym tour.
 
-When: {{ slot.starts_at|date:"l, j F" }}, {{ slot.starts_at|time:"g:i a" }}
+When: {{ slot.starts_at|date:"l, j F" }}, {{ slot.starts_at|time:"g:i A" }}
 Where: {{ branch }}, {{ branch.address }}
 Reference: {{ booking.reference_code }}
 {% if booking_url %}

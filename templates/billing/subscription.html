@@ -82,7 +82,7 @@
         <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Payments"><table class="gf-table">
           <thead><tr><th scope="col">Date</th><th scope="col">For</th><th scope="col" class="num">Amount</th><th scope="col">Status</th><th scope="col">Invoice</th></tr></thead>
           <tbody>{% for payment in page_obj %}
-            <tr><td>{{ payment.paid_at|date:"j M Y" }}</td><td>{{ payment.get_purpose_display }}</td><td class="num">{{ payment.amount|inr }}</td><td>{{ payment.get_status_display }}</td><td>{% if payment.invoice %}<a href="{% url 'billing:invoice' payment.invoice.pk %}">{{ payment.invoice.number }}</a>{% endif %}</td></tr>
+            <tr><td class="when">{{ payment.paid_at|date:"j M Y" }}</td><td>{{ payment.get_purpose_display }}</td><td class="num">{{ payment.amount|inr }}</td><td>{{ payment.get_status_display }}</td><td>{% if payment.invoice %}<a href="{% url 'billing:invoice' payment.invoice.pk %}">{{ payment.invoice.number }}</a>{% endif %}</td></tr>
           {% endfor %}</tbody></table></div>
         {% include "components/pagination.html" %}
         {% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="You have not paid for anything yet." %}</div>{% endif %}

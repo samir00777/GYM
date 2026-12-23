@@ -2,7 +2,7 @@
 {% block body %}
 <p>Hi {{ booking.name }},</p>
 <p>Your gym tour is booked.</p>
-<p><strong>{{ slot.starts_at|date:"l, j F Y" }}, {{ slot.starts_at|time:"g:i a" }}</strong> ({{ minutes }} minutes)<br>{{ branch }}, {{ branch.address }}<br>Reference {{ booking.reference_code }}</p>
+<p><strong>{{ slot.starts_at|date:"l, j F Y" }}, {{ slot.starts_at|time:"g:i A" }}</strong> ({{ minutes }} minutes)<br>{{ branch }}, {{ branch.address }}<br>Reference {{ booking.reference_code }}</p>
 <p>The attached file adds the tour to your calendar.</p>
 {% if booking_url %}<p>Change of plans? <a href="{{ booking_url }}">See or cancel your booking</a>.</p>{% elif branch.phone %}<p>Change of plans? Call {{ branch.phone }}.</p>{% endif %}
 {% endblock %}

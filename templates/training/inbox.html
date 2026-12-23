@@ -6,15 +6,14 @@
   {% include "components/page_header.html" with title="Messages" %}
   {% include "training/_tabs.html" %}
   {% if contacts %}
-  <div class="gf-card gf-pad gf-static"><ul class="gf-list">
+  <div class="gf-card gf-pad gf-static"><ul class="gf-list gf-inbox">
     {% for contact in contacts %}
     <li>
-      <div class="d-flex gap-3 align-items-center">
-        {% if contact.avatar %}<img class="gf-avatar" src="{{ contact.avatar.url }}" alt="">{% else %}<span class="gf-avatar" style="--tint: {{ contact|tint }}" aria-hidden="true">{{ contact|initials }}</span>{% endif %}
-        <div><a href="{% url 'training:conversation' contact.pk %}"><strong>{{ contact }}</strong></a>
-          <div class="gf-muted">{% if contact.last_at %}{{ contact.last_text|truncatechars:60|default:"File" }}{% else %}No messages yet{% endif %}</div></div>
+      {% if contact.avatar %}<img class="gf-avatar" src="{{ contact.avatar.url }}" alt="">{% else %}<span class="gf-avatar" style="--tint: {{ contact|tint }}" aria-hidden="true">{{ contact|initials }}</span>{% endif %}
+      <div>
+        <div class="gf-row"><a href="{% url 'training:conversation' contact.pk %}"><strong>{{ contact }}</strong></a>{% if contact.last_at %}<small class="gf-muted">{{ contact.last_at|date:"j M, g:i A" }}</small>{% endif %}</div>
+        <div class="gf-row"><span class="gf-muted">{% if contact.last_at %}{{ contact.last_text|truncatechars:120|default:"File" }}{% else %}No messages yet{% endif %}</span>{% if contact.unread %}<span class="gf-chip is-active">{{ contact.unread }} new</span>{% endif %}</div>
       </div>
-      <div class="gf-chips">{% if contact.unread %}<span class="gf-chip is-active">{{ contact.unread }} new</span>{% endif %}{% if contact.last_at %}<span class="gf-muted">{{ contact.last_at|date:"j M, g:i A" }}</span>{% endif %}</div>
     </li>
     {% endfor %}
   </ul></div>

@@ -1,9 +1,9 @@
 {% load community_tags humanize %}{% if entries %}
 <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Leaderboard"><table class="gf-table">
-  <thead><tr><th scope="col">Place</th><th scope="col">Member</th><th scope="col">Branch</th><th scope="col" class="num">{{ challenge.metric|capfirst }}</th></tr></thead>
+  <thead><tr><th scope="col">Place</th><th scope="col">Member</th><th scope="col" class="d-none d-sm-table-cell">Branch</th><th scope="col" class="num">{{ challenge.metric|capfirst }}</th></tr></thead>
   <tbody>
     {% for entry in entries %}
-    <tr{% if entry.pk == own.pk %} class="is-own"{% endif %}><td>{{ forloop.counter }}</td><td>{{ entry.member.user|public_name }}{% if entry.pk == own.pk %} (you){% endif %}</td><td>{{ entry.member.branch|default:"" }}</td><td class="num">{{ entry.score|floatformat|intcomma }}</td></tr>
+    <tr{% if entry.pk == own.pk %} class="is-own"{% endif %}><td>{{ forloop.counter }}</td><td>{{ entry.member.user|public_name }}{% if entry.pk == own.pk %} (you){% endif %}<small class="gf-muted d-block d-sm-none">{{ entry.member.branch|default:"" }}</small></td><td class="d-none d-sm-table-cell">{{ entry.member.branch|default:"" }}</td><td class="num">{{ entry.score|floatformat|intcomma }}</td></tr>
     {% endfor %}
   </tbody>
 </table></div>

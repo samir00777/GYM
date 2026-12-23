@@ -2,10 +2,10 @@
 {% if own %}<p>You are in place <strong>{{ own.rank }}</strong> with {{ own.value|floatformat:0|intcomma }} {{ unit }}.</p>{% endif %}
 {% if page_obj.object_list %}
 <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Leaderboard"><table class="gf-table">
-  <thead><tr><th scope="col">Place</th><th scope="col">Member</th><th scope="col">Branch</th><th scope="col" class="num">{{ metric }}</th></tr></thead>
+  <thead><tr><th scope="col">Place</th><th scope="col">Member</th><th scope="col" class="d-none d-sm-table-cell">Branch</th><th scope="col" class="num">{{ metric }}</th></tr></thead>
   <tbody>
     {% for member in page_obj %}
-    <tr{% if member.user_id == user.pk %} class="is-own"{% endif %}><td>{{ member.rank }}</td><td>{{ member.user|public_name }}{% if member.user_id == user.pk %} (you){% endif %}</td><td>{{ member.branch|default:"" }}</td><td class="num">{{ member.value|floatformat:0|intcomma }}</td></tr>
+    <tr{% if member.user_id == user.pk %} class="is-own"{% endif %}><td>{{ member.rank }}</td><td>{{ member.user|public_name }}{% if member.user_id == user.pk %} (you){% endif %}<small class="gf-muted d-block d-sm-none">{{ member.branch|default:"" }}</small></td><td class="d-none d-sm-table-cell">{{ member.branch|default:"" }}</td><td class="num">{{ member.value|floatformat:0|intcomma }}</td></tr>
     {% endfor %}
   </tbody>
 </table></div>

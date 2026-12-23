@@ -18,7 +18,7 @@
   <section class="gf-card gf-pad gf-static mb-3">
     <div class="gf-section-head mb-2">
       <div>
-        <h2>{{ slot.starts_at|date:"D j M, g:i a" }}</h2>
+        <h2>{{ slot.starts_at|date:"D j M, g:i A" }}</h2>
         <p class="gf-muted mb-0">{% if user.role == "ADMIN" %}{{ slot.branch }}. {% endif %}{{ slot.places_left }} of {{ slot.capacity }} places left{% if slot.guide %}, guide {{ slot.guide }}{% endif %}</p>
       </div>
       {% if slot.starts_at > now %}

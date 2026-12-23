@@ -34,7 +34,7 @@
         </form>
         {% if notes %}
         <ul class="gf-news mt-4">
-          {% for note in notes %}<li><p class="mt-0">{{ note.note|linebreaksbr }}</p><small class="gf-muted">{{ note.author|default_if_none:"Former staff" }}, {{ note.created_at|date:"j M Y, g:i a" }}</small></li>{% endfor %}
+          {% for note in notes %}<li><p class="mt-0">{{ note.note|linebreaksbr }}</p><small class="gf-muted">{{ note.author|default_if_none:"Former staff" }}, {{ note.created_at|date:"j M Y, g:i A" }}</small></li>{% endfor %}
         </ul>
         {% else %}<p class="gf-muted mt-4 mb-0">No notes yet.</p>{% endif %}
       </section>
@@ -70,7 +70,7 @@
 
       <section class="gf-card gf-pad gf-static">
         <h2 class="mb-3">Last visits</h2>
-        {% if checkins %}<ul class="gf-list">{% for visit in checkins %}<li><span>{{ visit.checked_in_at|date:"D j M, g:i a" }}</span><span class="gf-muted">{{ visit.branch }}</span></li>{% endfor %}</ul>
+        {% if checkins %}<ul class="gf-list">{% for visit in checkins %}<li><span>{{ visit.checked_in_at|date:"D j M, g:i A" }}</span><span class="gf-muted">{{ visit.branch }}</span></li>{% endfor %}</ul>
         {% else %}<p class="gf-muted mb-0">No visits yet.</p>{% endif %}
       </section>
     </div>

@@ -29,7 +29,7 @@
         {% if today_sessions %}
         <ul class="gf-list">
           {% for session in today_sessions %}
-          <li><span><strong>{{ session.starts_at|time:"g:i a" }}</strong> <a href="{% url 'training:client_detail' session.member.pk %}">{{ session.member.user }}</a><br><small class="gf-muted">{% if session.mode == "ONLINE" %}Online{% else %}{{ session.branch|default_if_none:"In person" }}{% endif %}</small></span><span class="gf-chip{% if session.status == 'COMPLETED' %} is-ok{% endif %}">{{ session.get_status_display }}</span></li>
+          <li><span><strong>{{ session.starts_at|time:"g:i A" }}</strong> <a href="{% url 'training:client_detail' session.member.pk %}">{{ session.member.user }}</a><br><small class="gf-muted">{% if session.mode == "ONLINE" %}Online{% else %}{{ session.branch|default_if_none:"In person" }}{% endif %}</small></span><span class="gf-chip{% if session.status == 'COMPLETED' %} is-ok{% endif %}">{{ session.get_status_display }}</span></li>
           {% endfor %}
         </ul>
         {% else %}<p class="gf-muted mb-0">No personal training today.</p>{% endif %}
@@ -39,7 +39,7 @@
         {% if today_classes %}
         <ul class="gf-list">
           {% for session in today_classes %}
-          <li><span><strong>{{ session.starts_at|time:"g:i a" }}</strong> {{ session.class_type }}<br><small class="gf-muted">{{ session.studio.name }}, {{ session.studio.branch }}</small></span><a class="btn btn-sm btn-outline-light" href="{% url 'classes:roster' session.pk %}">Open roster</a></li>
+          <li><span><strong>{{ session.starts_at|time:"g:i A" }}</strong> {{ session.class_type }}<br><small class="gf-muted">{{ session.studio.name }}, {{ session.studio.branch }}</small></span><a class="btn btn-sm btn-outline-light" href="{% url 'classes:roster' session.pk %}">Open roster</a></li>
           {% endfor %}
         </ul>
         {% else %}<p class="gf-muted mb-0">You teach no classes today.</p>{% endif %}
@@ -50,7 +50,7 @@
         <h2 class="mb-3">New requests</h2>
         {% if requests %}
         <ul class="gf-list">
-          {% for session in requests %}<li><span>{{ session.member.user }}</span><span class="gf-muted">{{ session.starts_at|date:"D j M, g:i a" }}</span></li>{% endfor %}
+          {% for session in requests %}<li><span>{{ session.member.user }}</span><span class="gf-muted">{{ session.starts_at|date:"D j M, g:i A" }}</span></li>{% endfor %}
         </ul>
         <div class="gf-actions"><a class="btn btn-primary" href="{% url 'training:sessions' %}">Answer requests</a></div>
         {% else %}<p class="gf-muted mb-0">No requests are waiting.</p>{% endif %}
@@ -58,7 +58,7 @@
       <section class="gf-card gf-pad gf-static">
         <h2 class="mb-3">Coming up</h2>
         {% if next_sessions %}
-        <ul class="gf-list">{% for session in next_sessions %}<li><span>{{ session.member.user }}</span><span class="gf-muted">{{ session.starts_at|date:"D j M, g:i a" }}</span></li>{% endfor %}</ul>
+        <ul class="gf-list">{% for session in next_sessions %}<li><span>{{ session.member.user }}</span><span class="gf-muted">{{ session.starts_at|date:"D j M, g:i A" }}</span></li>{% endfor %}</ul>
         {% else %}<p class="gf-muted mb-0">Nothing confirmed after today.</p>{% endif %}
       </section>
     </div>

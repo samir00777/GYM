@@ -4,8 +4,8 @@
 {% block meta_description %}{{ SITE_NAME }} {{ branch.name }}: {{ branch.address }}. Opening hours, classes, trainers and how busy it is now.{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% if branch.cover %}<img class="gf-banner" src="{{ branch.cover.url }}" alt="Inside {{ branch.name }}">{% endif %}
-  {% include "components/page_header.html" with title=branch.name text=branch.address %}
+  {% if branch.cover %}<img class="gf-banner" src="{{ branch.cover.url }}" alt="Inside {{ branch.name }}">{% include "components/page_header.html" with title=branch.name text=branch.address %}
+  {% else %}{% include "components/page_header.html" with title=branch.name text=branch.address art=branch %}{% endif %}
   <div class="gf-chips mb-4">{% if branch.is_open_now %}<span class="gf-chip is-ok">{% if branch.is_24x7 %}Open 24 hours{% else %}Open now{% endif %}</span>{% else %}<span class="gf-chip">Closed now</span>{% endif %}{% for amenity in branch.amenities.all %}<span class="gf-chip">{{ amenity }}</span>{% endfor %}</div>
   <div class="row g-4">
     <div class="col-lg-4"><section class="gf-card gf-pad gf-static h-100 text-center"><h2>How busy is it</h2>{% include "components/crowd_meter.html" with percent=crowd %}<a href="{% url 'attendance:crowd' %}?branch={{ branch.slug }}">See the quiet hours</a></section></div>
@@ -19,7 +19,7 @@
 
   <section class="gf-section pb-0"><div class="gf-section-head"><h2>Classes in the next 3 days</h2><a href="{% url 'classes:schedule' %}?branch={{ branch.pk }}">Full timetable</a></div>
     {% if sessions %}<div class="gf-table-wrap"><table class="gf-table"><thead><tr><th>When</th><th>Class</th><th>Trainer</th><th><span class="visually-hidden">Open</span></th></tr></thead><tbody>
-      {% for session in sessions %}<tr><td>{{ session.starts_at|date:"D j M, g:i A" }}</td><td>{{ session.class_type }}</td><td>{{ session.trainer }}</td><td><a href="{% url 'classes:session_detail' session.pk %}">View<span class="visually-hidden"> {{ session.class_type }}</span></a></td></tr>{% endfor %}
+      {% for session in sessions %}<tr><td class="when">{{ session.starts_at|date:"D j M, g:i A" }}</td><td>{{ session.class_type }}</td><td>{{ session.trainer }}</td><td><a href="{% url 'classes:session_detail' session.pk %}">View<span class="visually-hidden"> {{ session.class_type }}</span></a></td></tr>{% endfor %}
     </tbody></table></div>{% else %}<p class="gf-muted">No classes are planned here in the next 3 days.</p>{% endif %}
   </section>
 

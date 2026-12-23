@@ -97,7 +97,7 @@ class TrainersViewTests(TestCase):
             "Teaches yoga.",
             "youtube-nocookie.com/embed/dQw4w9WgXcQ",
             "RYT 200",
-            "9:00 a.m. to 11:00 a.m.",
+            "9:00 AM to 11:00 AM",
             "Twelve sessions",
             "₹9,000",
             "Patient",
@@ -191,7 +191,7 @@ class TrainersViewTests(TestCase):
         }
         self.assertRedirects(self.client.post(url, data), url)
         slot = self.trainer.availability.get()
-        self.assertContains(self.client.get(url), "9:00 a.m. to 12:00 p.m.")
+        self.assertContains(self.client.get(url), "9:00 AM to 12:00 PM")
         self.assertContains(self.client.post(url, data), "cross this time")
         self.assertEqual(self.trainer.availability.count(), 1)
         self.assertRedirects(self.client.post(url, {"remove": slot.pk}), url)

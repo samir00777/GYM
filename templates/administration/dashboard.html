@@ -11,7 +11,7 @@
   <div class="gf-card gf-pad gf-static mb-3"><strong>{{ announcement.title }}</strong><div class="gf-muted">{{ announcement.body|linebreaksbr }}</div></div>
   {% endfor %}
 
-  <div class="gf-grid mb-5">
+  <div class="gf-numbers mb-5">
     <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-lime-text)">{% icon "users" %}<strong>{{ kpis.active_members }}</strong><span>Active members</span></div>
     <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-accent)">{% icon "scan" %}<strong>{{ kpis.checkins_today }}</strong><span>Check-ins today</span></div>
     {% if with_money %}
@@ -62,8 +62,8 @@
         <tr>
           <td><a href="{{ row.member.get_absolute_url }}">{{ row.member.user }}</a><br><small class="gf-muted">{{ row.member.member_code }}</small></td>
           <td>{% for reason in row.reasons %}<span class="gf-chip is-warn">{{ reason }}</span> {% endfor %}</td>
-          <td>{{ row.member.last_visit|date:"j M Y"|default:"Never" }}</td>
-          <td>{{ row.member.ends_on|date:"j M Y" }}</td>
+          <td class="when">{{ row.member.last_visit|date:"j M Y"|default:"Never" }}</td>
+          <td class="when">{{ row.member.ends_on|date:"j M Y" }}</td>
           <td>{% if row.whatsapp %}<a class="btn btn-sm btn-outline-light" href="{{ row.whatsapp }}" target="_blank" rel="noopener" aria-label="WhatsApp {{ row.member.user }}">WhatsApp</a>{% else %}<span class="gf-muted">No phone number</span>{% endif %}</td>
         </tr>
         {% endfor %}

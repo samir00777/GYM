@@ -11,7 +11,7 @@
     <tbody>
       {% for entry in entries %}
       <tr>
-        <td>{{ entry.created_at|date:"j M Y H:i" }}</td>
+        <td class="when">{{ entry.created_at|date:"j M Y H:i" }}</td>
         <td>{{ entry.actor|default:"System" }}</td>
         <td>{{ entry.get_action_display }}</td>
         <td>{{ entry.model_name }} {{ entry.object_id }}</td>

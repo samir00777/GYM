@@ -2,7 +2,7 @@
 <p class="gf-muted">{{ lead.get_interest_display }}{% if user.role == "ADMIN" %}, {{ lead.branch }}{% endif %}</p>
 <p><a href="tel:+91{{ lead.phone }}">{{ lead.phone }}</a></p>
 <div class="gf-chips">
-  {% if lead.next_call %}<span class="gf-chip{% if lead.next_call <= now %} is-bad{% endif %}">{% if lead.next_call <= now %}Call due {% else %}Call {% endif %}{{ lead.next_call|date:"j M, g:i a" }}</span>
+  {% if lead.next_call %}<span class="gf-chip{% if lead.next_call <= now %} is-bad{% endif %}">{% if lead.next_call <= now %}Call due {% else %}Call {% endif %}{{ lead.next_call|date:"j M, g:i A" }}</span>
   {% elif lead.status == "NEW" %}<span class="gf-chip{% if lead.age_hours >= 24 %} is-warn{% endif %}">Waiting {{ lead.created_at|timesince:now }}</span>{% endif %}
   {% if user.role != "FRONT_DESK" %}<span class="gf-chip">{{ lead.assigned_to|default_if_none:"Not assigned" }}</span>{% endif %}
 </div>

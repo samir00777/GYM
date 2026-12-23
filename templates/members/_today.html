@@ -2,7 +2,7 @@
   <div class="gf-block-head"><h2>Today's workout</h2>{% if workout.program %}<a href="{% url 'programs:my_program' %}">{{ workout.program }}</a>{% endif %}</div>
   {% if workout.state == "running" %}
   <p class="gf-today-title">{{ workout.session.title }}</p>
-  <p class="gf-muted">In progress since {{ workout.session.started_at|time:"g:i a" }}</p>
+  <p class="gf-muted">In progress since {{ workout.session.started_at|time:"g:i A" }}</p>
   <div class="gf-actions"><a class="btn btn-primary btn-lg" href="{% url 'workouts:logger' workout.session.pk %}">Resume workout</a></div>
   {% elif workout.state == "done" %}
   <p class="gf-today-title">{{ workout.session.title }}</p>

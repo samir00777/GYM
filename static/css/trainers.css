@@ -17,5 +17,5 @@
 @media (min-width: 992px) { .gf-weekgrid.is-wide { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 
 .gf-embed { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: var(--gf-surface-2); }
-.gf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; }
+.gf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: clamp(.875rem, 3vw, 1.25rem); margin-bottom: 1.25rem; }
 .gf-cert { padding: 1rem 1rem 0; margin-bottom: 1rem; border: 1px solid var(--gf-border); border-radius: 12px; }

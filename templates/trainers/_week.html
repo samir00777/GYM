@@ -4,9 +4,9 @@
     <h3>{{ day.name }}{% if day.is_today %} <small class="gf-muted">today</small>{% endif %}</h3>
     {% for slot in day.slots %}
     <div class="slot">
-      <span>{{ slot.start_time|time:"g:i a" }} to {{ slot.end_time|time:"g:i a" }}<small>{{ slot.branch }}</small></span>
+      <span>{{ slot.start_time|time:"g:i A" }} to {{ slot.end_time|time:"g:i A" }}<small>{{ slot.branch }}</small></span>
       {% if can_remove %}
-      <form method="post" data-confirm="Remove {{ day.name }} {{ slot.start_time|time:'g:i a' }} to {{ slot.end_time|time:'g:i a' }}?">{% csrf_token %}<button class="btn btn-sm btn-outline-light" name="remove" value="{{ slot.pk }}" aria-label="Remove {{ day.name }} {{ slot.start_time|time:'g:i a' }}">Remove</button></form>
+      <form method="post" data-confirm="Remove {{ day.name }} {{ slot.start_time|time:'g:i A' }} to {{ slot.end_time|time:'g:i A' }}?">{% csrf_token %}<button class="btn btn-sm btn-outline-light" name="remove" value="{{ slot.pk }}" aria-label="Remove {{ day.name }} {{ slot.start_time|time:'g:i A' }}">Remove</button></form>
       {% endif %}
     </div>
     {% empty %}<span class="gf-muted">Off</span>

@@ -9,7 +9,7 @@
   <div class="row g-4">
     <div class="col-lg-8">
       <div class="row g-3 mb-4">
-        <div class="col-4"><div class="gf-card gf-pad gf-static h-100">{% include "components/streak.html" with days=streak %}</div></div>
+        <div class="col-4"><div class="gf-card gf-pad gf-static gf-figure h-100"><strong>{{ streak }}</strong><span>day{{ streak|pluralize }} in a row</span></div></div>
         <div class="col-4"><div class="gf-card gf-pad gf-static gf-figure h-100"><strong>{{ this_month }}</strong><span>this month</span></div></div>
         <div class="col-4"><div class="gf-card gf-pad gf-static gf-figure h-100"><strong>{{ total }}</strong><span>in total</span></div></div>
       </div>
@@ -22,7 +22,7 @@
       {% if visits %}
       <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Visits"><table class="gf-table">
         <thead><tr><th scope="col">Date</th><th scope="col">Branch</th><th scope="col">In</th><th scope="col">Out</th><th scope="col" class="num">Minutes</th></tr></thead>
-        <tbody>{% for visit in visits %}<tr><td>{{ visit.checked_in_at|date:"D j M Y" }}</td><td>{{ visit.branch }}</td><td>{{ visit.checked_in_at|date:"g:i A" }}</td><td>{% if visit.checked_out_at %}{{ visit.checked_out_at|date:"g:i A" }}{% else %}<span class="gf-chip is-ok">Inside</span>{% endif %}</td><td class="num">{{ visit.duration_minutes }}</td></tr>{% endfor %}</tbody></table></div>
+        <tbody>{% for visit in visits %}<tr><td class="when">{{ visit.checked_in_at|date:"D j M Y" }}</td><td>{{ visit.branch }}</td><td class="text-nowrap">{{ visit.checked_in_at|date:"g:i A" }}</td><td class="text-nowrap">{% if visit.checked_out_at %}{{ visit.checked_out_at|date:"g:i A" }}{% else %}<span class="gf-chip is-ok">Inside</span>{% endif %}</td><td class="num">{{ visit.duration_minutes }}</td></tr>{% endfor %}</tbody></table></div>
       {% include "components/pagination.html" %}
       {% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="No visits yet. Show your QR code at the front desk." %}</div>{% endif %}
     </div>

@@ -4,7 +4,7 @@
 <div class="container gf-page gf-narrow">
   {% include "components/page_header.html" with title="Book your tour" %}
   <div class="gf-card gf-pad gf-static mb-3">
-    <p class="mb-1"><strong>{{ slot.starts_at|date:"l, j F Y" }}, {{ slot.starts_at|time:"g:i a" }}</strong></p>
+    <p class="mb-1"><strong>{{ slot.starts_at|date:"l, j F Y" }}, {{ slot.starts_at|time:"g:i A" }}</strong></p>
     <p class="gf-muted mb-1">{{ slot.branch }}, {{ slot.branch.address }}. About {{ minutes }} minutes.</p>
     <a href="{% url 'tours:list' %}?branch={{ slot.branch.slug }}">Pick another time</a>
   </div>

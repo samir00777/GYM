@@ -13,7 +13,7 @@
     <span class="gf-muted">Reference</span>
     <strong class="gf-ticket-code mb-3">{{ booking.reference_code }}</strong>
     <ul class="gf-list">
-      <li><span class="gf-muted">When</span><span>{{ slot.starts_at|date:"D j M Y" }}, {{ slot.starts_at|time:"g:i a" }}</span></li>
+      <li><span class="gf-muted">When</span><span>{{ slot.starts_at|date:"D j M Y" }}, {{ slot.starts_at|time:"g:i A" }}</span></li>
       <li><span class="gf-muted">Where</span><a href="{{ branch.get_absolute_url }}">{{ branch }}</a></li>
       <li><span class="gf-muted">Address</span><span>{{ branch.address }}</span></li>
       <li><span class="gf-muted">Name</span><span>{{ booking.name }}</span></li>

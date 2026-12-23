@@ -8,18 +8,18 @@
     {% if day.slots %}
     <div class="gf-slots">
       {% for slot in day.slots %}
-      {% if slot.places_left > 0 and user.is_trainer %}<span class="gf-slot">{{ slot.starts_at|time:"g:i a" }}<small>{{ slot.places_left }} left</small></span>
-      {% elif slot.places_left > 0 %}<a class="gf-slot" href="{% url 'tours:book' slot.pk %}" aria-label="Book {{ slot.starts_at|date:'l j F, g:i a' }}, {{ slot.places_left }} place{{ slot.places_left|pluralize }} left">{{ slot.starts_at|time:"g:i a" }}<small>{{ slot.places_left }} left</small></a>
-      {% else %}<span class="gf-slot is-full" aria-disabled="true">{{ slot.starts_at|time:"g:i a" }}<small>Full</small></span>{% endif %}
+      {% if slot.places_left > 0 and user.is_trainer %}<span class="gf-slot">{{ slot.starts_at|time:"g:i A" }}<small>{{ slot.places_left }} left</small></span>
+      {% elif slot.places_left > 0 %}<a class="gf-slot" href="{% url 'tours:book' slot.pk %}" aria-label="Book {{ slot.starts_at|date:'l j F, g:i A' }}, {{ slot.places_left }} place{{ slot.places_left|pluralize }} left">{{ slot.starts_at|time:"g:i A" }}<small>{{ slot.places_left }} left</small></a>
+      {% else %}<span class="gf-slot is-full" aria-disabled="true">{{ slot.starts_at|time:"g:i A" }}<small>Full</small></span>{% endif %}
       {% endfor %}
     </div>
     {% else %}<span class="gf-muted">No tours</span>{% endif %}
   </li>
   {% endfor %}
 </ul>
-{% if next_free %}<p class="mt-3">These tours are full. The next free one is on <a href="{% url 'tours:book' next_free.pk %}">{{ next_free.starts_at|date:"l j F, g:i a" }}</a></p>{% endif %}
+{% if next_free %}<p class="mt-3">These tours are full. The next free one is on <a href="{% url 'tours:book' next_free.pk %}">{{ next_free.starts_at|date:"l j F, g:i A" }}</a></p>{% endif %}
 {% elif next_free %}
-{% url 'tours:book' next_free.pk as next_url %}{% with when=next_free.starts_at|date:"l j F, g:i a" %}
+{% url 'tours:book' next_free.pk as next_url %}{% with when=next_free.starts_at|date:"l j F, g:i A" %}
 {% include "components/empty_state.html" with text="No tours in these seven days. The next free one is on "|add:when url=next_url action="Book that tour" %}
 {% endwith %}
 {% else %}
