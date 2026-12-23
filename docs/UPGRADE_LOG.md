@@ -1,6 +1,6 @@
 # Upgrade log
 
-The plan is `UPGRADE_PROMPT.md`. The work is on the branch `upgrade`. This file says what each
+The plan is `UPGRADE_PROMPT.md`. All work is on the branch `main` (Samir's decision of 23 December 2026). This file says what each
 phase changed, which findings are closed, what is open and what was decided on the way.
 
 **Next step:** Phase 1 is running (Samir said yes on 23 December 2026). The list under "Phase 1" at
@@ -10,7 +10,7 @@ the end of this file shows which parts are done.
 
 ### What changed
 
-- Branch `upgrade`, made from `main` at `d51fde5`.
+- The upgrade starts after commit `d51fde5` on `main`.
 - `.gitattributes`: every text file has Unix line endings on every computer.
 - `browser_tests/`: the ten main tasks in a real browser, on a phone (390 px) and on a desktop
   (1440 px). They find buttons and fields by role and name, so a new design does not break them.

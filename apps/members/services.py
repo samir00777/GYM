@@ -569,7 +569,13 @@ def anonymise_member(member: MemberProfile) -> None:
 
         for field in ("height_cm", "weight_kg"):
             setattr(member, field, None)
-        for field in ("medical_notes", "emergency_name", "emergency_phone"):
+        for field in (
+            "medical_notes",
+            "emergency_name",
+            "emergency_phone",
+            "company_name",
+            "company_gstin",
+        ):
             setattr(member, field, "")
         member.qr_token, member.referral_code = new_qr_token(), new_referral_code()
         member.save()

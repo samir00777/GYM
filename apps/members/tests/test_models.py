@@ -346,6 +346,8 @@ class MembersModelTests(TestCase):
         trainer = make_trainer(self.member.branch)
         trainer.reviews.create(member=self.member, rating=4, comment="I am Asha")
         old_email, old_token = self.user.email, self.member.qr_token
+        self.member.company_name = "Sample Works"
+        self.member.save()
 
         services.anonymise_member(self.member)
 
@@ -356,6 +358,7 @@ class MembersModelTests(TestCase):
         self.assertNotIn(old_email, (user.email, user.phone))
         self.assertNotEqual(member.qr_token, old_token)
         self.assertIsNone(member.weight_kg)
+        self.assertEqual(member.company_name, "")
         self.assertFalse(member.goals.exists() or member.workout_sessions.exists())
         self.assertEqual(member.checkins.count(), 1)
         self.assertEqual(Invoice.objects.get(pk=invoice.pk).payment.member, member)
