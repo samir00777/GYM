@@ -204,6 +204,11 @@ class WorkoutsModelTests(TestCase):
         plateau = detect_plateau(self.member, self.bench)
         self.assertEqual(plateau["best"], epley_1rm(80, 5))
         self.assertEqual(plateau["swap"].primary_muscle.slug, "chest")
+        injury = self.member.injuries.create(
+            muscle_group=self.bench.primary_muscle, pain_level=4
+        )
+        self.assertIsNone(detect_plateau(self.member, self.bench)["swap"])
+        injury.resolve()
         self.assertEqual(
             [one["exercise"] for one in find_plateaus(self.member)], [self.bench]
         )

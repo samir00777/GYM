@@ -198,13 +198,17 @@ def _kit(exercise: Exercise) -> set[str]:
 
 
 def swap_exercise_for_injury(
-    exercise: Exercise, avoid_ids: Iterable[int], library: list[Exercise] | None = None
+    exercise: Exercise,
+    avoid_ids: Iterable[int],
+    library: list[Exercise] | None = None,
+    taken: Iterable[int] = (),
 ) -> Exercise | None:
     """A library exercise to do instead of one that loads an injured muscle.
 
     Returns the exercise itself when it is already safe, and None when nothing fits.
     The swap needs no other equipment than the original, and comes from the same main
-    muscle, else from a helper muscle, else from the same half of the body.
+    muscle, else from a helper muscle, else from the same half of the body. Exercises
+    whose ids are in taken are already part of the day and are not offered again.
     """
     avoid_ids = set(avoid_ids)
     if not loads(exercise, avoid_ids):
@@ -215,7 +219,9 @@ def swap_exercise_for_injury(
     level = LEVEL_ORDER[exercise.difficulty]
     best, best_score = None, None
     for candidate in swap_library() if library is None else library:
-        if candidate.pk == exercise.pk or loads(candidate, avoid_ids):
+        if candidate.pk == exercise.pk or candidate.pk in taken:
+            continue
+        if loads(candidate, avoid_ids):
             continue
         if not _kit(candidate) <= kit:
             continue
@@ -246,25 +252,44 @@ def safe_exercises(
     avoid_ids: set[int],
     library: list[Exercise] | None = None,
 ) -> list[dict]:
-    """Program lines for one person: what to do, and what it replaces.
+    """The lines of one program day for one person: what to do, and what it replaces.
 
     Each entry has item, exercise (None when it is best skipped) and replaces (the
-    original exercise, or None when nothing changed).
+    original exercise, or None when nothing changed). A swap never repeats an exercise
+    that is on the day already.
     """
     if library is None:
         library = swap_library() if avoid_ids else []
-    lines = []
+    items, lines = list(items), []
+    taken = {i.exercise_id for i in items if not loads(i.exercise, avoid_ids)}
     for item in items:
         exercise, original = item.exercise, None
         if loads(exercise, avoid_ids):
             original = exercise
             easier = item.scaled_alternative
-            if easier and not loads(easier, avoid_ids):
+            if easier and easier.pk not in taken and not loads(easier, avoid_ids):
                 exercise = easier
             else:
-                exercise = swap_exercise_for_injury(original, avoid_ids, library)
+                exercise = swap_exercise_for_injury(original, avoid_ids, library, taken)
+            if exercise:
+                taken.add(exercise.pk)
         lines.append({"item": item, "exercise": exercise, "replaces": original})
     return lines
+
+
+def day_plan(day: ProgramDay, member) -> list[dict]:
+    """What this member does on a program day, without what an injury rules out."""
+    from apps.assessments.services import muscles_to_avoid
+
+    items = day.exercises.select_related(
+        "exercise__primary_muscle", "scaled_alternative__primary_muscle"
+    ).prefetch_related(
+        "exercise__synergists",
+        "exercise__equipment",
+        "scaled_alternative__synergists",
+    )
+    lines = safe_exercises(items, set(muscles_to_avoid(member)))
+    return [line for line in lines if line["exercise"]]
 
 
 # --- Program generator ----------------------------------------------------------------

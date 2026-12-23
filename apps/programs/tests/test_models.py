@@ -26,6 +26,7 @@ from apps.programs.services import (
     new_program_slug,
     read_program_plan,
     render_program_pdf,
+    safe_exercises,
     save_program_plan,
     swap_exercise_for_injury,
     visible_programs,
@@ -184,6 +185,23 @@ class ProgramsModelTests(TestCase):
         self.assertLessEqual(kit, {"barbell", "bench", "squat-rack", "bodyweight"})
         everything = set(MuscleGroup.objects.values_list("pk", flat=True))
         self.assertIsNone(swap_exercise_for_injury(bench, everything))
+
+    def test_swaps_never_repeat_an_exercise_on_the_same_day(self):
+        program = make_program()
+        day = program.weeks.get(week_number=1).days.get(day_number=1)
+        day.exercises.all().delete()
+        names = ("overhead-press", "dumbbell-lateral-raise", "barbell-curl")
+        for order, slug in enumerate(names):
+            exercise = Exercise.objects.get(slug=slug)
+            day.exercises.create(exercise=exercise, sets=3, reps="10", order=order)
+        lines = safe_exercises(day.exercises.all(), muscle_ids("shoulders"))
+        chosen = [line["exercise"] for line in lines if line["exercise"]]
+        self.assertEqual(len(chosen), len(set(chosen)))
+        self.assertEqual(lines[2]["exercise"].slug, "barbell-curl")
+        self.assertIsNone(lines[2]["replaces"])
+        self.assertTrue(lines[0]["replaces"])
+        for exercise in chosen:
+            self.assertFalse(loads(exercise, muscle_ids("shoulders")))
 
     def test_plan_repeats_and_lightens_weeks(self):
         program = make_program(weeks=3)

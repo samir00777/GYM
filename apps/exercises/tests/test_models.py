@@ -89,6 +89,8 @@ class ExercisesModelTests(TestCase):
             all(e.primary_muscle.slug == "quads" for e in squat.alternatives())
         )
         self.assertNotIn(squat, squat.alternatives())
+        first = Exercise.objects.get(slug="overhead-press").alternatives()[0]
+        self.assertEqual((first.mechanics, first.force), ("COMPOUND", "PUSH"))
         self.assertEqual(squat.embed_url(), "")
         self.assertIn("Back+squat", squat.video_search_url())
         squat.video_url = "https://www.youtube.com/watch?v=abcdefghijk"

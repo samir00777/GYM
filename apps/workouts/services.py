@@ -255,16 +255,8 @@ def session_plan(session: WorkoutSession) -> list[dict]:
     """
     if session.program_day is None:
         return []
-    from apps.assessments.services import muscles_to_avoid
-    from apps.programs.services import safe_exercises
+    from apps.programs.services import day_plan
 
-    items = session.program_day.exercises.select_related(
-        "exercise__primary_muscle", "scaled_alternative__primary_muscle"
-    ).prefetch_related(
-        "exercise__synergists",
-        "exercise__equipment",
-        "scaled_alternative__synergists",
-    )
     done = dict(
         session.sets.exclude(set_type=SetLog.SetType.WARM_UP)
         .order_by()
@@ -273,8 +265,7 @@ def session_plan(session: WorkoutSession) -> list[dict]:
     )
     return [
         {**line, "done": done.get(line["exercise"].pk, 0)}
-        for line in safe_exercises(items, set(muscles_to_avoid(session.member)))
-        if line["exercise"]
+        for line in day_plan(session.program_day, session.member)
     ]
 
 
@@ -427,13 +418,19 @@ def detect_plateau(member, exercise, weeks: int = 3) -> dict | None:
     """Tell when a lift has stalled: no higher estimated one-rep max for some weeks.
 
     Needs two workouts in that time and an earlier one to compare with. Returns None or
-    {"exercise", "best", "weeks", "swap"}, where swap is another exercise to try.
+    {"exercise", "best", "weeks", "swap"}, where swap is another exercise to try that
+    does not load an injured muscle.
     """
+    from apps.assessments.services import muscles_to_avoid
+    from apps.programs.services import loads
+
     days = _best_by_session(member, exercise).get(exercise.pk, {})
     best = _stalled(days, weeks)
     if best is None:
         return None
-    swap = exercise.alternatives().first()
+    avoid = muscles_to_avoid(member)
+    options = exercise.alternatives()
+    swap = next((option for option in options if not loads(option, avoid)), None)
     return {"exercise": exercise, "best": best, "weeks": weeks, "swap": swap}
 
 

@@ -275,7 +275,8 @@ class MembersModelTests(TestCase):
         enrollment = self.member.enrollments.create(program=self.make_program())
         card = summary()
         self.assertEqual((card["state"], card["day"].title), ("workout", "Full body A"))
-        self.assertEqual((len(card["exercises"]), card["more"]), (5, 1))
+        self.assertEqual((len(card["plan"]), card["more"]), (5, 1))
+        self.assertFalse(card["has_swaps"])
         self.assertEqual(card["total_sets"], 18)
         for offset, state in ((-1, "starts"), (1, "rest"), (14, "finished")):
             enrollment.start_date = self.today - timedelta(days=offset)
@@ -285,6 +286,18 @@ class MembersModelTests(TestCase):
         self.assertEqual(
             services.next_training_date(enrollment), self.today + timedelta(days=1)
         )
+        # An injury counts here too, just as it does in the workout itself.
+        enrollment.start_date = self.today
+        enrollment.save()
+        muscle = card["plan"][0]["exercise"].primary_muscle
+        injury = self.member.injuries.create(muscle_group=muscle, pain_level=5)
+        card = summary()
+        self.assertEqual((card["plan"], card["more"], card["total_sets"]), ([], 0, 0))
+        self.client.force_login(self.member.user)
+        page = self.client.get("/members/")
+        self.assertContains(page, "Every exercise today loads your injury")
+        self.assertNotContains(page, "Start this workout")
+        injury.resolve()
         session = self.member.workout_sessions.create(title="Legs")
         self.assertEqual(summary()["state"], "running")
         session.finish()

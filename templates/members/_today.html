@@ -8,11 +8,15 @@
   <p class="gf-today-title">{{ workout.session.title }}</p>
   <p class="gf-muted"><span class="gf-chip is-ok">Done</span> {{ workout.session.duration_minutes }} minutes{% if workout.volume %}, {{ workout.volume|floatformat:"0g" }} kg lifted{% endif %}.</p>
   <div class="gf-actions"><a class="btn btn-outline-light" href="{% url 'workouts:summary' workout.session.pk %}">See the summary</a></div>
+  {% elif workout.state == "workout" and not workout.plan %}
+  <p class="gf-today-title">{{ workout.day.title }}</p>
+  <p class="gf-muted">Every exercise today loads your injury, so rest or ask your trainer for another plan.</p>
+  <div class="gf-actions"><a class="btn btn-outline-light" href="{% url 'assessments:list' %}">See your injuries</a></div>
   {% elif workout.state == "workout" %}
   <p class="gf-today-title">{{ workout.day.title }}</p>
   <p class="gf-muted">Week {{ workout.enrollment.current_week }} of {{ workout.program.duration_weeks }} · {{ workout.total_sets }} sets · about {{ workout.program.minutes_per_session }} minutes</p>
   <ul class="gf-list">
-    {% for item in workout.exercises %}<li><span>{{ item.exercise }}</span><span class="gf-muted">{{ item.sets }} x {{ item.reps }}</span></li>{% endfor %}
+    {% for line in workout.plan %}<li><span>{{ line.exercise }}{% if line.replaces %}<br><small class="gf-muted">Instead of {{ line.replaces }}, because of your injury</small>{% endif %}</span><span class="gf-muted">{{ line.item.sets }} x {{ line.item.reps }}</span></li>{% endfor %}
     {% if workout.more %}<li class="gf-muted">and {{ workout.more }} more</li>{% endif %}
   </ul>
   <div class="gf-actions">

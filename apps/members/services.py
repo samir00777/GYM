@@ -148,7 +148,7 @@ def membership_summary(member: MemberProfile) -> dict:
 
 def workout_summary(member: MemberProfile) -> dict:
     """Today's training. state: running, done, workout, rest, starts, finished, none."""
-    from apps.programs.models import ProgramExercise
+    from apps.programs.services import day_plan
 
     now, today = timezone.now(), timezone.localdate()
     sessions = member.workout_sessions
@@ -178,13 +178,14 @@ def workout_summary(member: MemberProfile) -> dict:
             "next_day": next_training_date(enrollment),
             **summary,
         }
-    exercises = list(ProgramExercise.objects.filter(day=day).select_related("exercise"))
+    plan = day_plan(day, member)
     return {
         "state": "workout",
         "day": day,
-        "exercises": exercises[:5],
-        "more": max(0, len(exercises) - 5),
-        "total_sets": sum(item.sets for item in exercises),
+        "plan": plan[:5],
+        "more": max(0, len(plan) - 5),
+        "total_sets": sum(line["item"].sets for line in plan),
+        "has_swaps": any(line["replaces"] for line in plan),
         **summary,
     }
 

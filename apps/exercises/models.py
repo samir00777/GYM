@@ -3,6 +3,7 @@ from urllib.parse import quote_plus
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Case, When
 from django.urls import reverse
 
 from apps.core.models import TimeStampedModel
@@ -99,11 +100,17 @@ class Exercise(TimeStampedModel):
         return reverse("exercises:detail", args=[self.slug])
 
     def alternatives(self):
-        """Library exercises for the same main muscle."""
+        """Library exercises for the same main muscle, the most similar moves first."""
         return (
             Exercise.objects.filter(primary_muscle=self.primary_muscle, is_custom=False)
             .exclude(pk=self.pk)
-            .select_related("primary_muscle")[:4]
+            .annotate(
+                same_joints=Case(When(mechanics=self.mechanics, then=0), default=1),
+                same_force=Case(When(force=self.force, then=0), default=1),
+            )
+            .order_by("same_joints", "same_force", "name")
+            .select_related("primary_muscle")
+            .prefetch_related("synergists", "equipment")[:4]
         )
 
     def embed_url(self):
