@@ -160,3 +160,5 @@ and colours that fit together. This is not Phase 1.
 - Branches without their own photo say "Example photo" on the page.
 - The colours of the site did not change: dark photos and lime lights that fit them were chosen. The
   new palette of the plan still belongs to Phase 2.
+- Class timetable: times on the left and days on top, so the same time stands in the same row on every
+  day. The day names stay in view while scrolling. Phones show a list and a row of days to jump to.

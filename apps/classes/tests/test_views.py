@@ -71,6 +71,22 @@ class ClassesViewTests(TestCase):
         self.assertTemplateNotUsed(response, "base.html")
         self.assertContains(response, "No classes match")
 
+    def test_same_time_stands_in_the_same_row_on_every_day(self):
+        monday = timezone.localtime() + timedelta(days=14)
+        monday = monday.replace(hour=7, minute=0, second=0, microsecond=0)
+        monday -= timedelta(days=monday.weekday())
+        late = ClassSession.objects.get(pk=self.session().pk)
+        for days, hour in ((0, 7), (0, 18), (2, 18), (4, 7)):
+            starts_at = (monday + timedelta(days=days)).replace(hour=hour)
+            late.pk, late.starts_at = None, starts_at
+            late.ends_at = starts_at + timedelta(minutes=45)
+            late.save(force_insert=True)
+        page = self.client.get(self.url("schedule"), {"week": monday.date()})
+        self.assertEqual([time.hour for time in page.context["times"]], [7, 18])
+        rows = [[slot["row"] for slot in day["slots"]] for day in page.context["days"]]
+        self.assertEqual(rows, [[2, 3], [], [3], [], [2], [], []])
+        self.assertContains(page, "45 min")
+
     def test_schedule_for_each_role(self):
         give_membership(self.member)
         session = self.session(capacity=1)

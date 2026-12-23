@@ -56,6 +56,10 @@ def sessions_run_by(user):
     return sessions.none()
 
 
+def start_time(session):
+    return timezone.localtime(session.starts_at).time()
+
+
 class ClassScheduleView(HTMXTemplateMixin, ListView):
     """Public week timetable of one branch."""
 
@@ -111,20 +115,28 @@ class ClassScheduleView(HTMXTemplateMixin, ListView):
             )
         first = timezone.localdate(self.week[0])
         days = [
-            {"date": first + timedelta(days=offset), "sessions": []}
-            for offset in range(7)
+            {"date": first + timedelta(days=offset), "slots": []} for offset in range(7)
         ]
+        # The same start time stands in the same row on every day. Row 1 holds the day names.
+        times = sorted({start_time(session) for session in context["sessions"]})
+        rows = {time: row for row, time in enumerate(times, start=2)}
         for session in context["sessions"]:
             session.free = max(0, session.capacity - session.taken)
-            session.percent = min(100, round(session.taken * 100 / session.capacity))
+            session.minutes = round(
+                (session.ends_at - session.starts_at).total_seconds() / 60
+            )
             session.is_booked = session.pk in booked
             session.is_waiting = session.pk in waiting
             session.has_roster = session.pk in runs
             session.is_past = session.starts_at <= now
             day = timezone.localdate(session.starts_at)
-            days[(day - first).days]["sessions"].append(session)
+            row, slots = rows[start_time(session)], days[(day - first).days]["slots"]
+            if not slots or slots[-1]["row"] != row:
+                slots.append({"row": row, "sessions": []})
+            slots[-1]["sessions"].append(session)
         context.update(
             days=days,
+            times=times,
             today=timezone.localdate(),
             filter_form=self.filter_form,
             previous=(first - timedelta(days=7)).isoformat(),
