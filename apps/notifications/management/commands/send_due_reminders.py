@@ -2,7 +2,12 @@ import logging
 
 from django.core.management.base import BaseCommand, CommandError
 
-from apps.notifications.services import schedule_birthday_wishes, send_due_reminders
+from apps.notifications.services import (
+    forget_old_deliveries,
+    schedule_birthday_wishes,
+    send_due_reminders,
+    send_waiting,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +25,7 @@ def send_session_reminders():
 
 
 class Command(BaseCommand):
-    help = "Send every reminder that is due. Run it every 5 minutes."
+    help = "Send reminders that are due and messages that wait. Run it every 5 minutes."
 
     def handle(self, *args, **options):
         failed = []
@@ -29,6 +34,7 @@ class Command(BaseCommand):
             schedule_birthday_wishes,
             send_tour_reminders,
             send_session_reminders,
+            forget_old_deliveries,
         ):
             try:
                 job()
@@ -36,6 +42,10 @@ class Command(BaseCommand):
                 logger.exception("%s failed", job.__name__)
                 failed.append(job.__name__)
         sent = send_due_reminders()
-        self.stdout.write(f"Sent {sent} reminder{'' if sent == 1 else 's'}.")
+        waiting = send_waiting()
+        self.stdout.write(
+            f"Sent {sent} reminder{'' if sent == 1 else 's'}. "
+            f"Sent {waiting} message{'' if waiting == 1 else 's'} that had to wait."
+        )
         if failed:
             raise CommandError(f"Did not finish: {', '.join(failed)}. See the log.")

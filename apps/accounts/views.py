@@ -14,7 +14,7 @@ from django.views.generic import CreateView, RedirectView, UpdateView, View
 
 from apps.core.mixins import RateLimitMixin
 
-from .forms import LoginForm, ProfileForm, SignUpForm
+from .forms import GainzPasswordResetForm, LoginForm, ProfileForm, SignUpForm
 from .models import EmailVerificationToken, User
 from .services import send_verification_email
 
@@ -87,6 +87,7 @@ class AdminLoginView(View):
 
 class GainzPasswordResetView(RateLimitMixin, PasswordResetView):
     rate_scope, rate_limit = "password-reset", 10
+    form_class = GainzPasswordResetForm
 
 
 class VerifyEmailView(View):

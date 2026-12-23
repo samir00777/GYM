@@ -7,8 +7,11 @@ from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.generic import ListView, TemplateView, UpdateView, View
 
+from apps.core.mixins import RoleRequiredMixin
+
+from . import services
 from .forms import NotificationPreferenceForm
-from .models import Notification, NotificationPreference
+from .models import Delivery, Notification, NotificationPreference
 
 
 class NotificationListView(LoginRequiredMixin, ListView):
@@ -84,3 +87,32 @@ class PreferenceUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
 
     def get_object(self, queryset=None):
         return NotificationPreference.objects.get_or_create(user=self.request.user)[0]
+
+
+class DeliveryListView(RoleRequiredMixin, ListView):
+    """Messages that never left, with a button for another try."""
+
+    allowed_roles = ("BRANCH_MANAGER", "ADMIN")
+    template_name = "notifications/deliveries.html"
+    context_object_name = "deliveries"
+    paginate_by = 20
+
+    def get_queryset(self):
+        return services.failed_deliveries(self.request.user).select_related("user")
+
+    def post(self, request):
+        pk = request.POST.get("pk", "")
+        delivery = get_object_or_404(
+            self.get_queryset(), pk=pk if pk.isdecimal() else 0
+        )
+        if request.POST.get("action") == "close":
+            delivery.status = Delivery.Status.SKIPPED
+            delivery.save(update_fields=["status", "updated_at"])
+            messages.info(request, "The message was put aside. It will not be sent.")
+        elif services.send_again(delivery):
+            messages.success(request, f"The message to {delivery.address} was sent.")
+        else:
+            messages.warning(
+                request, "It did not work yet. The site tries again by itself."
+            )
+        return redirect("notifications:deliveries")

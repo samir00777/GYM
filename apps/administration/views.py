@@ -100,6 +100,7 @@ class AdminDashboardView(StaffRequiredMixin, BranchChoiceMixin, TemplateView):
             page_obj=page,
             at_risk=[services.risk_row(member) for member in page],
             announcements=services.live_announcements(self.request.user),
+            todo=services.dashboard_tasks(self.request.user),
             **self.branch_context(),
             **kwargs,
         )

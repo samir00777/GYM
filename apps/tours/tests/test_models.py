@@ -110,7 +110,8 @@ class ToursModelTests(TestCase):
         lead = Enquiry.objects.create(name="A", phone="9876543210", branch=self.branch)
         booking = make_booking(make_slot(self.branch, hours=-1), enquiry=lead)
         guide = make_user("FRONT_DESK", home_branch=self.branch)
-        services.set_status(booking, "COMPLETED", guide, "https://gym.example")
+        with self.captureOnCommitCallbacks(execute=True):
+            services.set_status(booking, "COMPLETED", guide, "https://gym.example")
         lead.refresh_from_db()
         self.assertEqual(lead.status, "CONTACTED")
         call = lead.follow_ups.get()
@@ -122,7 +123,8 @@ class ToursModelTests(TestCase):
             ),
         )
         self.assertIn("/feedback/", mail.outbox[0].body)
-        services.set_status(booking, "COMPLETED", guide, "https://gym.example")
+        with self.captureOnCommitCallbacks(execute=True):
+            services.set_status(booking, "COMPLETED", guide, "https://gym.example")
         self.assertEqual((lead.follow_ups.count(), len(mail.outbox)), (1, 1))
 
     # Reminders
@@ -138,12 +140,13 @@ class ToursModelTests(TestCase):
                 starts_at=timezone.now() + timedelta(**delta)
             )
 
-        starts_in(hours=23)
-        self.assertEqual(services.send_tour_reminders(), 1)
-        self.assertEqual(services.send_tour_reminders(), 0)
-        starts_in(hours=1)
-        self.assertEqual(services.send_tour_reminders(), 1)
-        self.assertEqual(services.send_tour_reminders(), 0)
+        with self.captureOnCommitCallbacks(execute=True):
+            starts_in(hours=23)
+            self.assertEqual(services.send_tour_reminders(), 1)
+            self.assertEqual(services.send_tour_reminders(), 0)
+            starts_in(hours=1)
+            self.assertEqual(services.send_tour_reminders(), 1)
+            self.assertEqual(services.send_tour_reminders(), 0)
         self.assertEqual(len(mail.outbox), 2)
         self.assertIn(
             f"https://gym.example/tours/booking/{booking.reference_code}/",

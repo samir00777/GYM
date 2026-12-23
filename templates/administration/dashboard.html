@@ -14,6 +14,14 @@
   <div class="gf-card gf-pad gf-static mb-3"><strong>{{ announcement.title }}</strong><div class="gf-muted">{{ announcement.body|linebreaksbr }}</div></div>
   {% endfor %}
 
+  {% if todo %}
+  <section class="gf-card gf-pad gf-static mb-4" aria-labelledby="todo"><h2 id="todo" class="h3">Needs you now</h2>
+    <ul class="gf-list">
+      {% for item in todo %}<li><span>{% if item.is_late %}<span class="gf-chip is-warn">{{ item.text }}</span>{% else %}{{ item.text }}{% endif %}</span><a href="{{ item.url }}">{{ item.action }}</a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   <div class="gf-numbers mb-5">
     <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-lime-text)">{% icon "users" %}<strong>{{ kpis.active_members }}</strong><span>Active members</span></div>
     <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-accent)">{% icon "scan" %}<strong>{{ kpis.checkins_today }}</strong><span>Check-ins today</span></div>

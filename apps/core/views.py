@@ -5,10 +5,16 @@ from pathlib import PurePosixPath
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db import connection
+from django.db import connection, transaction
 from django.db.models import Count, Q
-from django.http import FileResponse, Http404, HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.http import (
+    FileResponse,
+    Http404,
+    HttpResponse,
+    HttpResponseBadRequest,
+    JsonResponse,
+)
+from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -16,16 +22,19 @@ from django.views.decorators.cache import never_cache
 from django.views.generic import DetailView, FormView, ListView, TemplateView, View
 
 from .forms import ContactForm
-from .mixins import HTMXTemplateMixin, RateLimitMixin
+from .mixins import HTMXTemplateMixin, RateLimitMixin, StaffRequiredMixin
 from .models import (
     FAQ,
     Branch,
     CareerOpening,
+    ContactMessage,
     SiteSetting,
     Testimonial,
+    new_contact_reference,
     private_storage,
 )
 from .photo_credits import PHOTOS
+from .services import notify_contact_message, visible_contact_messages
 
 WORKER_FILES = [
     "css/tokens.css",
@@ -216,19 +225,71 @@ class ContactView(RateLimitMixin, FormView):
     success_url = reverse_lazy("core:contact")
 
     def get_initial(self):
-        if self.request.GET.get("topic") == "franchise":
-            return {
-                "message": "I would like to know more about opening a franchise in "
-            }
-        return {}
+        """/contact/?topic=franchise&branch=3 opens the form with both chosen."""
+        topic = self.request.GET.get("topic", "").upper()
+        branch = self.request.GET.get("branch", "")
+        initial = {"branch": branch if branch.isdecimal() else None}
+        if topic in ContactMessage.Topic.values:
+            initial["topic"] = topic
+        if topic == "FRANCHISE":
+            initial["message"] = (
+                "I would like to know more about opening a franchise in "
+            )
+        return initial
 
     def form_valid(self, form):
+        # A bot also gets a number, so it does not learn that it was found out.
+        reference = new_contact_reference()
         if not form.cleaned_data["website"]:
-            form.save()
-        messages.success(
-            self.request, "Thank you. We will reply within one working day."
-        )
+            with transaction.atomic():
+                message = form.save()
+                notify_contact_message(message)
+            reference = message.reference
+        self.request.session["contact_reference"] = reference
         return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        sent = ""
+        if self.request.method == "GET" and "contact_reference" in self.request.session:
+            sent = self.request.session.pop("contact_reference")
+        return super().get_context_data(sent=sent, **kwargs)
+
+
+class ContactInboxView(StaffRequiredMixin, ListView):
+    """Messages from the contact page: take one over, then mark it as answered."""
+
+    template_name = "core/contact_inbox.html"
+    context_object_name = "contact_messages"
+    paginate_by = 12
+
+    def get_queryset(self):
+        done = self.request.GET.get("show") == "answered"
+        found = visible_contact_messages(self.request.user).filter(is_resolved=done)
+        return found.order_by("-created_at" if done else "created_at")
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(show=self.request.GET.get("show", ""), **kwargs)
+
+    def post(self, request):
+        pk = request.POST.get("pk", "")
+        message = get_object_or_404(
+            visible_contact_messages(request.user), pk=pk if pk.isdecimal() else 0
+        )
+        action = request.POST.get("action")
+        if action == "take":
+            message.assigned_to = request.user
+            messages.success(request, f"You answer {message.name}.")
+        elif action == "answered":
+            message.is_resolved, message.answered_at = True, timezone.now()
+            message.assigned_to = message.assigned_to or request.user
+            messages.success(request, f"{message.name} is marked as answered.")
+        elif action == "open":
+            message.is_resolved, message.answered_at = False, None
+            messages.info(request, f"The message of {message.name} is open again.")
+        else:
+            return HttpResponseBadRequest("Unknown action.")
+        message.save()
+        return redirect("core:contact_inbox")
 
 
 class FAQView(ListView):

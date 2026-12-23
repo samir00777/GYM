@@ -13,6 +13,7 @@ urlpatterns = [
         "branches/<slug:slug>/", views.BranchDetailView.as_view(), name="branch_detail"
     ),
     path("contact/", views.ContactView.as_view(), name="contact"),
+    path("staff/messages/", views.ContactInboxView.as_view(), name="contact_inbox"),
     path("faq/", views.FAQView.as_view(), name="faq"),
     path("careers/", views.CareersView.as_view(), name="careers"),
     path("stories/", views.StoriesView.as_view(), name="stories"),

@@ -108,23 +108,40 @@ class CoreViewTests(TestCase):
             "name": "Asha",
             "email": "a@example.com",
             "phone": "98765 43210",
+            "topic": "PAYMENT",
             "message": "Hi",
             "opened": form_stamp(10),
         }
         self.assertContains(self.client.post(url, {**data, "phone": "123"}), "10-digit")
         self.assertContains(self.client.post(url, {}), "This field is required.")
-        self.assertRedirects(self.client.post(url, data), url)
-        self.assertEqual(ContactMessage.objects.get().phone, "9876543210")
+        page = self.client.post(url, data, follow=True)
+        message = ContactMessage.objects.get()
+        self.assertEqual((message.phone, message.topic), ("9876543210", "PAYMENT"))
+        self.assertRegex(message.reference, "^MSG-[0-9A-F]{6}$")
+        self.assertContains(page, message.reference)
+        self.assertNotContains(self.client.get(url), message.reference)
+
+    def test_contact_link_chooses_topic_and_branch(self):
+        branch = make_branch()
+        url = reverse("core:contact")
+        form = self.client.get(url, {"topic": "franchise", "branch": branch.pk})
+        self.assertContains(form, "opening a franchise in")
+        self.assertContains(form, '<option value="FRANCHISE" selected>')
+        self.assertContains(form, f'<option value="{branch.pk}" selected>')
+        for wrong in ({"topic": "x", "branch": "x"}, {"branch": "999"}):
+            self.assertEqual(self.client.get(url, wrong).status_code, 200)
 
     def test_contact_honeypot_drops_spam(self):
         data = {
             "name": "Bot",
             "email": "b@example.com",
+            "topic": "OTHER",
             "message": "Buy",
             "website": "spam",
             "opened": form_stamp(10),
         }
-        self.client.post(reverse("core:contact"), data)
+        page = self.client.post(reverse("core:contact"), data, follow=True)
+        self.assertContains(page, "MSG-")
         self.assertFalse(ContactMessage.objects.exists())
 
     def test_app_files(self):

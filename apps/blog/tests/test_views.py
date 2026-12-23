@@ -161,9 +161,9 @@ class BlogViewTests(TestCase):
     def test_newsletter_double_opt_in_and_out(self):
         page = reverse("blog:newsletter")
         self.assertContains(self.client.get(page), "Send me the link")
-        self.assertRedirects(
-            self.client.post(page, {"email": "Asha@Example.com"}), reverse("blog:list")
-        )
+        with self.captureOnCommitCallbacks(execute=True):
+            answer = self.client.post(page, {"email": "Asha@Example.com"})
+        self.assertRedirects(answer, reverse("blog:list"))
         subscriber = NewsletterSubscriber.objects.get(email="asha@example.com")
         self.assertFalse(subscriber.is_confirmed)
         link = reverse("blog:newsletter_confirm", args=[subscriber.token])

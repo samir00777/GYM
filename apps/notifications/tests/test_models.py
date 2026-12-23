@@ -10,7 +10,12 @@ from django.utils import timezone
 
 from apps.core.testing import make_user
 from apps.notifications.channels import BaseChannel, SMSChannel, WhatsAppChannel
-from apps.notifications.models import Notification, NotificationPreference, Reminder
+from apps.notifications.models import (
+    Delivery,
+    Notification,
+    NotificationPreference,
+    Reminder,
+)
 from apps.notifications.services import (
     dispatch_to_channels,
     notify,
@@ -121,14 +126,14 @@ class NotificationsModelTests(TestCase):
             override_settings(SMS_BACKEND="twilio"),
             self.assertRaisesMessage(ImproperlyConfigured, "SMS_BACKEND"),
         ):
-            SMSChannel().send(self.user, "Hi", "")
+            SMSChannel().send(Delivery(address="9876543210", body="Hi"))
         with (
             override_settings(WHATSAPP_BACKEND=""),
             self.assertRaisesMessage(ImproperlyConfigured, "WHATSAPP_BACKEND"),
         ):
-            WhatsAppChannel().send(self.user, "Hi", "")
+            WhatsAppChannel().send(Delivery(address="9876543210", body="Hi"))
         with self.assertRaises(NotImplementedError):
-            BaseChannel().send(self.user, "Hi", "")
+            BaseChannel().send(Delivery())
 
     def test_same_dedupe_key_moves_a_waiting_reminder(self):
         first = self.remind(60, dedupe_key="class:1")

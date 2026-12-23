@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Failed messages · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Failed messages" text="Emails and texts that did not leave after five tries. Fix the cause, then send them again." %}
+  {% include "administration/_tabs.html" %}
+  {% if deliveries %}
+  <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Failed messages"><table class="gf-table">
+    <thead><tr><th scope="col">When</th><th scope="col">To</th><th scope="col">What</th><th scope="col">Why it failed</th><th scope="col">Next step</th></tr></thead>
+    <tbody>
+      {% for delivery in deliveries %}
+      <tr>
+        <td class="when">{{ delivery.created_at|date:"j M Y H:i" }}</td>
+        <td>{% if delivery.user %}{{ delivery.user }}<br>{% endif %}<small class="gf-muted">{{ delivery.address }}</small></td>
+        <td>{{ delivery.subject }}<br><small class="gf-muted">{{ delivery.get_channel_display }}</small></td>
+        <td>{{ delivery.error }}</td>
+        <td>
+          <form class="gf-actions mt-0" method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ delivery.pk }}">
+            <button class="btn btn-sm btn-primary" aria-label="Send again: {{ delivery.subject }} to {{ delivery.address }}">Send again</button>
+            <button class="btn btn-sm btn-outline-light" name="action" value="close" aria-label="Put aside: {{ delivery.subject }} to {{ delivery.address }}">Put aside</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% include "components/pagination.html" %}
+  {% else %}
+  {% include "components/empty_state.html" with text="Every message left. Nothing to do here." symbol="message" %}
+  {% endif %}
+</div>
+{% endblock %}

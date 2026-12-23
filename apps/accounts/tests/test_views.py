@@ -26,7 +26,9 @@ NEW_USER = {
 class AccountsViewTests(TestCase):
     def test_sign_up_verify_and_log_in(self):
         self.assertEqual(self.client.get(SIGNUP).status_code, 200)
-        self.assertContains(self.client.post(SIGNUP, NEW_USER), "asha@example.com")
+        with self.captureOnCommitCallbacks(execute=True):
+            page = self.client.post(SIGNUP, NEW_USER)
+        self.assertContains(page, "asha@example.com")
         user = User.objects.get()
         self.assertEqual((user.first_name, user.last_name), ("Asha", "Rao Patil"))
         self.assertEqual((user.role, user.phone), ("MEMBER", "9876543210"))
@@ -153,8 +155,9 @@ class AccountsViewTests(TestCase):
 
     def test_owner_gets_one_warning_after_twenty_wrong_tries(self):
         user = make_user()
-        for number in range(22):
-            self.log_in(user.email, "wrong", minutes=number * 16)
+        with self.captureOnCommitCallbacks(execute=True):
+            for number in range(22):
+                self.log_in(user.email, "wrong", minutes=number * 16)
         self.assertEqual([letter.to for letter in mail.outbox], [[user.email]])
         self.assertIn("20 times", mail.outbox[0].body)
 
@@ -221,7 +224,8 @@ class AccountsViewTests(TestCase):
             self.assertEqual(
                 self.client.get(reverse(f"accounts:{name}")).status_code, 200
             )
-        self.client.post(reverse("accounts:password_reset"), {"email": user.email})
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("accounts:password_reset"), {"email": user.email})
         link = re.search(r"http://testserver(/\S+)", mail.outbox[0].body)[1]
         response = self.client.get(link, follow=True)
         self.assertContains(response, "Choose a new password")

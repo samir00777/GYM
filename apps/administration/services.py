@@ -93,6 +93,46 @@ def _within(queryset: QuerySet, scope: Scope, field: str = "branch") -> QuerySet
     return queryset if scope is None else queryset.filter(**{f"{field}__in": scope})
 
 
+def dashboard_tasks(user) -> list[dict]:
+    """What waits for this person: text, address and the words of the link."""
+    from django.urls import reverse
+
+    from apps.core.services import visible_contact_messages
+    from apps.notifications.services import failed_deliveries
+
+    tasks = []
+    waiting = list(visible_contact_messages(user).filter(is_resolved=False))
+    if waiting:
+        late = sum(message.is_late for message in waiting)
+        text = _count(len(waiting), "contact message") + " to answer"
+        tasks.append(
+            {
+                "text": (
+                    f"{text}, {late} for more than 8 working hours" if late else text
+                ),
+                "is_late": bool(late),
+                "url": reverse("core:contact_inbox"),
+                "action": "Open the messages",
+            }
+        )
+    failed = failed_deliveries(user).count()
+    if failed:
+        tasks.append(
+            {
+                "text": _count(failed, "email or text", "emails or texts")
+                + " could not be sent",
+                "is_late": True,
+                "url": reverse("notifications:deliveries"),
+                "action": "See why",
+            }
+        )
+    return tasks
+
+
+def _count(number: int, one: str, many: str = "") -> str:
+    return f"{number} {one if number == 1 else many or one + 's'}"
+
+
 def day_range(start: date, end: date) -> tuple[datetime, datetime]:
     """Aware datetimes from the start of the first day to the end of the last."""
     return (

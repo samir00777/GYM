@@ -11,7 +11,12 @@ from django.utils import timezone
 
 from apps.core.testing import make_member, make_trainer, make_user
 from apps.notifications.channels import absolute_link
-from apps.notifications.models import Notification, NotificationPreference, Reminder
+from apps.notifications.models import (
+    Delivery,
+    Notification,
+    NotificationPreference,
+    Reminder,
+)
 from apps.notifications.services import schedule_reminder, send_due_reminders
 from apps.tours.tests.test_models import make_booking, make_slot
 from apps.training.models import PTSession
@@ -36,7 +41,7 @@ class ReminderCommandTests(TestCase):
         PTSession.objects.filter(pk=session.pk).update(
             starts_at=soon, ends_at=soon + timedelta(hours=1)
         )
-        mail.outbox.clear()
+        Delivery.objects.all().delete()  # What the bookings themselves sent.
         for _ in range(2):
             self.run_command()
             self.assertEqual([m.to for m in mail.outbox], [[booking.email]])

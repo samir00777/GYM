@@ -173,13 +173,13 @@ After an update run `python manage.py migrate` once. It also makes the table for
 | Part | What | State |
 | --- | --- | --- |
 | 1 | Visitor addresses, limits, login protection, log, shared cache, versioned files, start-up checks | Done |
-| 2 | Outbox: no message gets lost silently | Open |
+| 2 | Outbox: no message gets lost silently. Inbox for contact messages | Done |
 | 3 | Payments with webhook and reconciliation | Open |
 | 4 | Refunds and credit notes | Open |
 | 5 | Tax registration for each state, invoices | Open |
 | 6 | Kiosk as its own device, changing QR code | Open |
 | 7 | Two-step login, invitations, login by code, log out everywhere | Open |
-| 8 | Legal pages, consent, inbox for contact messages | Open |
+| 8 | Legal pages, consent | Open |
 
 ### Part 1: closed B1, B2, B10, B18, N2
 
@@ -199,3 +199,21 @@ Decided on my own:
   the button once more. No detail is lost.
 - Tests changed on purpose: the forms in the tests now carry the time stamp of the page, the login test
   follows the new waiting times, and the trial task in the browser waits 3 seconds.
+
+### Part 2: closed B8, B9
+
+- **B9:** every email, SMS and WhatsApp message is first saved in the outbox (`Delivery`) and leaves right after
+  the commit. If the mail server refuses it, `send_due_reminders` tries again after 1, 5, 30 and 120 minutes. After
+  that it is marked as failed. The dashboard of managers and admins shows it, with "Send again" and "Put aside".
+- **B8:** a contact message notifies the front desk and manager of the chosen branch at once. Admins get messages
+  without a branch, and all complaints and franchise questions. The staff answer in `/staff/messages/`. A message
+  turns amber after 8 working hours. The visitor sees a reference number.
+
+Decided on my own:
+
+- The text of a message is deleted as soon as it is sent, because it can hold login links and codes. Finished
+  entries are deleted after 90 days.
+- Working hours are Monday to Saturday, 9 am to 6 pm.
+- A mail server that hangs holds up a page for 10 seconds at most (`EMAIL_TIMEOUT`).
+- Tests changed on purpose: emails leave after the commit, so the tests now wait for the commit. Channels get a
+  `Delivery` instead of single texts.

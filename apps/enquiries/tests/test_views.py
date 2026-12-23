@@ -130,10 +130,12 @@ class EnquiriesViewTests(TestCase):
     def test_trial_pass_request(self):
         data = {**self.data, "valid_on": timezone.localdate()}
         self.assertContains(self.client.get(self.url("trial")), "Free trial pass")
-        response = self.client.post(self.url("trial"), data, follow=True)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(self.url("trial"), data, follow=True)
         trial = TrialPass.objects.get()
         self.assertContains(response, trial.code)
-        self.assertEqual(len(mail.outbox), 1)
+        letters = [m for m in mail.outbox if m.to == ["asha@example.com"]]
+        self.assertEqual(len(letters), 1)
         response = self.client.post(self.url("trial"), data)
         self.assertContains(response, "already has a trial pass")
 

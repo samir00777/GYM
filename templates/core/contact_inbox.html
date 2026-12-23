@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Messages · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Messages" text="What people wrote on the contact page. We promise an answer within one working day." %}
+  {% include "administration/_tabs.html" %}
+  <nav class="gf-chips mb-4" aria-label="Which messages">
+    <a class="gf-chip{% if show != 'answered' %} is-hot{% endif %}" href="{% url 'core:contact_inbox' %}"{% if show != "answered" %} aria-current="true"{% endif %}>Open</a>
+    <a class="gf-chip{% if show == 'answered' %} is-hot{% endif %}" href="{% url 'core:contact_inbox' %}?show=answered"{% if show == "answered" %} aria-current="true"{% endif %}>Answered</a>
+  </nav>
+  {% if contact_messages %}
+  <div class="gf-grid">
+    {% for message in contact_messages %}
+    <article class="gf-card gf-pad gf-static" id="{{ message.reference|default:message.pk }}">
+      <h2 class="h3">{{ message.name }}</h2>
+      <p class="gf-muted mb-2">{{ message.created_at|date:"j M Y, H:i" }}{% if message.reference %} · {{ message.reference }}{% endif %}</p>
+      <div class="gf-chips mb-3">
+        <span class="gf-chip">{{ message.get_topic_display }}</span>
+        <span class="gf-chip">{{ message.branch|default:"All branches" }}</span>
+        {% if message.is_late %}<span class="gf-chip is-warn">Waits for more than 8 working hours</span>{% endif %}
+        {% if message.is_resolved %}<span class="gf-chip is-ok">Answered{% if message.answered_at %} on {{ message.answered_at|date:"j M" }}{% endif %}</span>{% endif %}
+      </div>
+      <p>{{ message.message|linebreaksbr }}</p>
+      <p class="gf-muted">{% if message.assigned_to %}{% if message.assigned_to == user %}You answer this one.{% else %}{{ message.assigned_to }} answers this one.{% endif %}{% else %}Nobody has taken this one yet.{% endif %}</p>
+      <div class="gf-actions">
+        <a class="btn btn-outline-light" href="mailto:{{ message.email }}?subject=Your%20message%20{{ message.reference|default:''|urlencode }}">Write an email</a>
+        {% if message.phone %}<a class="btn btn-outline-light" href="tel:+91{{ message.phone }}">Call</a>
+        <a class="btn btn-outline-light" href="{{ message.phone|whatsapp:'' }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+      </div>
+      <form class="gf-actions" method="post" action="{% url 'core:contact_inbox' %}">{% csrf_token %}<input type="hidden" name="pk" value="{{ message.pk }}">
+        {% if message.is_resolved %}<button class="btn btn-outline-light" name="action" value="open">Open it again</button>
+        {% else %}{% if message.assigned_to != user %}<button class="btn btn-outline-light" name="action" value="take">I take this one</button>{% endif %}
+        <button class="btn btn-primary" name="action" value="answered">Mark as answered</button>{% endif %}
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+  {% include "components/pagination.html" %}
+  {% elif show == "answered" %}
+  {% include "components/empty_state.html" with text="Nothing is answered yet." symbol="message" %}
+  {% else %}
+  {% include "components/empty_state.html" with text="No open messages. New ones show up here and in your notifications." symbol="message" %}
+  {% endif %}
+</div>
+{% endblock %}

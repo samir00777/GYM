@@ -43,6 +43,7 @@ def record_login_failure(email: str, address: str) -> None:
                 "login_warning",
                 {"user": owner, "tries": tries},
                 owner.email,
+                user=owner,
             )
 
 
@@ -59,7 +60,11 @@ def send_verification_email(user: User, request) -> str:
         reverse("accounts:verify_email", args=[token.token])
     )
     send_templated_email(
-        "Confirm your email", "verify_email", {"user": user, "link": link}, user.email
+        "Confirm your email",
+        "verify_email",
+        {"user": user, "link": link},
+        user.email,
+        user=user,
     )
     return link
 

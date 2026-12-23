@@ -57,9 +57,10 @@ class FAQAdmin(admin.ModelAdmin):
 
 @admin.register(ContactMessage)
 class ContactMessageAdmin(admin.ModelAdmin):
-    list_display = ("name", "email", "phone", "created_at", "is_resolved")
-    list_filter = ("is_resolved",)
-    search_fields = ("name", "email", "message")
+    list_display = ("reference", "name", "topic", "branch", "created_at", "is_resolved")
+    list_filter = ("is_resolved", "topic", "branch")
+    search_fields = ("reference", "name", "email", "message")
+    raw_id_fields = ("assigned_to",)
 
 
 @admin.register(CareerOpening)

@@ -1,13 +1,13 @@
-from datetime import date
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from ipaddress import ip_address, ip_network
 from urllib.parse import quote
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
 from django.template.loader import render_to_string
+from django.utils import timezone
 from django.utils.text import slugify
 
 IMAGE_TYPES = {"JPEG", "PNG", "WEBP"}
@@ -36,21 +36,49 @@ def delete_file_later(storage, name: str) -> None:
 
 
 def send_templated_email(
-    subject: str, template: str, context: dict, to: str, attachments=()
+    subject: str,
+    template: str,
+    context: dict,
+    to: str,
+    attachments=(),
+    *,
+    user=None,
+    branch=None,
 ):
-    """Send templates/emails/<template>.html with a plain-text copy (<template>.txt)."""
+    """Send templates/emails/<template>.html with a plain-text copy (<template>.txt).
+
+    The email leaves after the commit. When the mail server refuses it, it stays in the
+    outbox: the site tries again and shows it to the staff.
+    """
+    from apps.notifications.services import queue_message
+
     from .models import SiteSetting
 
     context = {"SITE_NAME": SiteSetting.load().gym_name, **context}
-    message = EmailMultiAlternatives(
-        subject, render_to_string(f"emails/{template}.txt", context), to=[to]
+    return queue_message(
+        "email",
+        to,
+        subject,
+        render_to_string(f"emails/{template}.txt", context),
+        html=render_to_string(f"emails/{template}.html", context),
+        user=user,
+        branch=branch,
+        template_key=template,
+        attachments=attachments,
     )
-    message.attach_alternative(
-        render_to_string(f"emails/{template}.html", context), "text/html"
-    )
-    for attachment in attachments:
-        message.attach(*attachment)
-    message.send(fail_silently=True)
+
+
+def working_hours(start: datetime, end: datetime) -> float:
+    """Hours between two moments, counting Monday to Saturday from 9 am to 6 pm."""
+    start, end = timezone.localtime(start), timezone.localtime(end)
+    total, day = timedelta(), start.date()
+    while day <= end.date():
+        if day.weekday() < 6:
+            opens = timezone.make_aware(datetime.combine(day, time(9)))
+            closes = timezone.make_aware(datetime.combine(day, time(18)))
+            total += max(min(end, closes) - max(start, opens), timedelta())
+        day += timedelta(days=1)
+    return total.total_seconds() / 3600
 
 
 def format_inr(value) -> str:

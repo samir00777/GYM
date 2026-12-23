@@ -1,4 +1,5 @@
 import os
+import secrets
 
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage
@@ -6,6 +7,8 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+
+from .utils import working_hours
 
 
 class PrivateStorage(FileSystemStorage):
@@ -158,11 +161,46 @@ class FAQ(TimeStampedModel):
         return self.question
 
 
+def new_contact_reference():
+    return "MSG-" + secrets.token_hex(3).upper()
+
+
 class ContactMessage(TimeStampedModel):
+    class Topic(models.TextChoices):
+        QUESTION = "QUESTION", "A question"
+        MEMBERSHIP = "MEMBERSHIP", "Membership and plans"
+        PAYMENT = "PAYMENT", "Payments and refunds"
+        COMPLAINT = "COMPLAINT", "A complaint"
+        FRANCHISE = "FRANCHISE", "Opening a franchise"
+        OTHER = "OTHER", "Something else"
+
+    ANSWER_HOURS = 8
+
     name = models.CharField(max_length=80)
     email = models.EmailField()
     phone = models.CharField(max_length=15, blank=True)
+    topic = models.CharField(
+        max_length=12, choices=Topic.choices, default=Topic.QUESTION
+    )
+    branch = models.ForeignKey(
+        Branch,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="contact_messages",
+    )
     message = models.TextField(max_length=2000)
+    reference = models.CharField(
+        max_length=12, unique=True, null=True, blank=True, editable=False
+    )
+    assigned_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="contact_messages",
+    )
+    answered_at = models.DateTimeField(null=True, blank=True)
     is_resolved = models.BooleanField(default=False)
 
     class Meta:
@@ -170,6 +208,17 @@ class ContactMessage(TimeStampedModel):
 
     def __str__(self):
         return f"{self.name} ({self.created_at:%d %b %Y})"
+
+    def save(self, *args, **kwargs):
+        if not self.reference and self._state.adding:
+            self.reference = new_contact_reference()
+        super().save(*args, **kwargs)
+
+    @property
+    def is_late(self):
+        """True when nobody answered within 8 working hours."""
+        waited = working_hours(self.created_at, timezone.now())
+        return not self.is_resolved and waited >= self.ANSWER_HOURS
 
 
 class CareerOpening(TimeStampedModel):

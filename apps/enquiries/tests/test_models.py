@@ -159,7 +159,9 @@ class EnquiriesModelTests(TestCase):
     # Trial passes
 
     def test_trial_sets_the_status_and_mails_the_code(self):
-        trial = self.trial(name="D'Arcy")
+        with self.captureOnCommitCallbacks(execute=True):
+            trial = self.trial(name="D'Arcy")
+        mail.outbox[:] = [m for m in mail.outbox if m.to == ["asha@example.com"]]
         self.assertEqual(trial.enquiry.status, "TRIAL")
         self.assertEqual(mail.outbox[0].to, ["asha@example.com"])
         self.assertIn(trial.code, mail.outbox[0].body)

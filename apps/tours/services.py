@@ -189,6 +189,7 @@ def complete_tour(booking: TourBooking, staff=None, base_url: str = "") -> None:
             "tour_feedback",
             {"booking": booking, "feedback_url": f"{base_url}{path}"},
             booking.email,
+            branch=booking.slot.branch,
         )
 
 
@@ -233,6 +234,7 @@ def send_tour_confirmation(booking: TourBooking, base_url: str = "") -> None:
         _tour_mail(booking, base_url),
         booking.email,
         attachments=[("tour.ics", build_ics(booking), "text/calendar")],
+        branch=booking.slot.branch,
     )
 
 
@@ -269,6 +271,7 @@ def send_tour_reminders(base_url: str = "") -> int:
                 "tour_reminder",
                 _tour_mail(booking, base_url),
                 booking.email,
+                branch=booking.slot.branch,
             )
             sent += 1
     return sent

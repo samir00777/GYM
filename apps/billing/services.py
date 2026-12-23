@@ -529,6 +529,7 @@ def _email_invoice(invoice: Invoice) -> None:
         attachments=[
             (invoice_filename(invoice), invoice_pdf(invoice), "application/pdf")
         ],
+        user=payment.member.user,
     )
 
 

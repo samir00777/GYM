@@ -88,10 +88,16 @@ class ContactForm(OpenedMixin, forms.ModelForm):
 
     class Meta:
         model = ContactMessage
-        fields = ["name", "email", "phone", "message"]
+        fields = ["topic", "branch", "name", "email", "phone", "message"]
+        labels = {"topic": "What is it about?"}
         widgets = {
             "phone": forms.TextInput(attrs={"type": "tel", "autocomplete": "tel"})
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["branch"].empty_label = "All branches"
+        self.fields["phone"].help_text = "If you prefer a call."
 
     def clean_phone(self):
         phone = self.cleaned_data["phone"]

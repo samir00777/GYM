@@ -241,6 +241,7 @@ EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_TIMEOUT = 10  # Seconds. A mail server that hangs must not hold up a page.
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="GainzFit <noreply@localhost>")
 
 # Start of the links in reminders, which are often sent without a web request

@@ -86,7 +86,9 @@ class ToursViewTests(TestCase):
         self.assertContains(self.client.get(page), "Your tour is booked")
         self.assertNotContains(self.client.get(page), "Your tour is booked")
         self.assertEqual(booking.enquiry.ip_address, "127.0.0.1")
-        self.assertIn(f"http://testserver{page}", mail.outbox[0].body)
+        (letter,) = [m for m in mail.outbox if m.to == [booking.email]]
+        self.assertIn(f"http://testserver{page}", letter.body)
+        self.assertEqual(letter.attachments[0][0], "tour.ics")
 
     def test_bad_bookings_save_nothing(self):
         slot, other = make_slot(self.branch), make_slot(self.branch, hours=60)

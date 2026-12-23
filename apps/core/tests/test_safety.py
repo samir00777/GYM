@@ -197,7 +197,8 @@ class LogTests(TestCase):
 class VersionedFileTests(TestCase):
     def test_b10_a_changed_design_file_gets_a_new_name(self):
         """All links in the design files lead to a real file. The live site uses the same
-        storage, which also compresses the files. That part is slow and left out here."""
+        storage, which also compresses the files. That part is slow and left out here.
+        """
         backend = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
         with (
             tempfile.TemporaryDirectory() as folder,

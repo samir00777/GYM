@@ -1,7 +1,12 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.forms import (
+    AuthenticationForm,
+    PasswordResetForm,
+    UserCreationForm,
+)
 from django.core.exceptions import ValidationError
+from django.template.loader import render_to_string
 from django.utils import timezone
 
 from apps.core.ratelimit import wait_text
@@ -165,3 +170,28 @@ class ProfileForm(forms.ModelForm):
             # The link to a photo somebody replaced or removed must stop working.
             delete_file_later(user.avatar.storage, self.old_avatar)
         return user
+
+
+class GainzPasswordResetForm(PasswordResetForm):
+    """Sends the link through the outbox, so a broken mail server is noticed."""
+
+    def send_mail(
+        self,
+        subject_template_name,
+        email_template_name,
+        context,
+        from_email,
+        to_email,
+        html_email_template_name=None,
+    ):
+        from apps.notifications.services import queue_message
+
+        queue_message(
+            "email",
+            to_email,
+            render_to_string(subject_template_name, context),
+            render_to_string(email_template_name, context),
+            html=render_to_string(html_email_template_name, context),
+            user=context["user"],
+            template_key="password_reset",
+        )

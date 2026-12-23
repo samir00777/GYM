@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Notification, NotificationPreference, Reminder
+from .models import Delivery, Notification, NotificationPreference, Reminder
 
 
 @admin.register(Notification)
@@ -36,3 +36,19 @@ class ReminderAdmin(admin.ModelAdmin):
     list_select_related = ["user"]
     raw_id_fields = ["user"]
     date_hierarchy = "send_at"
+
+
+@admin.register(Delivery)
+class DeliveryAdmin(admin.ModelAdmin):
+    list_display = ["subject", "address", "channel", "status", "attempts", "created_at"]
+    list_filter = ["status", "channel", "template_key"]
+    search_fields = ["address", "subject", "user__email"]
+    raw_id_fields = ["user"]
+    exclude = ["body", "html", "attachments"]  # They can hold login links and codes.
+    date_hierarchy = "created_at"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

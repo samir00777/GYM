@@ -197,6 +197,7 @@ def request_trial_pass(
         "trial_pass",
         {"trial": trial, "name": name, "branch": branch},
         email,
+        branch=branch,
     )
     return trial
 

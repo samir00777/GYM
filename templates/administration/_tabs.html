@@ -1,5 +1,6 @@
 {% load gainz_tags %}<nav class="gf-tabs" aria-label="Back office">
   <a class="{% active_link 'administration:dashboard' %}" href="{% url 'administration:dashboard' %}">Dashboard</a>
+  <a class="{% active_link 'core:contact_inbox' %}" href="{% url 'core:contact_inbox' %}">Messages</a>
   <a class="{% active_link 'administration:equipment' 'administration:ticket_create' %}" href="{% url 'administration:equipment' %}">Equipment</a>
   <a class="{% active_link 'administration:roster' %}" href="{% url 'administration:roster' %}">Roster</a>
   {% if user.role != "FRONT_DESK" %}
@@ -8,6 +9,7 @@
   <a class="{% active_link 'administration:retention' %}" href="{% url 'administration:retention' %}">Retention</a>
   <a class="{% active_link 'administration:payroll' %}" href="{% url 'administration:payroll' %}">Payroll</a>
   <a class="{% active_link 'administration:announcement_create' %}" href="{% url 'administration:announcement_create' %}">Announcements</a>
+  <a class="{% active_link 'notifications:deliveries' %}" href="{% url 'notifications:deliveries' %}">Failed messages</a>
   <a class="{% active_link 'administration:audit_log' %}" href="{% url 'administration:audit_log' %}">Audit log</a>
   {% endif %}
 </nav>

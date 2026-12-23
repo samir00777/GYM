@@ -62,14 +62,16 @@ class BlogModelTests(TestCase):
 
     def test_newsletter_mail_has_the_link_and_is_not_repeated(self):
         request = RequestFactory().get("/")
-        subscriber = subscribe("asha@example.com", request)
-        subscribe("asha@example.com", request)
+        with self.captureOnCommitCallbacks(execute=True):
+            subscriber = subscribe("asha@example.com", request)
+            subscribe("asha@example.com", request)
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn(subscriber.token, mail.outbox[0].body)
         type(subscriber).objects.update(
             updated_at=timezone.now() - timedelta(minutes=11)
         )
-        subscribe("asha@example.com", request)
+        with self.captureOnCommitCallbacks(execute=True):
+            subscribe("asha@example.com", request)
         self.assertEqual(len(mail.outbox), 2)
 
     def test_comment_text(self):

@@ -1,13 +1,16 @@
 import logging
+from base64 import b64encode
 from datetime import datetime, time, timedelta
 from functools import partial
 
+from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 from django.utils import timezone
+from django.utils.translation import get_language
 
 from .channels import EmailChannel, SMSChannel, WhatsAppChannel
-from .models import Notification, NotificationPreference, Reminder
+from .models import Delivery, Notification, NotificationPreference, Reminder
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +27,9 @@ REMINDER_CATEGORIES = {
 BIRTHDAY_HOUR = 9
 # A reminder that is this late would only confuse people.
 STALE_AFTER = timedelta(hours=24)
+# How long one process has to send a message before another may try.
+CLAIM = timedelta(minutes=10)
+KEEP_DELIVERIES = timedelta(days=90)
 
 
 def notify(
@@ -31,11 +37,11 @@ def notify(
 ) -> Notification:
     """Save an in-app notification and send it on the channels the person allows.
 
-    The channels run after the caller's transaction commits, so a failing provider
-    never undoes a booking or a payment.
+    The messages wait in the outbox. They leave after the caller's transaction commits,
+    so a failing provider never undoes a booking or a payment.
     """
     notification = _save(user, title, message, link, category)
-    _dispatch_later(user, title, message, link)
+    _dispatch(user, title, message, link)
     return notification
 
 
@@ -49,38 +55,158 @@ def _save(user, title, message, link, category) -> Notification:
     )
 
 
-def _dispatch_later(user, title, message, link, only=None) -> None:
-    transaction.on_commit(
-        partial(_dispatch, user, str(title), str(message), str(link), only),
-        robust=True,
-    )
-
-
 def dispatch_to_channels(user, title: str, message: str, link: str = "") -> list[str]:
-    """Send on every channel the person allows now. Returns the names that worked.
+    """Send now on every channel the person allows. Returns the names that worked.
 
-    Quiet hours hold back SMS and WhatsApp. A failing channel is logged, not raised.
+    Quiet hours hold back SMS and WhatsApp. A failing channel is logged, not raised,
+    and its message stays in the outbox for another try.
     """
-    return _dispatch(user, title, message, link)
+    waiting = _dispatch(user, title, message, link, at_once=False)
+    return [delivery.channel for delivery in waiting if send_delivery(delivery)]
 
 
-def _dispatch(user, title, message, link, only=None) -> list[str]:
+def _dispatch(user, title, message, link, only=None, at_once=True) -> list[Delivery]:
+    """Put the message in the outbox once for each channel the person allows."""
     if not user.is_active:
         return []
-    sent = []
     preference = preference_for(user)
-    for name, channel in CHANNELS.items():
-        if only and name != only:
-            continue
-        if not preference.allows(name) or not channel.address(user):
-            continue
-        try:
-            channel.send(user, title, message, link)
-        except Exception:
-            logger.exception("The %s channel failed for user %s", name, user.pk)
-        else:
-            sent.append(name)
-    return sent
+    return [
+        queue_message(
+            name,
+            channel.address(user),
+            user=user,
+            template_key="notification",
+            at_once=at_once,
+            **channel.compose(user, str(title), str(message), str(link)),
+        )
+        for name, channel in CHANNELS.items()
+        if (not only or name == only)
+        and preference.allows(name)
+        and channel.address(user)
+    ]
+
+
+# Outbox
+
+
+def queue_message(
+    channel: str,
+    address: str,
+    subject: str,
+    body: str,
+    *,
+    html: str = "",
+    user=None,
+    branch=None,
+    template_key: str = "",
+    attachments=(),
+    dedupe_key: str | None = None,
+    at_once: bool = True,
+) -> Delivery:
+    """Every message that leaves the site starts here.
+
+    It is saved with the caller's transaction and tried right after the commit. When
+    that fails, send_waiting() tries again. A message with a dedupe_key that is already
+    in the outbox is not sent a second time.
+    """
+    values = {
+        "channel": channel,
+        "address": address,
+        "subject": " ".join(str(subject).split())[:200],
+        "body": body,
+        "html": html,
+        "user": user,
+        "branch_id": branch.pk if branch else _branch_id(user),
+        "template_key": template_key,
+        "language": get_language() or "",
+        "attachments": [
+            [name, b64encode(_as_bytes(content)).decode(), kind]
+            for name, content, kind in attachments
+        ],
+    }
+    if dedupe_key:
+        delivery, created = Delivery.objects.get_or_create(
+            dedupe_key=dedupe_key, defaults=values
+        )
+        if not created:
+            return delivery
+    else:
+        delivery = Delivery.objects.create(**values)
+    if at_once:
+        transaction.on_commit(partial(send_delivery, delivery), robust=True)
+    return delivery
+
+
+def _branch_id(user) -> int | None:
+    from apps.administration.services import user_branch_id
+
+    try:
+        return user_branch_id(user) if user else None
+    except ObjectDoesNotExist:  # A member or trainer whose profile is not there yet.
+        return None
+
+
+def _as_bytes(content) -> bytes:
+    return content.encode() if isinstance(content, str) else content
+
+
+def send_delivery(delivery: Delivery) -> bool:
+    """Try one waiting message now. Two processes never send the same one twice."""
+    now = timezone.now()
+    claimed = Delivery.objects.filter(
+        pk=delivery.pk, status=Delivery.Status.WAITING, next_try_at__lte=now
+    ).update(next_try_at=now + CLAIM)
+    if not claimed:
+        return False
+    delivery.refresh_from_db()
+    try:
+        provider_id = CHANNELS[delivery.channel].send(delivery)
+    except Exception as error:
+        logger.exception("Message %s (%s) failed", delivery.pk, delivery.channel)
+        delivery.mark_failed(f"{type(error).__name__}: {error}")
+        return False
+    delivery.mark_sent(provider_id or "")
+    return True
+
+
+def send_waiting() -> int:
+    """Send what waits in the outbox and is due. Returns how many went out."""
+    now = timezone.now()
+    waiting = Delivery.objects.filter(status=Delivery.Status.WAITING)
+    late = waiting.filter(next_try_at__lt=now - STALE_AFTER).update(
+        status=Delivery.Status.FAILED, error="It waited for more than a day."
+    )
+    if late:
+        logger.error("%s messages waited for more than a day", late)
+    due = waiting.filter(next_try_at__lte=now).order_by("next_try_at")
+    return sum(send_delivery(delivery) for delivery in due)
+
+
+def forget_old_deliveries() -> int:
+    """Delete finished messages after 90 days, because they hold personal data."""
+    old = Delivery.objects.filter(updated_at__lt=timezone.now() - KEEP_DELIVERIES)
+    return old.exclude(status=Delivery.Status.WAITING).delete()[0]
+
+
+def failed_deliveries(user) -> QuerySet:
+    """Messages that never left: all for an admin, those of the branch for a manager."""
+    failed = Delivery.objects.filter(status=Delivery.Status.FAILED)
+    if user.role == "ADMIN":
+        return failed
+    if user.role != "BRANCH_MANAGER" or not user.home_branch_id:
+        return failed.none()
+    return failed.filter(branch=user.home_branch_id)
+
+
+def send_again(delivery: Delivery) -> bool:
+    """A person asked for another try, for example after the mail server was fixed."""
+    Delivery.objects.filter(pk=delivery.pk, status=Delivery.Status.FAILED).update(
+        status=Delivery.Status.WAITING, attempts=0, next_try_at=timezone.now()
+    )
+    return send_delivery(delivery)
+
+
+# Reminders and preferences
 
 
 def preference_for(user) -> NotificationPreference:
@@ -138,7 +264,7 @@ def deliver_reminder(reminder: Reminder) -> None:
             reminder.template_key, Notification.Category.GENERAL
         )
         _save(reminder.user, title, message, link, category)
-    _dispatch_later(reminder.user, title, message, link, only=single)
+    _dispatch(reminder.user, title, message, link, only=single)
 
 
 def send_due_reminders() -> int:

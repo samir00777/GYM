@@ -33,12 +33,12 @@ class AccountRuleTests(TestCase):
 
     def test_link_is_sent_again_only_after_a_while(self):
         user, request = make_user(is_email_verified=False), RequestFactory().get("/")
-        for sent in (1, 1):
-            resend_verification_email(user, request)
+        for sent, minutes in ((1, 0), (1, 5), (2, 0)):
+            with self.captureOnCommitCallbacks(execute=True):
+                resend_verification_email(user, request)
             self.assertEqual(len(mail.outbox), sent)
-        user.email_tokens.update(created_at=timezone.now() - timedelta(minutes=5))
-        resend_verification_email(user, request)
-        self.assertEqual(len(mail.outbox), 2)
+            created_at = timezone.now() - timedelta(minutes=minutes)
+            user.email_tokens.update(created_at=created_at)
 
     def test_login_without_a_browser_has_no_details(self):
         self.assertEqual(_details(None), {})
