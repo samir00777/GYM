@@ -12,6 +12,11 @@ PASSWORD = "Strong#Pass123"
 _numbers = count(1)
 
 
+def form_error(form, field="__all__") -> str:
+    """The error texts of one field, or '' when it has none."""
+    return " ".join(form.errors.get(field, []))
+
+
 def make_branch(**fields):
     number = next(_numbers)
     defaults = {
