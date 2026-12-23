@@ -80,7 +80,9 @@ main { position: relative; isolation: isolate; overflow-x: clip; }
 /* Moving background: a still picture, and a silent video that fades in over it. Always dark. */
 .gf-backdrop { position: absolute; top: 0; left: 50%; z-index: -1; width: 100vw; height: 27rem; transform: translateX(-50%); overflow: hidden; background: #07090C; pointer-events: none; }
 .gf-backdrop img, .gf-backdrop video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
-.gf-backdrop video { opacity: 0; transition: opacity .8s; }
+/* One pixel less than the still picture: else the browser counts the start of the video as the
+   moment the page is ready, although the same picture was there long before. */
+.gf-backdrop video { height: calc(100% - 1px); opacity: 0; transition: opacity .8s; }
 .gf-backdrop video.is-on { opacity: 1; }
 .gf-backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--gf-bg), transparent 7rem), linear-gradient(180deg, rgba(7, 9, 12, .55), rgba(7, 9, 12, .78)); }
 /* In the light theme the picture ends with a clean edge behind the cards: a fade would turn grey */

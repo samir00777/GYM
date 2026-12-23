@@ -162,3 +162,5 @@ and colours that fit together. This is not Phase 1.
   new palette of the plan still belongs to Phase 2.
 - Class timetable: times on the left and days on top, so the same time stands in the same row on every
   day. The day names stay in view while scrolling. Phones show a list and a row of days to jump to.
+- Speed, measured like in `SCORECARD.md`: home page 86 points and 3.2 s with the video (before: 86 and
+  3.3 s). The page grew from 655 KB to 925 KB; the video is loaded last.
