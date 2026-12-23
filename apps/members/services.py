@@ -578,6 +578,7 @@ def anonymise_member(member: MemberProfile) -> None:
         ):
             setattr(member, field, "")
         member.qr_token, member.referral_code = new_qr_token(), new_referral_code()
+        member.has_card, member.code_version = False, member.code_version + 1
         member.save()
 
         delete_file_later(user.avatar.storage, user.avatar.name)

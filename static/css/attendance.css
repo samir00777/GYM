@@ -22,10 +22,37 @@
 .gf-scanner { overflow: hidden; border-radius: 16px; background: var(--gf-surface-2); }
 .gf-scanner video { display: block; width: 100% !important; }
 
-/* Kiosk: the whole screen, large keys */
-.gf-kiosk { display: grid; align-content: center; min-height: 100dvh; max-width: 480px; margin: 0 auto; padding: 1.5rem; }
-.gf-kiosk h1 { text-align: center; }
+/* The changing code: a bar that runs out with the half minute */
+.gf-code-now svg { display: block; }
+.gf-code-now .gf-code-time { width: min(100%, 240px); height: 4px; margin: 0 auto .75rem; border-radius: 2px; background: var(--gf-border); overflow: hidden; }
+.gf-code-now .gf-code-time i { display: block; height: 100%; background: var(--gf-primary); transform-origin: left; }
+.gf-member-card { max-width: 320px; margin-inline: auto; }
+
+/* Kiosk: the whole screen, large keys. Camera above the keys, or beside them. */
+.gf-kiosk { display: grid; gap: 1.5rem; align-content: center; min-height: 100dvh; max-width: 480px; margin: 0 auto; padding: 1.5rem; }
+.gf-kiosk h1 { margin: 0; text-align: center; }
+.gf-kiosk-camera { text-align: center; }
+.gf-kiosk-camera .gf-scanner:not(:empty) { margin-bottom: .75rem; }
+@media (orientation: landscape) and (min-width: 900px) {
+  .gf-kiosk:not(.is-narrow) { grid-template-columns: 1fr 1fr; gap: 1.5rem 3rem; max-width: 1080px; }
+  .gf-kiosk:not(.is-narrow) h1 { grid-column: 1 / -1; }
+}
+/* The answer covers everything, so it can be read from two metres away. */
+.gf-kiosk-answer { position: fixed; inset: 0; z-index: 1080; display: grid; place-content: center; gap: 1rem; padding: 2rem; text-align: center; background: #14532D; color: #FFFFFF; }
+.gf-kiosk-answer.is-out { background: #1E3A5F; }
+.gf-kiosk-answer.is-bad { background: #7F1D1D; }
+.gf-kiosk-answer h2 { margin: 0; font-size: clamp(3rem, 12vw, 7rem); color: inherit; }
+.gf-kiosk-answer p { max-width: 24ch; margin: 0 auto; font-size: clamp(1.25rem, 4vw, 2.25rem); }
 .gf-kiosk .gf-form input:not([type=hidden]) { font-size: 1.75rem; text-align: center; }
 .gf-pad-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-bottom: 1rem; }
 .gf-pad-keys button { min-height: 64px; font-size: 1.5rem; }
 .gf-kiosk .btn-primary { width: 100%; min-height: 64px; font-size: 1.25rem; }
+/* A tablet that stands upright: camera, both fields and all keys without scrolling */
+@media (orientation: portrait) and (min-width: 700px) {
+  .gf-kiosk:not(.is-narrow) { gap: 1rem; max-width: 640px; padding-block: 1rem; }
+  .gf-kiosk:not(.is-narrow) .gf-scanner { width: 340px; margin-inline: auto; }
+  .gf-kiosk:not(.is-narrow) .gf-form { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1rem; }
+  .gf-kiosk:not(.is-narrow) .gf-form > * { margin: 0; }
+  .gf-kiosk:not(.is-narrow) .gf-form > :is(p, .gf-pad-keys, .btn-primary, .errorlist) { grid-column: 1 / -1; }
+  .gf-kiosk:not(.is-narrow) :is(.gf-pad-keys button, .btn-primary) { min-height: 56px; }
+}

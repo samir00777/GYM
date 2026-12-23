@@ -99,7 +99,7 @@
     <div class="modal-content">
       <div class="modal-body text-center p-4">
         <h2 id="qrTitle">Check-in code</h2>
-        <img class="gf-qr my-3" src="{% url 'members:qr' %}" width="280" height="280" alt="Your personal QR code for check-in" loading="lazy">
+        <div class="my-3">{% include "members/_checkin_code.html" %}</div>
         <p class="mb-1"><strong>{{ member.member_code }}</strong></p>
         <p class="gf-muted">Hold it in front of the scanner at the entrance. It is yours alone, so do not share it.</p>
         <button class="btn btn-outline-light" type="button" data-bs-dismiss="modal">Close</button>

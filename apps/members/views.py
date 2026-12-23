@@ -1,5 +1,6 @@
 """Member profile and dashboard: views."""
 
+import base64
 import json
 from datetime import timedelta
 
@@ -181,9 +182,24 @@ class HealthDeclarationView(MemberRequiredMixin, CreateView):
         return response
 
 
+class CheckInCodeView(MemberRequiredMixin, TemplateView):
+    """The changing QR code on the whole screen."""
+
+    template_name = "members/checkin_code.html"
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            member=self.request.user.member_profile, **kwargs
+        )
+
+
 class MemberQRCodeView(MemberRequiredMixin, View):
+    """The code of this half minute as a picture, for browsers that cannot make it."""
+
     def get(self, request, *args, **kwargs):
-        svg = services.generate_qr_svg(request.user.member_profile.qr_token)
+        from apps.attendance.services import make_checkin_token
+
+        svg = services.generate_qr_svg(make_checkin_token(request.user.member_profile))
         response = HttpResponse(svg, content_type="image/svg+xml")
         response["Cache-Control"] = "private, no-store"
         return response
@@ -310,3 +326,34 @@ class MemberStaffDetailView(StaffRequiredMixin, BranchScopedMixin, DetailView):
         form.save()
         messages.success(request, "Note added.")
         return redirect(self.object)
+
+
+class MemberCardView(StaffRequiredMixin, BranchScopedMixin, DetailView):
+    """A printed code for members without a phone. Staff can block it."""
+
+    model = MemberProfile
+    template_name = "members/card.html"
+    context_object_name = "member"
+
+    def get(self, request, *args, **kwargs):
+        member = self.get_object()
+        if not member.has_card:
+            messages.error(request, "This member has no card. Make one first.")
+            return redirect("members:staff_detail", pk=member.pk)
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        svg = services.generate_qr_svg(self.object.qr_token)
+        picture = base64.b64encode(svg.encode()).decode()
+        return super().get_context_data(picture=picture, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        from apps.attendance.services import block_card, issue_card
+
+        member = self.get_object()
+        if request.POST.get("action") == "issue":
+            issue_card(member)
+            return redirect("members:card", pk=member.pk)
+        block_card(member)
+        messages.success(request, "The card is blocked.")
+        return redirect("members:staff_detail", pk=member.pk)

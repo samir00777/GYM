@@ -290,3 +290,27 @@ Decided on my own:
 - A new rate starts with the next `send_due_reminders`, so up to 5 minutes after midnight.
 - Branches without a registration keep the old series `GF/2026-27/0001`. No legal name or GSTIN was invented.
 - Test changed on purpose: a delivery now needs the state.
+
+### Part 6: closed B4 (tablets at the entrance, changing check-in code)
+
+- A tablet no longer needs somebody who is logged in. A manager opens "Kiosks", adds the tablet and gets a code with
+  eight characters. It works once and for ten minutes. The tablet then has its own cookie, which opens only
+  `/attendance/kiosk/`. "Block" stops the tablet at its next request, at the latest after one minute.
+- The kiosk shows camera and number keys side by side, or one above the other on an upright tablet. The answer fills
+  the screen for four seconds with the first name only and the next booked class of the day.
+- The check-in code of a member changes every 30 seconds. The phone makes it by itself, so it works without a
+  connection, also on the page "You are offline". A screenshot stops working after 60 seconds at the latest.
+- For members without a phone the front desk prints a card with a fixed code and can block it.
+
+Decided on my own:
+
+- The code is accepted for its own 30 seconds and the 30 seconds before and after, because clocks differ a little.
+- Fixed codes from before this change no longer open the door. Members open the new code, or get a card.
+- `KioskDevice` has no field for a version of the app, because the kiosk is a web page and always the newest one.
+- The phone keeps the key of the code until the member logs out. It opens the door only, not the account.
+- The small QR encoder in `static/js/checkin-code.js` is written for this project, so no package was added. 300
+  random codes were compared with the Python library `qrcode`: all are the same.
+- Checked with a camera picture: the tablet reads the phone that has no connection, and checks in only once while
+  the phone stays in front of the camera.
+- Tests changed on purpose: the kiosk without a login now asks for the code of the tablet instead of the login page,
+  and check-in tests use the changing code.

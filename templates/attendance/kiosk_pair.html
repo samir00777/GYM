@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Connect a kiosk · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block navbar %}{# main.js expects these two elements on every page. #}<nav class="gf-navbar" hidden><div id="mainNav"></div></nav>{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="gf-kiosk is-narrow">
+  <h1>Connect this tablet</h1>
+  <form class="gf-form" method="post" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <button class="btn btn-primary">Connect</button>
+  </form>
+  <p class="gf-muted text-center mt-3">Members check in here after that. Anybody who is logged in on this tablet is logged out.</p>
+</div>
+{% endblock %}

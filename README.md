@@ -22,7 +22,7 @@ and light mode.
 | For | Features | Apps |
 | --- | --- | --- |
 | Visitors | Branch finder with map and crowd meter, plans, timetable, trainers, enquiries, free trials, tour booking, blog, calculators | core, trainers, enquiries, tours, blog, tools |
-| Members | Email login, dashboard, goals, QR code, data export and account deletion | accounts, members |
+| Members | Email login, dashboard, goals, QR code that changes every 30 seconds and works offline, data export and account deletion | accounts, members |
 | Membership | Checkout, coupons, GST invoices as PDF, freeze, transfer, cancel, referrals | billing |
 | Training | Program finder, generator and builder, exercise library with body map, workout logger that works offline, personal records, workout of the day | programs, exercises, workouts |
 | Classes | Spot booking, waitlist, class credits, sauna and recovery booking, videos | classes |
@@ -31,7 +31,7 @@ and light mode.
 | Community | Feed, challenges, leaderboard, badges, streaks, gym buddies | community |
 | Shop | Products, cart, café pre-orders, gift cards | store |
 | Trainers | Clients, sessions, messages, weekly check-ins, class rosters, earnings | trainers, training |
-| Staff | QR, PIN and manual check-in, lead pipeline, point of sale, reports with CSV export, payroll, roster, equipment, audit log | attendance, enquiries, store, administration |
+| Staff | QR, PIN and manual check-in, tablets at the entrance without a login, lead pipeline, point of sale, reports with CSV export, payroll, roster, equipment, audit log | attendance, enquiries, store, administration |
 | Everyone | Reminders in the app and by email, installable app | notifications |
 
 ## Pictures

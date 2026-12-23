@@ -1,8 +1,19 @@
 {% load gainz_tags %}
-{% if visit or error %}<div class="mb-3" data-result>{% include "attendance/_result.html" with hide_details=True %}</div>
-{% else %}<p class="text-center gf-muted">Enter your member number and PIN to check in or out.</p>{% endif %}
+{% if visit or error %}
+<div class="gf-kiosk-answer{% if error %} is-bad{% elif visit.checked_out_at %} is-out{% endif %}" data-result role="{% if error %}alert{% else %}status{% endif %}">
+  {% if error %}<h2>Please wait</h2><p>{{ error }}</p>
+  {% else %}
+  <h2>{% if visit.checked_out_at %}Goodbye{% else %}Welcome{% endif %}{% if visit.member.user.first_name %}, {{ visit.member.user.first_name }}{% endif %}</h2>
+  {% if visit.checked_out_at %}<p>Checked out. You were here for {{ visit.duration_minutes }} minute{{ visit.duration_minutes|pluralize }}.</p>
+  {% elif visit.trial_pass %}<p>Checked in for your free day. The front desk shows you around.</p>
+  {% elif booking %}<p>Checked in. You are booked for {{ booking.session.class_type.name }} at {{ booking.session.starts_at|date:"g:i A" }}.</p>
+  {% else %}<p>Checked in. Have a good workout.</p>{% endif %}
+  {% endif %}
+</div>
+{% endif %}
 <form class="gf-form" method="post" action="{{ request.get_full_path }}" hx-post="{{ request.get_full_path }}" hx-target="#kiosk" novalidate>
   {% csrf_token %}
+  <p class="text-center gf-muted">Or type your member number and PIN, to check in or out.</p>
   {{ form }}
   <div class="gf-pad-keys" aria-label="Number keys" role="group">
     {% for number in 9|times %}<button class="btn btn-outline-light" type="button" data-key="{{ forloop.counter }}">{{ forloop.counter }}</button>{% endfor %}

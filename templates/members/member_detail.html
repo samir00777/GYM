@@ -22,7 +22,12 @@
           <dt>Goal</dt><dd>{{ member.get_goal_display }}, {{ member.get_experience_level_display|lower }}</dd>
           <dt>Emergency contact</dt><dd>{% if member.emergency_name or member.emergency_phone %}{{ member.emergency_name }}{% if member.emergency_phone %} <a href="tel:+91{{ member.emergency_phone }}">{{ member.emergency_phone }}</a>{% endif %}{% else %}Not given{% endif %}</dd>
           <dt>Joined</dt><dd>{{ member.joined_on|date:"j F Y" }}</dd>
+          <dt>Card with a fixed code</dt><dd>{% if member.has_card %}<a href="{% url 'members:card' member.pk %}">Show and print</a>{% else %}None{% endif %}</dd>
         </dl>
+        <form class="gf-actions mt-3" method="post" action="{% url 'members:card' member.pk %}">{% csrf_token %}
+          <button class="btn btn-outline-light btn-sm" name="action" value="issue">{% if member.has_card %}Replace the card{% else %}Make a card{% endif %}</button>
+          {% if member.has_card %}<button class="btn btn-outline-light btn-sm" name="action" value="block">Block the card</button>{% endif %}
+        </form>
       </section>
 
       <section class="gf-card gf-pad gf-static">

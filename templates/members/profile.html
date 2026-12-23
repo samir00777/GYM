@@ -59,7 +59,7 @@
     <div>
       <section class="gf-card gf-pad gf-static text-center">
         <h2 class="mb-3">Check-in code</h2>
-        <img class="gf-qr" src="{% url 'members:qr' %}" width="280" height="280" alt="Your personal QR code for check-in">
+        {% include "members/_checkin_code.html" %}
         <p class="mt-3 mb-0"><strong>{{ member.member_code }}</strong></p>
         <p class="gf-muted mb-0">Hold it in front of the scanner at the entrance.</p>
       </section>

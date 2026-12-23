@@ -119,6 +119,11 @@
     button.addEventListener("click", () => { event.prompt(); button.hidden = true; }, { once: true });
   });
 
+  // The next person on this phone must not find the check-in code of the last one.
+  document.addEventListener("submit", (event) => {
+    if (event.target.action?.endsWith("/logout/")) localStorage.removeItem("gf-checkin");
+  });
+
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js").catch(() => {});
 
   // Counters roll from 0 to their value in 1.5s when they come into view.

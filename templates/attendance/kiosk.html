@@ -5,9 +5,15 @@
 {% block navbar %}{# main.js expects these two elements on every page. #}<nav class="gf-navbar" hidden><div id="mainNav"></div></nav>{% endblock %}
 {% block footer %}{% endblock %}
 {% block content %}
-<div class="gf-kiosk">
+<div class="gf-kiosk" hx-get="{% url 'attendance:kiosk_ping' %}" hx-trigger="every 60s" hx-swap="none">
   <h1>{{ SITE_NAME }}{% if branch %} <span class="visually-hidden">check-in, {{ branch }}</span>{% endif %}</h1>
-  <div id="kiosk">{% include "attendance/_kiosk_panel.html" %}</div>
+  <section class="gf-kiosk-camera" aria-labelledby="camera-title">
+    <h2 id="camera-title">Show your code</h2>
+    <div class="gf-scanner" id="scanner" data-url="{{ request.get_full_path }}"></div>
+    <p class="gf-muted" id="scanner-status" role="status">Open "Check-in code" on your phone.</p>
+    <button class="btn btn-outline-light" id="scanner-start" type="button">Start the camera</button>
+  </section>
+  <div id="kiosk" aria-live="assertive">{% include "attendance/_kiosk_panel.html" %}</div>
 </div>
 {% endblock %}
-{% block extra_js %}<script src="{% static 'js/attendance-kiosk.js' %}"></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'vendor/html5-qrcode.min.js' %}"></script><script src="{% static 'js/attendance-kiosk.js' %}"></script>{% endblock %}

@@ -18,7 +18,7 @@ from django.views.generic import (
 
 from apps.core.mixins import (
     BranchScopedMixin,
-    RoleRequiredMixin,
+    ManagerRequiredMixin,
     StaffRequiredMixin,
 )
 from apps.core.models import Branch
@@ -43,10 +43,6 @@ from .models import (
 )
 
 PAGE_SIZE = 12
-
-
-class ManagerRequiredMixin(RoleRequiredMixin):
-    allowed_roles = ("BRANCH_MANAGER", "ADMIN")
 
 
 class BranchChoiceMixin:

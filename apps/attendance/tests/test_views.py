@@ -39,7 +39,6 @@ class AttendanceViewTests(TestCase):
         pages = [
             ("scan", self.member.user),
             ("qr_checkin", make_trainer().user),
-            ("kiosk", self.member.user),
             ("manual", self.member.user),
             ("my_attendance", self.desk),
         ]
@@ -66,14 +65,16 @@ class AttendanceViewTests(TestCase):
         self.assertContains(self.scan("x"), "has no branch")
 
     def test_scanning(self):
-        response = self.scan(self.member.qr_token)
+        response = self.scan(services.make_checkin_token(self.member))
         self.assertContains(response, "Not checked in")
         give_membership(self.member)
-        response = self.scan(self.member.qr_token)
+        response = self.scan(services.make_checkin_token(self.member))
         self.assertContains(response, "Checked in")
         self.assertContains(response, "1 of 10 people inside")
         self.assertTemplateNotUsed(response, "base.html")
-        self.assertContains(self.scan(self.member.qr_token), "Checked out")
+        self.assertContains(
+            self.scan(services.make_checkin_token(self.member)), "Checked out"
+        )
         self.assertContains(self.scan("nonsense"), "not a GainzFit code")
         self.assertEqual(CheckIn.objects.get().branch, self.branch)
         self.assertEqual(self.client.get(self.url("qr_checkin")).status_code, 405)

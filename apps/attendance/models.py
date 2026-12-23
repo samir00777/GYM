@@ -1,6 +1,11 @@
+import secrets
+from datetime import timedelta
+
+from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.db import models
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare, salted_hmac
 
 from apps.core.models import TimeStampedModel
 
@@ -85,3 +90,82 @@ class OccupancySnapshot(TimeStampedModel):
 
     def __str__(self):
         return f"{self.branch}: {self.count} at {timezone.localtime(self.taken_at):%d %b %H:%M}"
+
+
+def _hash(text: str) -> str:
+    """Only this is stored, so a copy of the database opens no kiosk."""
+    return salted_hmac("attendance.kiosk", text, algorithm="sha256").hexdigest()
+
+
+class KioskDevice(TimeStampedModel):
+    """A tablet at the entrance. It has a cookie of its own and no user account."""
+
+    branch = models.ForeignKey(
+        "core.Branch", on_delete=models.CASCADE, related_name="kiosks"
+    )
+    name = models.CharField(max_length=60, help_text="For example: tablet at the door")
+    token_hash = models.CharField(max_length=64, blank=True, editable=False)
+    is_active = models.BooleanField(default=True)
+    last_seen_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+
+    class Meta:
+        ordering = ["branch", "name"]
+
+    def __str__(self):
+        return f"{self.name}, {self.branch}"
+
+    def new_token(self) -> str:
+        """Connect a tablet. The one that was connected before stops working."""
+        token = secrets.token_urlsafe(32)
+        self.token_hash, self.is_active = _hash(token), True
+        self.save()
+        return token
+
+    def check_token(self, token: str) -> bool:
+        return (
+            self.is_active
+            and bool(self.token_hash)
+            and constant_time_compare(self.token_hash, _hash(token))
+        )
+
+    def block(self) -> None:
+        self.is_active, self.token_hash = False, ""
+        self.save()
+        self.codes.all().delete()
+
+    def is_online(self) -> bool:
+        """The kiosk page reports every minute."""
+        limit = timezone.now() - timedelta(minutes=3)
+        return bool(self.token_hash and self.last_seen_at and self.last_seen_at > limit)
+
+
+class KioskPairingCode(TimeStampedModel):
+    """Eight characters that connect a tablet, once, within ten minutes."""
+
+    LIFETIME = timedelta(minutes=10)
+
+    device = models.ForeignKey(
+        KioskDevice, on_delete=models.CASCADE, related_name="codes"
+    )
+    code_hash = models.CharField(max_length=64, unique=True, editable=False)
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Code for {self.device}"
+
+    @staticmethod
+    def hash(code: str) -> str:
+        return _hash("".join(code.split()).replace("-", "").upper())
+
+    def is_valid(self) -> bool:
+        return self.expires_at > timezone.now()

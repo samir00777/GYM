@@ -1,16 +1,26 @@
+import base64
+import hmac
+import secrets
 from collections import Counter
 from datetime import date, datetime, time, timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Count, Max
+from django.db.models import Count, Max, Q
 from django.db.models.functions import ExtractHour, TruncDate
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare, salted_hmac
 
 from apps.core import ratelimit
 
-from .models import AccessPIN, CheckIn, OccupancySnapshot
+from .models import (
+    AccessPIN,
+    CheckIn,
+    KioskDevice,
+    KioskPairingCode,
+    OccupancySnapshot,
+)
 
 PIN_TRIES = 5
 PIN_LOCK_SECONDS = 15 * 60
@@ -18,6 +28,9 @@ WRONG_PIN = "The member code or PIN is wrong."
 FORECAST_WEEKS = 8
 DAYTIME = range(5, 23)
 TRIAL_PREFIX = "TRIAL-"
+CODE_PREFIX, CODE_SECONDS = "GFQ1.", 30
+# Without letters and digits that look alike.
+CODE_LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 
 
 # Checking in
@@ -124,13 +137,67 @@ def check_in_trial(code: str, branch) -> CheckIn:
         )
 
 
-def check_in_token(token: str, branch) -> CheckIn:
-    """Check in whatever the camera read: a member's QR code or a trial pass."""
+# The changing QR code. static/js/checkin-code.js makes the same text on the phone.
+
+
+def checkin_key(member) -> str:
+    text = f"{member.pk}.{member.code_version}"
+    return salted_hmac("attendance.checkin", text, algorithm="sha256").hexdigest()
+
+
+def _signature(member, step: int) -> str:
+    digest = hmac.digest(
+        checkin_key(member).encode(), f"{member.pk}.{step}".encode(), "sha256"
+    )
+    return base64.b32encode(digest[:10]).decode()
+
+
+def make_checkin_token(member, now: datetime | None = None) -> str:
+    """The code of this half minute: GFQ1.<member>.<step>.<signature>"""
+    step = int((now or timezone.now()).timestamp()) // CODE_SECONDS
+    return f"{CODE_PREFIX}{member.pk}.{step}.{_signature(member, step)}"
+
+
+def read_checkin_token(text: str, now: datetime | None = None):
+    """The member of a changing code. A picture of it stops working after a minute."""
     from apps.members.models import MemberProfile
 
+    wrong = ValidationError("This is not a GainzFit code. Ask for the member code.")
+    parts = text.removeprefix(CODE_PREFIX).split(".")
+    if len(parts) != 3 or not all(
+        part.isascii() and part.isdigit() and len(part) < 16 for part in parts[:2]
+    ):
+        raise wrong
+    member = (
+        MemberProfile.objects.select_related("user").filter(pk=int(parts[0])).first()
+    )
+    step = int(parts[1])
+    if member is None or not constant_time_compare(_signature(member, step), parts[2]):
+        raise wrong
+    current = int((now or timezone.now()).timestamp()) // CODE_SECONDS
+    if abs(current - step) > 1:
+        raise ValidationError(
+            "This code is too old. Open the check-in code on the phone again."
+        )
+    return member
+
+
+def check_in_token(token: str, branch) -> CheckIn:
+    """Check in whatever the camera read: a member's code, a card or a trial pass."""
     token = (token or "").strip()
     if token.upper().startswith(TRIAL_PREFIX):
         return check_in_trial(token, branch)
+    member = (
+        read_checkin_token(token)
+        if token.startswith(CODE_PREFIX)
+        else _member_of_card(token)
+    )
+    return check_in_member(member, branch, CheckIn.Method.QR)
+
+
+def _member_of_card(token: str):
+    from apps.members.models import MemberProfile
+
     member = (
         MemberProfile.objects.select_related("user").filter(qr_token=token).first()
         if token
@@ -138,7 +205,103 @@ def check_in_token(token: str, branch) -> CheckIn:
     )
     if member is None:
         raise ValidationError("This is not a GainzFit code. Ask for the member code.")
-    return check_in_member(member, branch, CheckIn.Method.QR)
+    if not member.has_card:
+        raise ValidationError(
+            "This card is blocked. Open the check-in code on the phone, or ask the "
+            "front desk."
+        )
+    return member
+
+
+def issue_card(member) -> None:
+    """A new printed code. The card before it stops working."""
+    from apps.members.models import new_qr_token
+
+    member.qr_token, member.has_card = new_qr_token(), True
+    member.save(update_fields=["qr_token", "has_card", "updated_at"])
+    _log_card(member, "issued")
+
+
+def block_card(member) -> None:
+    member.has_card = False
+    member.save(update_fields=["has_card", "updated_at"])
+    _log_card(member, "blocked")
+
+
+def _log_card(member, state: str) -> None:
+    from apps.administration.services import log_action
+
+    log_action("UPDATE", "MemberProfile", member.pk, {"card": state})
+
+
+def booking_today(member, branch):
+    """The next class the member has booked here today, for the greeting."""
+    now = timezone.now()
+    return (
+        member.class_bookings.filter(
+            status="BOOKED",
+            session__studio__branch=branch,
+            session__is_cancelled=False,
+            session__starts_at__date=timezone.localdate(),
+            session__ends_at__gt=now,
+        )
+        .select_related("session__class_type")
+        .order_by("session__starts_at")
+        .first()
+    )
+
+
+# Kiosk tablets
+
+
+def create_pairing_code(device: KioskDevice) -> str:
+    """Eight characters for the tablet. Older codes of this device stop working."""
+    code = "".join(secrets.choice(CODE_LETTERS) for _ in range(8))
+    with transaction.atomic():
+        KioskPairingCode.objects.filter(
+            Q(device=device) | Q(expires_at__lte=timezone.now())
+        ).delete()
+        KioskPairingCode.objects.create(
+            device=device,
+            code_hash=KioskPairingCode.hash(code),
+            expires_at=timezone.now() + KioskPairingCode.LIFETIME,
+        )
+    return f"{code[:4]}-{code[4:]}"
+
+
+def pair_kiosk(code: str) -> tuple[KioskDevice, str]:
+    """Use a code. Returns the device and the text for its cookie."""
+    with transaction.atomic():
+        found = (
+            KioskPairingCode.objects.select_for_update()
+            .filter(code_hash=KioskPairingCode.hash(code))
+            .select_related("device__branch")
+            .first()
+        )
+        if found is None or not found.is_valid():
+            raise ValidationError("This code is wrong or older than 10 minutes.")
+        device = found.device
+        found.delete()
+        return device, f"{device.pk}.{device.new_token()}"
+
+
+def find_kiosk(cookie: str) -> KioskDevice | None:
+    """The tablet this cookie belongs to, when nobody has blocked it."""
+    pk, _, token = (cookie or "").partition(".")
+    if not (pk.isascii() and pk.isdigit() and len(pk) < 16):
+        return None
+    device = KioskDevice.objects.select_related("branch").filter(pk=int(pk)).first()
+    if device is None or not device.check_token(token):
+        return None
+    now = timezone.now()
+    if device.last_seen_at is None or device.last_seen_at < now - timedelta(seconds=30):
+        KioskDevice.objects.filter(pk=device.pk).update(last_seen_at=now)
+    return device
+
+
+def visible_kiosks(user):
+    devices = KioskDevice.objects.select_related("branch")
+    return devices if user.role == "ADMIN" else devices.filter(branch=user.home_branch)
 
 
 def check_in_code(code: str, branch) -> CheckIn:

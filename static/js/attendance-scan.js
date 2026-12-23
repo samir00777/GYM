@@ -4,14 +4,15 @@
   const status = document.getElementById("scanner-status");
   const start = document.getElementById("scanner-start");
   const SAME_CODE_PAUSE = 5000;
-  let last = { token: "", at: 0 };
+  let last = { who: "", at: 0 };
 
-  // The camera reads the same code many times a second. Without the pause the member
-  // would be checked out again at once.
+  // The camera reads a code many times a second, and the code changes every 30 seconds.
+  // Without the pause the member would be checked out again at once.
   const onScan = (token) => {
     const now = Date.now();
-    const isRepeat = token === last.token && now - last.at < SAME_CODE_PAUSE;
-    last = { token, at: isRepeat ? last.at : now };
+    const who = token.startsWith("GFQ1.") ? token.split(".")[1] : token;
+    const isRepeat = who === last.who && now - last.at < SAME_CODE_PAUSE;
+    last = { who, at: now };
     if (isRepeat) return;
     navigator.vibrate?.(80);
     htmx.ajax("POST", box.dataset.url, { target: "#result", swap: "innerHTML", values: { token } });

@@ -1,6 +1,12 @@
 from django.contrib import admin
 
-from .models import AccessPIN, CheckIn, OccupancySnapshot
+from .models import (
+    AccessPIN,
+    CheckIn,
+    KioskDevice,
+    KioskPairingCode,
+    OccupancySnapshot,
+)
 
 
 @admin.register(CheckIn)
@@ -42,3 +48,31 @@ class OccupancySnapshotAdmin(admin.ModelAdmin):
     search_fields = ("branch__name",)
     list_select_related = ("branch",)
     date_hierarchy = "taken_at"
+
+
+@admin.register(KioskDevice)
+class KioskDeviceAdmin(admin.ModelAdmin):
+    """Only to look at. Tablets are connected in /attendance/kiosk/devices/."""
+
+    list_display = ("name", "branch", "is_active", "last_seen_at", "created_by")
+    list_filter = ("branch", "is_active")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(KioskPairingCode)
+class KioskPairingCodeAdmin(admin.ModelAdmin):
+    """Shows that a code is open. The code itself is not stored."""
+
+    list_display = ("device", "expires_at")
+    list_select_related = ("device__branch",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

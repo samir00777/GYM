@@ -39,7 +39,9 @@ from .services import notify_contact_message, visible_contact_messages
 WORKER_FILES = [
     "css/tokens.css",
     "css/main.css",
+    "css/attendance.css",
     "js/main.js",
+    "js/checkin-code.js",
     "vendor/bootstrap.min.css",
     "vendor/bootstrap.bundle.min.js",
     "vendor/htmx.min.js",

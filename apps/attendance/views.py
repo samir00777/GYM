@@ -1,22 +1,35 @@
 from django.contrib import messages
+from django.contrib.auth import logout
 from django.core.exceptions import ValidationError
-from django.http import Http404
-from django.shortcuts import redirect, render
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
 from django.views.generic import FormView, ListView, TemplateView, View
 
 from apps.core.mixins import (
     HTMXTemplateMixin,
+    ManagerRequiredMixin,
     MemberRequiredMixin,
+    RoleRequiredMixin,
     StaffRequiredMixin,
 )
 from apps.core.models import Branch
+from apps.core.utils import address_key
 from apps.trainers.models import WEEKDAYS
 
 from . import services
-from .forms import ManualCheckInForm, PINCheckInForm, SetPINForm
+from .forms import (
+    KioskDeviceForm,
+    KioskPairForm,
+    ManualCheckInForm,
+    PINCheckInForm,
+    SetPINForm,
+)
 from .models import CheckIn
+
+KIOSK_COOKIE, KIOSK_COOKIE_DAYS = "gainz_kiosk", 400
 
 
 class DeskMixin(StaffRequiredMixin):
@@ -36,7 +49,7 @@ class DeskMixin(StaffRequiredMixin):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(branch=self.branch, **kwargs)
-        if self.request.user.role == "ADMIN":
+        if getattr(self.request.user, "role", "") == "ADMIN":
             context["branches"] = Branch.objects.all()
         if self.branch:
             context["occupancy"] = services.current_occupancy(self.branch)
@@ -76,23 +89,160 @@ class QRCheckInView(DeskMixin, View):
         return render(request, "attendance/_result_card.html", context)
 
 
-class KioskCheckInView(DeskMixin, HTMXTemplateMixin, FormView):
-    """Full-screen PIN pad for the tablet at the entrance. Staff open it once."""
+class KioskDeviceMixin(DeskMixin):
+    """Opens a page for a connected tablet, which has a cookie and no user account.
+
+    Staff who are logged in can open it too, for a test.
+    """
+
+    device = None
+
+    def dispatch(self, request, *args, **kwargs):
+        self.device = services.find_kiosk(request.COOKIES.get(KIOSK_COOKIE, ""))
+        if self.device:
+            # Past the check of the role: a tablet has none.
+            return super(RoleRequiredMixin, self).dispatch(request, *args, **kwargs)
+        if request.user.is_authenticated:
+            return super().dispatch(request, *args, **kwargs)
+        url = reverse("attendance:kiosk_pair")
+        if request.headers.get("HX-Request"):
+            return HttpResponse(headers={"HX-Redirect": url})
+        return redirect(url)
+
+    @cached_property
+    def branch(self):
+        return self.device.branch if self.device else super().branch
+
+
+class KioskCheckInView(KioskDeviceMixin, HTMXTemplateMixin, FormView):
+    """Full screen for the tablet at the entrance: show the QR code or type the PIN."""
 
     form_class = PINCheckInForm
     template_name = "attendance/kiosk.html"
     partial_template_name = "attendance/_kiosk_panel.html"
 
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)
+        if self.device and not request.headers.get("HX-Request"):
+            # Again on each start, so a tablet in use never loses its cookie.
+            set_kiosk_cookie(request, response, request.COOKIES[KIOSK_COOKIE])
+        return response
+
+    def post(self, request, *args, **kwargs):
+        if "token" not in request.POST:
+            return super().post(request, *args, **kwargs)
+        return self.answer(
+            services.check_in_token, request.POST["token"][:200], self.branch
+        )
+
     def form_valid(self, form):
-        result = self.try_check_in(
+        return self.answer(
             services.check_in_member,
             form.cleaned_data["member"],
             self.branch,
             CheckIn.Method.PIN,
         )
+
+    def answer(self, *check_in):
+        result = self.try_check_in(*check_in)
+        visit = result.get("visit")
+        if visit and visit.member and not visit.checked_out_at:
+            result["booking"] = services.booking_today(visit.member, self.branch)
         return self.render_to_response(
             self.get_context_data(form=PINCheckInForm(), **result)
         )
+
+
+class KioskPingView(KioskDeviceMixin, View):
+    """The kiosk asks every minute. A blocked one is sent to the code page."""
+
+    http_method_names = ["get"]
+
+    def get(self, request):
+        return HttpResponse(status=204)
+
+
+class KioskPairView(FormView):
+    """Connects a tablet with the code of a manager."""
+
+    form_class = KioskPairForm
+    template_name = "attendance/kiosk_pair.html"
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "address": address_key(self.request)}
+
+    def form_valid(self, form):
+        _, cookie = form.cleaned_data["code"]
+        # Nobody may stay logged in on a tablet at the entrance.
+        logout(self.request)
+        response = redirect("attendance:kiosk")
+        set_kiosk_cookie(self.request, response, cookie)
+        return response
+
+
+def set_kiosk_cookie(request, response, text: str) -> None:
+    """The browser sends it to the kiosk address only, and no script can read it."""
+    response.set_cookie(
+        KIOSK_COOKIE,
+        text,
+        max_age=KIOSK_COOKIE_DAYS * 24 * 3600,
+        path=reverse("attendance:kiosk"),
+        secure=request.is_secure(),
+        httponly=True,
+        samesite="Lax",
+    )
+
+
+class KioskDeviceListView(ManagerRequiredMixin, FormView):
+    """The tablets of a branch: add, connect and block them."""
+
+    form_class = KioskDeviceForm
+    template_name = "attendance/kiosk_devices.html"
+
+    def get_queryset(self):
+        return services.visible_kiosks(self.request.user)
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "user": self.request.user}
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(devices=self.get_queryset(), **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        action = request.POST.get("action")
+        if action not in ("code", "block"):
+            return super().post(request, *args, **kwargs)
+        pk = request.POST.get("device", "")
+        device = get_object_or_404(
+            self.get_queryset(), pk=pk if pk.isdecimal() and len(pk) < 16 else 0
+        )
+        if action == "code":
+            return self.show_code(device)
+        device.block()
+        messages.success(request, f"{device.name} is blocked.")
+        return redirect("attendance:kiosk_devices")
+
+    def form_valid(self, form):
+        user = self.request.user
+        if user.role != "ADMIN":
+            form.instance.branch = user.home_branch
+        if form.instance.branch_id is None:
+            form.add_error(None, "Your account has no branch. Ask an admin to set one.")
+            return self.form_invalid(form)
+        form.instance.created_by = user
+        return self.show_code(form.save())
+
+    def show_code(self, device):
+        """The code is on this page only. The database keeps no copy of it."""
+        response = self.render_to_response(
+            self.get_context_data(
+                form=KioskDeviceForm(user=self.request.user),
+                code=services.create_pairing_code(device),
+                code_device=device,
+            )
+        )
+        response["Cache-Control"] = "private, no-store"
+        return response
 
 
 class ManualCheckInView(DeskMixin, FormView):

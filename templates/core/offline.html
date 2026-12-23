@@ -1,9 +1,17 @@
 {% extends "base.html" %}
 {% block title %}You are offline · {{ SITE_NAME }}{% endblock %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/checkin-code.js' %}"></script>{% endblock %}
 {% block content %}
 <div class="container gf-page gf-narrow text-center">
   <h1>You are offline</h1>
   <p class="gf-muted">This page needs a connection. Sets you logged are saved on this phone and will be sent when you are back online.</p>
   <button class="btn btn-primary" type="button" onclick="location.reload()">Try again</button>
+  <section class="gf-card gf-pad gf-static mt-5" data-checkin-offline hidden aria-labelledby="code">
+    <h2 id="code">Your check-in code</h2>
+    <div class="gf-code-now" data-checkin-code></div>
+    <p class="gf-muted mb-0">It works at the entrance without a connection.</p>
+  </section>
 </div>
 {% endblock %}

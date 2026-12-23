@@ -1,0 +1,6 @@
+{% load static %}{# The changing QR code. Context: member. The picture is for browsers that cannot make the code. #}
+<div class="gf-code-now" data-checkin-code data-member="{{ member.pk }}" data-key="{{ member.checkin_key }}" data-now="{% now 'U' %}">
+  <img class="gf-qr" src="{% url 'members:qr' %}" width="280" height="280" alt="Your check-in code">
+</div>
+<p class="gf-muted small mb-2">It changes every 30 seconds, so a screenshot does not work.</p>
+<script src="{% static 'js/checkin-code.js' %}" defer></script>

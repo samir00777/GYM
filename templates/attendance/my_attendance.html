@@ -27,7 +27,7 @@
       {% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="No visits yet. Show your QR code at the front desk." %}</div>{% endif %}
     </div>
     <div class="col-lg-4">
-      <section class="gf-card gf-pad gf-static mb-4 text-center"><h2>Your QR code</h2><img class="gf-qr" src="{% url 'members:qr' %}" width="240" height="240" alt="QR code for check-in"><p class="mb-0">Member code <strong>{{ member.member_code }}</strong></p></section>
+      <section class="gf-card gf-pad gf-static mb-4 text-center"><h2>Your QR code</h2>{% include "members/_checkin_code.html" %}<p class="mb-0">Member code <strong>{{ member.member_code }}</strong></p></section>
       <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
         <h2>{% if has_pin %}Change your PIN{% else %}Set a PIN{% endif %}</h2>
         <p class="gf-muted">With your member number and PIN you can check in at the kiosk without your phone.</p>

@@ -158,7 +158,9 @@ class AttendanceModelTests(TestCase):
         self.assertIsNone(services.find_member("x"))
         by_code = services.check_in_code(digits, self.branch)
         self.assertEqual(by_code.method, "MANUAL")
-        by_token = services.check_in_token(self.member.qr_token, self.branch)
+        by_token = services.check_in_token(
+            services.make_checkin_token(self.member), self.branch
+        )
         self.assertEqual(by_token.pk, by_code.pk)
         for token in ("", "nothing"):
             self.assertTrue(self.refused(services.check_in_token, token, self.branch))

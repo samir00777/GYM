@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Card of {{ member.user }} · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow text-center">
+  <div class="d-print-none">{% include "components/page_header.html" with title="Card with a fixed code" text="For members without a phone. Whoever has this card can come in, so block it when it is lost." %}</div>
+  <section class="gf-card gf-pad gf-static gf-member-card">
+    <h2>{{ SITE_NAME }}</h2>
+    <img class="gf-qr" src="data:image/svg+xml;base64,{{ picture }}" width="240" height="240" alt="Fixed check-in code of {{ member.user }}">
+    <p class="mb-0"><strong>{{ member.user }}</strong><br>{{ member.member_code }}</p>
+  </section>
+  <form class="gf-actions justify-content-center mt-4 d-print-none" method="post">{% csrf_token %}
+    <button class="btn btn-primary" type="button" onclick="print()">Print</button>
+    <button class="btn btn-outline-light" name="action" value="block">Block the card</button>
+    <a class="btn btn-link" href="{% url 'members:staff_detail' member.pk %}">Back to the member</a>
+  </form>
+</div>
+{% endblock %}

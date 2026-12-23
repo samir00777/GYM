@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Kiosks · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Kiosks" text="Tablets at the entrance. They need no login and can open only the check-in page." %}
+  {% include "administration/_tabs.html" %}
+  {% if code %}
+  <section class="gf-card gf-pad gf-static gf-notice mb-4" role="status">
+    <h2>Connect {{ code_device.name }}</h2>
+    <p class="gf-code fs-1 mb-2">{{ code }}</p>
+    <p class="mb-0">On the tablet, open <strong>{{ request.get_host }}{% url 'attendance:kiosk' %}</strong> and type this code within 10 minutes. It works once. Leave this page only when the tablet is ready, because the code is not shown again.</p>
+  </section>
+  {% endif %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {% if devices %}
+      <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Kiosks"><table class="gf-table">
+        <thead><tr><th scope="col">Tablet</th><th scope="col">Branch</th><th scope="col">State</th><th scope="col">Next step</th></tr></thead>
+        <tbody>{% for device in devices %}
+          <tr><td>{{ device.name }}</td><td>{{ device.branch }}</td>
+            <td>{% if not device.is_active %}<span class="gf-chip is-bad">Blocked</span>{% elif device.is_online %}<span class="gf-chip is-ok">Online</span>{% elif device.token_hash %}<span class="gf-chip is-warn">Offline</span>{% else %}<span class="gf-chip">Not connected</span>{% endif %}{% if device.last_seen_at %}<br><small class="gf-muted">Last seen {{ device.last_seen_at|date:"j M, g:i A" }}</small>{% endif %}</td>
+            <td><form class="d-flex gap-2 flex-wrap" method="post">{% csrf_token %}<input type="hidden" name="device" value="{{ device.pk }}">
+              <button class="btn btn-outline-light btn-sm" name="action" value="code">New code<span class="visually-hidden"> for {{ device.name }}</span></button>
+              {% if device.is_active %}<button class="btn btn-outline-light btn-sm" name="action" value="block">Block<span class="visually-hidden"> {{ device.name }}</span></button>{% endif %}</form></td></tr>
+        {% endfor %}</tbody></table></div>
+      {% else %}<div class="gf-card gf-static">{% include "components/empty_state.html" with text="No tablet yet. Add the first one." %}</div>{% endif %}
+    </div>
+    <div class="col-lg-4">
+      <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+        <h2>Add a tablet</h2>
+        {% csrf_token %}
+        {{ form }}
+        <button class="btn btn-primary" name="action" value="add">Add and show the code</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

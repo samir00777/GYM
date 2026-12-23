@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Check-in code · {{ SITE_NAME }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow text-center">
+  {% include "components/page_header.html" with title="Check-in code" text="Hold it in front of the camera at the entrance. It works without a connection too." %}
+  <section class="gf-card gf-pad gf-static">
+    {% include "members/_checkin_code.html" %}
+    <p class="mb-0">Member code <strong>{{ member.member_code }}</strong></p>
+  </section>
+  <p class="mt-4"><a href="{% url 'attendance:my_attendance' %}">My visits and my PIN</a></p>
+</div>
+{% endblock %}

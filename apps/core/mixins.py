@@ -36,6 +36,10 @@ class StaffRequiredMixin(RoleRequiredMixin):
     allowed_roles = ("FRONT_DESK", "BRANCH_MANAGER", "ADMIN")
 
 
+class ManagerRequiredMixin(RoleRequiredMixin):
+    allowed_roles = ("BRANCH_MANAGER", "ADMIN")
+
+
 class BranchScopedMixin:
     """Limits a staff list to the user's home branch. Admins see every branch."""
 

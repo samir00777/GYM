@@ -69,6 +69,12 @@ class MemberProfile(TimeStampedModel):
     qr_token = models.CharField(
         max_length=40, unique=True, default=new_qr_token, editable=False
     )
+    has_card = models.BooleanField(
+        default=False, help_text="A printed code opens the door as well"
+    )
+    code_version = models.PositiveSmallIntegerField(
+        default=1, editable=False, help_text="A new number makes a new key on the phone"
+    )
     joined_on = models.DateField(default=timezone.localdate)
 
     class Meta:
@@ -76,6 +82,12 @@ class MemberProfile(TimeStampedModel):
 
     def __str__(self):
         return f"{self.user} ({self.member_code})"
+
+    def checkin_key(self) -> str:
+        """The secret with which the phone makes the changing QR code."""
+        from apps.attendance.services import checkin_key
+
+        return checkin_key(self)
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
