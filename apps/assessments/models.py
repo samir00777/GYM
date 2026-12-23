@@ -18,6 +18,7 @@ class FitnessAssessment(TimeStampedModel):
         "trainers.TrainerProfile",
         on_delete=models.SET_NULL,
         null=True,
+        blank=True,
         related_name="fitness_assessments",
     )
     date = models.DateField(default=timezone.localdate)
@@ -144,7 +145,11 @@ class RehabPlan(TimeStampedModel):
         InjuryRecord, on_delete=models.CASCADE, related_name="rehab_plans"
     )
     created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
     )
     start_date = models.DateField(default=timezone.localdate)
     weeks = models.PositiveSmallIntegerField(

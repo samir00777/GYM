@@ -608,6 +608,10 @@ def activate_subscription(subscription: Subscription) -> Subscription:
     subscription.status = Subscription.Status.ACTIVE
     subscription.cancel_reason = ""
     subscription.save()
+    # A prepared renewal nobody paid is out of date now: nobody should pay twice.
+    member.subscriptions.filter(
+        status=Subscription.Status.PENDING, payment=None
+    ).exclude(pk=subscription.pk).delete()
     if member.branch_id is None:
         member.branch = subscription.branch
         member.save(update_fields=["branch", "updated_at"])

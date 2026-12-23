@@ -250,6 +250,7 @@ class GiftCard(TimeStampedModel):
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
+        blank=True,
         related_name="gift_cards",
     )
     recipient_email = models.EmailField()

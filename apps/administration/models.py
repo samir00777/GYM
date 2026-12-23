@@ -17,6 +17,7 @@ class AuditLog(TimeStampedModel):
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
+        blank=True,
         related_name="audit_logs",
     )
     action = models.CharField(max_length=10, choices=Action.choices)
@@ -109,6 +110,7 @@ class MaintenanceTicket(TimeStampedModel):
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
+        blank=True,
         related_name="maintenance_tickets",
     )
     description = models.TextField(max_length=1000)
@@ -124,10 +126,15 @@ class MaintenanceTicket(TimeStampedModel):
         return f"{self.asset.name}: {self.description[:40]}"
 
     def resolve(self):
-        """Close the ticket; the machine works again once no other ticket is open."""
+        """Close the ticket; the machine works again once no other ticket is open.
+
+        A machine that was retired in the meantime stays retired.
+        """
         self.status = self.Status.RESOLVED
         self.resolved_at = timezone.now()
         self.save(update_fields=["status", "resolved_at", "updated_at"])
+        if self.asset.status == EquipmentAsset.Status.RETIRED:
+            return
         if not self.asset.tickets.exclude(status=self.Status.RESOLVED).exists():
             self.asset.status = EquipmentAsset.Status.WORKING
             self.asset.save(update_fields=["status", "updated_at"])
@@ -191,6 +198,7 @@ class ReportExport(TimeStampedModel):
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
+        blank=True,
         related_name="report_exports",
     )
     report_type = models.CharField(max_length=40)

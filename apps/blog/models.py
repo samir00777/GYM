@@ -48,6 +48,7 @@ class Article(TimeStampedModel):
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
+        blank=True,
         related_name="articles",
     )
     category = models.ForeignKey(

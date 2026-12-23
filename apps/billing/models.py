@@ -111,6 +111,7 @@ class Subscription(TimeStampedModel):
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
+        blank=True,
         related_name="paid_subscriptions",
     )
     payment = models.ForeignKey(

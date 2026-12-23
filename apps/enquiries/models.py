@@ -101,6 +101,7 @@ class FollowUp(TimeStampedModel):
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
+        blank=True,
         related_name="follow_ups",
     )
     channel = models.CharField(
