@@ -32,6 +32,7 @@ TRACKED = {
         "freeze_days_allowed",
         "is_active",
     ],
+    "billing.Refund": ["payment", "amount", "reason", "method", "status"],
     "billing.Coupon": [
         "code",
         "discount_type",

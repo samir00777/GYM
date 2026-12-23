@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Refunds · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Refunds" text="Nobody decides about an own request. Each refund gets a credit note." %}
+  {% include "administration/_tabs.html" %}
+  <form class="gf-form gf-card gf-filters gf-static" method="get">
+    <div class="gf-field"><label for="payment">Payment or invoice number</label><input id="payment" name="payment" required placeholder="GF/2026-27/0012"></div>
+    <div class="gf-field"><button class="btn btn-primary">Start a refund</button></div>
+  </form>
+  <nav class="gf-chips mb-4" aria-label="Which refunds">
+    <a class="gf-chip{% if show != 'finished' %} is-hot{% endif %}" href="{% url 'billing:refunds' %}"{% if show != "finished" %} aria-current="true"{% endif %}>Open</a>
+    <a class="gf-chip{% if show == 'finished' %} is-hot{% endif %}" href="{% url 'billing:refunds' %}?show=finished"{% if show == "finished" %} aria-current="true"{% endif %}>Finished</a>
+  </nav>
+  {% if refunds %}
+  <div class="gf-grid">
+    {% for refund in refunds %}
+    <article class="gf-card gf-pad gf-static" aria-labelledby="refund-{{ refund.pk }}">
+      <h2 class="h3" id="refund-{{ refund.pk }}">{{ refund.amount|inr }} for {{ refund.payment.member.user|default:"a counter sale" }}</h2>
+      <p class="gf-muted mb-2">{{ refund.description }}<br>Paid {{ refund.payment.amount|inr }} on {{ refund.payment.paid_at|date:"j M Y" }}, payment {{ refund.payment_id }}</p>
+      <div class="gf-chips mb-3">
+        <span class="gf-chip {% if refund.status == 'DONE' %}is-ok{% elif refund.status == 'FAILED' %}is-bad{% elif refund.status == 'REQUESTED' %}is-warn{% endif %}">{{ refund.get_status_display }}</span>
+        <span class="gf-chip">{{ refund.get_reason_display }}</span>
+        <span class="gf-chip">{{ refund.get_method_display }}</span>
+        {% if not refund.end_product %}<span class="gf-chip">The product stays</span>{% elif refund.ends_on %}<span class="gf-chip">Ends on {{ refund.ends_on|date:"j M Y" }}</span>{% endif %}
+      </div>
+      {% if refund.note %}<p>{{ refund.note }}</p>{% endif %}
+      {% if refund.error %}<p class="gf-notice">{{ refund.error }}</p>{% endif %}
+      <p class="gf-muted">Asked by {{ refund.requested_by|default:"the site" }} on {{ refund.created_at|date:"j M Y" }}.{% if refund.decided_by %} Decided by {{ refund.decided_by }}.{% endif %}{% if refund.credit_note %} <a href="{% url 'billing:credit_note' refund.credit_note.pk %}">Credit note {{ refund.credit_note.number }}</a>{% endif %}</p>
+      <form class="gf-form" method="post" action="{% url 'billing:refund_decide' refund.pk %}">{% csrf_token %}
+        {% if refund.status == "REQUESTED" %}
+        {% if refund.is_mine %}<p>Another person decides about your request.</p><div class="gf-actions"><button class="btn btn-outline-light" name="action" value="reject">Take it back</button></div>
+        {% elif refund.problem %}<p>{{ refund.problem }}</p>
+        {% else %}
+        <div class="gf-field"><label for="note-{{ refund.pk }}">Reason, if you say no</label><input id="note-{{ refund.pk }}" name="note" maxlength="300"></div>
+        <div class="gf-actions"><button class="btn btn-primary" name="action" value="approve">Approve</button><button class="btn btn-outline-light" name="action" value="reject">Do not approve</button></div>
+        {% endif %}
+        {% elif refund.status == "APPROVED" and refund.method == "CASH" %}<div class="gf-actions"><button class="btn btn-primary" name="action" value="paid">The cash is paid out</button></div>
+        {% elif refund.status == "PROCESSING" and user.role != "FRONT_DESK" %}<div class="gf-actions"><button class="btn btn-outline-light" name="action" value="paid">The provider shows it as done</button></div>
+        {% elif refund.status == "FAILED" and not refund.problem %}<div class="gf-actions"><button class="btn btn-primary" name="action" value="retry">Try again</button><button class="btn btn-outline-light" name="action" value="cash">Pay in cash</button></div>
+        {% endif %}
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+  {% include "components/pagination.html" %}
+  {% elif show == "finished" %}{% include "components/empty_state.html" with text="No refund is finished yet." symbol="rupee" %}
+  {% else %}{% include "components/empty_state.html" with text="No open refunds." symbol="rupee" %}{% endif %}
+</div>
+{% endblock %}

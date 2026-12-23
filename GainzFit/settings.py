@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import sys
+import tempfile
 from pathlib import Path
 
 import environ
@@ -230,6 +231,10 @@ MEDIA_ROOT = BASE_DIR / "media"
 # Private uploads (progress photos, certificates, message attachments) live outside
 # MEDIA_ROOT and are only ever served by core.ProtectedMediaView.
 PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
+if TESTING:
+    # Tests save pictures and PDFs too. They must never land in the real folders.
+    _test_files = Path(tempfile.gettempdir()) / "gainzfit-tests"
+    MEDIA_ROOT, PRIVATE_MEDIA_ROOT = _test_files / "media", _test_files / "private"
 
 # Email prints to the console unless .env says otherwise
 
@@ -254,6 +259,8 @@ PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", default="dummy")  # "dummy" or "razorpa
 RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", default="")
 RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", default="")
 RAZORPAY_WEBHOOK_SECRET = env("RAZORPAY_WEBHOOK_SECRET", default="")
+# Up to this amount in rupees a branch manager approves refunds. Above it, an admin.
+REFUND_MANAGER_LIMIT = env.int("REFUND_MANAGER_LIMIT", default=5000)
 SMS_BACKEND = env("SMS_BACKEND", default="console")
 WHATSAPP_BACKEND = env("WHATSAPP_BACKEND", default="console")
 AI_MEAL_PHOTO_ENABLED = env.bool("AI_MEAL_PHOTO_ENABLED", default=False)

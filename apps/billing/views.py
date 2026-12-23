@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -22,18 +23,28 @@ from django.views.generic import (
 
 from apps.administration.services import log_action
 from apps.core.mixins import MemberRequiredMixin, RoleRequiredMixin
-from apps.core.utils import client_ip
+from apps.core.utils import client_ip, format_inr
 from apps.notifications.services import leave_waiting
 
-from . import services
+from . import refunds, services
+from .documents import credit_note_pdf
 from .forms import (
     CancelForm,
     CheckoutForm,
     CoveredMemberForm,
     FreezeForm,
+    RefundForm,
     TransferForm,
 )
-from .models import ClassPack, Invoice, MembershipPlan, Payment, Subscription
+from .models import (
+    ClassPack,
+    CreditNote,
+    Invoice,
+    MembershipPlan,
+    Payment,
+    Refund,
+    Subscription,
+)
 from .webhooks import handle_webhook
 
 logger = logging.getLogger(__name__)
@@ -360,6 +371,8 @@ class PaymentSuccessView(RoleRequiredMixin, DetailView):
             invoice=getattr(self.object, "invoice", None),
             is_new=bool(paid_at and paid_at > timezone.now() - timedelta(minutes=2)),
             at_desk=self.request.user.is_staff_role(),
+            refunds=self.object.refunds.select_related("credit_note"),
+            can_refund=not refunds.why_no_refund(self.object),
             **kwargs,
         )
 
@@ -606,5 +619,166 @@ class InvoiceDownloadView(RoleRequiredMixin, View):
             services.invoice_pdf(invoice), content_type="application/pdf"
         )
         name = services.invoice_filename(invoice)
+        response["Content-Disposition"] = f'attachment; filename="{name}"'
+        return response
+
+
+class RefundRequestView(RoleRequiredMixin, FormView):
+    """A member asks for money back, or staff ask for them."""
+
+    allowed_roles = BUYERS
+    form_class = RefundForm
+    template_name = "billing/refund_form.html"
+
+    @cached_property
+    def payment(self):
+        return get_object_or_404(
+            services.payments_for(self.request.user), pk=self.kwargs["pk"]
+        )
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and request.user.role in BUYERS:
+            problem = refunds.why_no_refund(self.payment)
+            if not problem and request.user.is_member():
+                amount, text = refunds.suggested_refund(self.payment)
+                problem = "" if amount else f"{text} Please talk to the front desk."
+            if problem:
+                messages.error(request, problem)
+                return redirect("billing:success", pk=self.payment.pk)
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        return {
+            **super().get_form_kwargs(),
+            "payment": self.payment,
+            "user": self.request.user,
+        }
+
+    def form_valid(self, form):
+        data, is_member = form.cleaned_data, self.request.user.is_member()
+        try:
+            refunds.request_refund(
+                self.payment,
+                form.suggested if is_member else data["amount"],
+                data["reason"],
+                self.request.user,
+                note=data["note"],
+                method=data.get("method", ""),
+                end_product=data.get("end_product", True),
+                ends_on=data.get("ends_on"),
+            )
+        except ValidationError as error:
+            form.add_error(None, error)
+            return self.form_invalid(form)
+        messages.success(
+            self.request,
+            (
+                "We got your request and write to you soon."
+                if is_member
+                else "The refund is requested. Another person decides about it."
+            ),
+        )
+        if is_member:
+            return redirect("billing:success", pk=self.payment.pk)
+        return redirect("billing:refunds")
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            payment=self.payment,
+            description=services.describe_payment(self.payment),
+            **kwargs,
+        )
+
+
+class RefundListView(RoleRequiredMixin, ListView):
+    """Open refunds with their buttons, and the ones that are finished."""
+
+    allowed_roles = ("FRONT_DESK", "BRANCH_MANAGER", "ADMIN")
+    template_name = "billing/refund_list.html"
+    context_object_name = "refunds"
+    paginate_by = 12
+
+    def get(self, request, *args, **kwargs):
+        # The search opens the refund form of a payment or an invoice.
+        words = request.GET.get("payment", "").strip()
+        if words:
+            found = services.payments_for(request.user).filter(
+                Q(invoice__number__iexact=words)
+                | Q(pk=int(words) if words.isdecimal() and len(words) < 18 else 0)
+            )
+            if found:
+                return redirect("billing:refund_request", pk=found[0].pk)
+            messages.error(request, f"No payment or invoice has the number {words}.")
+        return super().get(request, *args, **kwargs)
+
+    def get_queryset(self):
+        found = refunds.visible_refunds(self.request.user)
+        if self.request.GET.get("show") == "finished":
+            return found.exclude(status__in=refunds.OPEN).select_related("credit_note")
+        return found.filter(status__in=refunds.OPEN).order_by("created_at")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(
+            show=self.request.GET.get("show", ""), **kwargs
+        )
+        for refund in context["refunds"]:
+            refund.problem = refunds.why_not_decide(refund, self.request.user)
+            refund.is_mine = refund.requested_by_id == self.request.user.pk
+            refund.description = services.describe_payment(refund.payment)
+        return context
+
+
+class RefundDecisionView(RoleRequiredMixin, View):
+    allowed_roles = ("FRONT_DESK", "BRANCH_MANAGER", "ADMIN")
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        refund = get_object_or_404(refunds.visible_refunds(request.user), pk=pk)
+        action, note = request.POST.get("action"), request.POST.get("note", "")
+        try:
+            if action == "approve":
+                refund = refunds.approve_refund(refund, request.user)
+            elif action == "reject":
+                refund = refunds.reject_refund(refund, request.user, note)
+            elif action == "retry":
+                refund = refunds.try_again(refund, request.user)
+            elif action == "cash":
+                refund = refunds.try_again(refund, request.user, in_cash=True)
+            elif action == "paid":
+                refund = self.paid_out(refund)
+            else:
+                return HttpResponseBadRequest("Unknown action.")
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
+        else:
+            state = refund.get_status_display()
+            messages.success(
+                request, f"Refund of {format_inr(refund.amount)}: {state}."
+            )
+        return redirect("billing:refunds")
+
+    def paid_out(self, refund):
+        """Cash left the till, or a manager saw it as done in the provider's dashboard."""
+        is_cash = refund.method == Refund.Method.CASH
+        if not is_cash and self.request.user.role == "FRONT_DESK":
+            raise ValidationError("A manager or an admin checks this.")
+        if is_cash and refund.status != Refund.Status.APPROVED:
+            raise ValidationError("This refund is not waiting for cash.")
+        return refunds.complete_refund(refund)
+
+
+class CreditNoteDownloadView(RoleRequiredMixin, View):
+    allowed_roles = BUYERS
+
+    def get(self, request, pk):
+        credit_note = get_object_or_404(
+            CreditNote.objects.select_related("refund", "invoice__payment__branch"),
+            pk=pk,
+            invoice__payment__in=services.payments_for(request.user),
+        )
+        response = HttpResponse(
+            credit_note_pdf(credit_note), content_type="application/pdf"
+        )
+        name = services.invoice_filename(credit_note)
         response["Content-Disposition"] = f'attachment; filename="{name}"'
         return response

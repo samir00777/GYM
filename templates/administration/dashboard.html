@@ -26,8 +26,8 @@
     <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-lime-text)">{% icon "users" %}<strong>{{ kpis.active_members }}</strong><span>Active members</span></div>
     <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-accent)">{% icon "scan" %}<strong>{{ kpis.checkins_today }}</strong><span>Check-ins today</span></div>
     {% if with_money %}
-    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-success)">{% icon "rupee" %}<strong>{{ kpis.revenue_today|inr }}</strong><span>Revenue today, GST included</span></div>
-    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-success)">{% icon "rupee" %}<strong>{{ kpis.revenue_month|inr }}</strong><span>Revenue this month, GST included</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-success)">{% icon "rupee" %}<strong>{{ kpis.revenue_today|inr }}</strong><span>Revenue today after refunds</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-success)">{% icon "rupee" %}<strong>{{ kpis.revenue_month|inr }}</strong><span>Revenue this month after refunds</span></div>
     {% endif %}
     <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-accent)">{% icon "message" %}<strong>{{ kpis.new_leads }}</strong><span>New leads this month</span></div>
     <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-lime-text)">{% icon "percent" %}<strong>{{ kpis.conversion_rate }}%</strong><span>Of this month's leads joined</span></div>
@@ -53,7 +53,7 @@
     <details><summary>Show the numbers</summary>
       <div class="gf-table-wrap mt-3" tabindex="0" role="region" aria-label="Revenue per day"><table class="gf-table">
         <thead><tr><th scope="col">Day</th><th scope="col" class="num">Payments</th><th scope="col" class="num">Amount</th></tr></thead>
-        <tbody>{% for row in revenue %}<tr><td>{{ row.label }}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.amount|inr }}</td></tr>{% endfor %}</tbody>
+        <tbody>{% for row in revenue %}<tr><td>{{ row.label }}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.net|inr }}</td></tr>{% endfor %}</tbody>
       </table></div>
     </details>
   </section>

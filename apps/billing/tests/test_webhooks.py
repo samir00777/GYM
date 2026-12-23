@@ -260,13 +260,23 @@ class WebhookTests(TestCase):
         self.assertEqual(self.payment.status, "DISPUTED")
         self.assertTrue(self.payment.needs_check)
         self.assertTrue(self.member.has_active_membership())
-        with self.assertLogs("apps.billing.services", "ERROR"):
-            self.hook(message("payment.dispute.lost", entity()), "evt_2")
-        self.assertIn("lost", self.payment.failure_reason)
-        self.hook(message("payment.dispute.won", entity()), "evt_3")
+        self.hook(message("payment.dispute.won", entity()), "evt_2")
         self.assertEqual(
             (self.payment.status, self.payment.needs_check), ("PAID", False)
         )
+
+    def test_lost_dispute_is_a_refund(self):
+        self.callback()
+        with self.assertLogs("apps.billing.services", "ERROR"):
+            self.hook(message("payment.dispute.created", entity()))
+            self.hook(message("payment.dispute.lost", entity()), "evt_2")
+        self.hook(message("payment.dispute.closed", entity()), "evt_3")
+        self.assertEqual(
+            (self.payment.status, self.payment.refunded_amount), ("REFUNDED", 1180)
+        )
+        self.assertIn("lost", self.payment.failure_reason)
+        self.assertTrue(self.payment.needs_check)
+        self.assertEqual(self.payment.refunds.get().credit_note.gst_amount, 180)
 
     # Reconciliation
 

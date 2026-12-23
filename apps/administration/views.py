@@ -107,7 +107,7 @@ class AdminDashboardView(StaffRequiredMixin, BranchChoiceMixin, TemplateView):
         if with_money:
             revenue = services.revenue_by_period(start, today, scope, "day")
             context["revenue"] = revenue
-            context["revenue_chart"] = chart("Revenue", revenue, "amount", money=True)
+            context["revenue_chart"] = chart("Revenue", revenue, "net", money=True)
         return context
 
 
@@ -145,9 +145,11 @@ class RevenueReportView(ReportView):
         context = self.get_context_data(
             form=form,
             rows=rows,
-            chart=chart("Revenue", rows, "amount", money=True),
+            chart=chart("Revenue after refunds", rows, "net", money=True),
             purposes=services.revenue_by_purpose(start, end, scope),
             total=sum(row["amount"] for row in rows),
+            refunds=sum(row["refunds"] for row in rows),
+            net=sum(row["net"] for row in rows),
             gst=sum(row["gst"] for row in rows),
             count=sum(row["count"] for row in rows),
         )
@@ -278,6 +280,7 @@ class ExportCSVView(ManagerRequiredMixin, PayrollMixin, View):
             ("Method", lambda p: p.get_method_display()),
             ("Amount", lambda p: p.amount),
             ("GST in amount", lambda p: p.gst_amount),
+            ("Paid back so far", lambda p: p.refunded_amount),
             ("Member code", lambda p: p.member.member_code if p.member else ""),
             ("Member", lambda p: p.member.user if p.member else ""),
             ("Branch", lambda p: p.branch or ""),

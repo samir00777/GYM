@@ -3,12 +3,14 @@ from django.contrib import admin
 from .models import (
     ClassPack,
     Coupon,
+    CreditNote,
     CreditWallet,
     Invoice,
     MembershipPlan,
     MembershipTransfer,
     Payment,
     Referral,
+    Refund,
     Subscription,
     WebhookEvent,
 )
@@ -77,6 +79,8 @@ class PaymentAdmin(admin.ModelAdmin):
     search_fields = (*MEMBER_SEARCH, "gateway_order_id", "gateway_payment_id")
     list_select_related = ("member__user", "branch")
     raw_id_fields = ("member", "coupon", "class_pack")
+    # A new state here would move no money. Refunds are made in /billing/refunds/.
+    readonly_fields = ("status", "refunded_amount", "fulfilled_at")
     date_hierarchy = "created_at"
 
 
@@ -137,3 +141,32 @@ class MembershipTransferAdmin(admin.ModelAdmin):
     search_fields = ("to_email", "subscription__member__user__email")
     list_select_related = ("subscription__member__user", "subscription__plan")
     raw_id_fields = ("subscription", "payment")
+
+
+@admin.register(Refund)
+class RefundAdmin(admin.ModelAdmin):
+    """Only to look at. Refunds are decided in /billing/refunds/, with all rules."""
+
+    list_display = ("id", "payment", "amount", "reason", "method", "status", "done_at")
+    list_filter = ("status", "reason", "method")
+    search_fields = ("payment__member__user__email", "gateway_refund_id")
+    list_select_related = ("payment",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(CreditNote)
+class CreditNoteAdmin(admin.ModelAdmin):
+    list_display = ("number", "invoice", "taxable_amount", "gst_amount", "created_at")
+    search_fields = ("number", "invoice__number")
+    list_select_related = ("invoice",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

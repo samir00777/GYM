@@ -97,6 +97,7 @@ def dashboard_tasks(user) -> list[dict]:
     """What waits for this person: text, address and the words of the link."""
     from django.urls import reverse
 
+    from apps.billing.refunds import refund_tasks
     from apps.billing.services import payments_to_check
     from apps.core.services import visible_contact_messages
     from apps.notifications.services import failed_deliveries
@@ -114,6 +115,16 @@ def dashboard_tasks(user) -> list[dict]:
                 "is_late": bool(late),
                 "url": reverse("core:contact_inbox"),
                 "action": "Open the messages",
+            }
+        )
+    refunds = refund_tasks(user)
+    if refunds:
+        tasks.append(
+            {
+                "text": _count(refunds, "refund waits", "refunds wait") + " for you",
+                "is_late": False,
+                "url": reverse("billing:refunds"),
+                "action": "Open the refunds",
             }
         )
     checks = payments_to_check(user).count()
@@ -177,9 +188,29 @@ def paid_payments(start: date, end: date, scope: Scope = None) -> QuerySet:
 
     return _within(
         _between(
-            Payment.objects.filter(status__in=Payment.MONEY_IN), "paid_at", start, end
+            # A payment that was only marked as refunded by hand never counted as income.
+            Payment.objects.filter(
+                Q(status__in=Payment.MONEY_IN) | Q(refunded_amount__gt=0)
+            ),
+            "paid_at",
+            start,
+            end,
         ),
         scope,
+    )
+
+
+def refunds_done(start: date, end: date, scope: Scope = None) -> QuerySet:
+    """Money that went back in this time, also for older payments."""
+    from apps.billing.models import Refund
+
+    done = _between(Refund.objects.filter(status="DONE"), "done_at", start, end)
+    return _within(done, scope, "payment__branch")
+
+
+def net_revenue(start: date, end: date, scope: Scope = None) -> Decimal:
+    return _total(paid_payments(start, end, scope)) - _total(
+        refunds_done(start, end, scope)
     )
 
 
@@ -212,8 +243,8 @@ def kpi_summary(scope: Scope = None, *, with_money: bool = True) -> dict:
         ).count(),
     }
     if with_money:
-        summary["revenue_today"] = _total(paid_payments(today, today, scope))
-        summary["revenue_month"] = _total(paid_payments(month_start, today, scope))
+        summary["revenue_today"] = net_revenue(today, today, scope)
+        summary["revenue_month"] = net_revenue(month_start, today, scope)
     return summary
 
 
@@ -370,7 +401,10 @@ def period_label(day: date, period: str) -> str:
 def revenue_by_period(
     start: date, end: date, scope: Scope = None, period: str | None = None
 ) -> list[dict]:
-    """Paid money per day, week or month, with zero rows for quiet periods."""
+    """Money per day, week or month, with zero rows for quiet periods.
+
+    amount is all that was paid, refunds what went back, and net the rest.
+    """
     period = period or pick_period(start, end)
     rows = (
         paid_payments(start, end, scope)
@@ -380,15 +414,25 @@ def revenue_by_period(
         .order_by("bucket")
     )
     found = {_as_day(row["bucket"]): row for row in rows}
+    back = {
+        _as_day(row["bucket"]): row["amount"]
+        for row in refunds_done(start, end, scope)
+        .annotate(bucket=_truncate(period, "done_at"))
+        .values("bucket")
+        .annotate(amount=Sum("amount"))
+        .order_by("bucket")
+    }
     empty = {"amount": Decimal(0), "gst": Decimal(0), "count": 0}
     result = []
     for day in _period_starts(start, end, period):
-        row = found.get(day, empty)
+        row, refunds = found.get(day, empty), back.get(day, Decimal(0))
         result.append(
             {
                 "day": day,
                 "label": period_label(day, period),
                 "amount": row["amount"],
+                "refunds": refunds,
+                "net": row["amount"] - refunds,
                 "gst": row["gst"],
                 "count": row["count"],
             }

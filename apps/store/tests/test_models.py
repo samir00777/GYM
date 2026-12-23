@@ -141,6 +141,7 @@ class StoreModelTests(TestCase):
         self.pay(order)
         self.assertEqual((order.status, self.stock()), ("CANCELLED", 3))
         self.assertTrue(manager.notifications.filter(title__contains="Refund").exists())
+        self.assertEqual(order.payment.refunds.get().amount, order.payment.amount)
         self.assertTrue(
             self.member.user.notifications.filter(message__contains="refunds").exists()
         )

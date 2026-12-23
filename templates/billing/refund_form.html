@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Refund · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page gf-narrow">
+  {% include "components/page_header.html" with title="Ask for a refund" text=description %}
+  <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
+    {% csrf_token %}
+    {% if user.is_member %}
+    <p>You paid {{ payment.amount|inr }}. {{ form.explanation }} We would pay back <strong>{{ form.suggested|inr }}</strong>.</p>
+    <p class="gf-muted">When we agree, what is not used ends on that day.</p>
+    {% else %}
+    <p>{% if payment.member %}<strong>{{ payment.member.user }}</strong>, {{ payment.member.member_code }}, {% endif %}paid {{ payment.amount|inr }} by {{ payment.get_method_display }} on {{ payment.paid_at|date:"j M Y" }}.</p>
+    {% endif %}
+    {{ form }}
+    <div class="gf-actions">
+      <button class="btn btn-primary">Send the request</button>
+      <a class="btn btn-link" href="{% url 'billing:success' payment.pk %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

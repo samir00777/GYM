@@ -2,13 +2,10 @@ import logging
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
-from io import BytesIO
-from xml.sax.saxutils import escape
 
 from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.core.files.base import ContentFile
 from django.db import IntegrityError, transaction
 from django.db.models import F, Q
 from django.http import Http404
@@ -19,6 +16,12 @@ from django.utils import timezone
 from apps.core import ratelimit
 from apps.core.utils import format_inr, send_templated_email
 
+from .documents import (  # noqa: F401
+    gst_split,
+    invoice_filename,
+    invoice_pdf,
+    render_invoice_pdf,
+)
 from .gateways import (
     DummyGateway,
     GatewayError,
@@ -501,123 +504,6 @@ def _create_invoice(payment: Payment) -> Invoice:
         except IntegrityError:
             if attempt == 4 or Invoice.objects.filter(payment=payment).exists():
                 raise
-
-
-def gst_split(invoice: Invoice) -> tuple[Decimal, Decimal]:
-    """CGST and SGST, one half each. An odd paisa goes to SGST."""
-    central = money(invoice.gst_amount / 2)
-    return central, invoice.gst_amount - central
-
-
-def render_invoice_pdf(invoice: Invoice) -> bytes:
-    """The GST invoice as a one-page A4 PDF."""
-    from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet
-    from reportlab.lib.units import mm
-    from reportlab.platypus import (
-        Paragraph,
-        SimpleDocTemplate,
-        Spacer,
-        Table,
-        TableStyle,
-    )
-
-    from apps.core.models import SiteSetting
-
-    def rupees(value):
-        # The built-in PDF fonts have no rupee sign.
-        return format_inr(value).replace("₹", "Rs. ")
-
-    def text(*lines, style="Normal"):
-        return Paragraph(
-            "<br/>".join(escape(str(x)) for x in lines if x), styles[style]
-        )
-
-    site, styles = SiteSetting.load(), getSampleStyleSheet()
-    payment, member = invoice.payment, invoice.payment.member
-    seller = [site.gym_name]
-    if payment.branch:
-        seller += [payment.branch.name, payment.branch.address]
-    if site.gst_number:
-        seller.append(f"GSTIN: {site.gst_number}")
-    buyer = ["Billed to"]
-    if member:
-        user = member.user
-        buyer += [user, member.member_code, user.email, user.phone]
-    else:
-        buyer.append("Counter sale")
-
-    rate = ""
-    if payment.purpose != Payment.Purpose.STORE and invoice.taxable_amount:
-        half = invoice.gst_amount * 50 / invoice.taxable_amount
-        rate = f" ({half.quantize(Decimal('0.1')).normalize():f}%)"
-    central, state = gst_split(invoice)
-    description = Paragraph(
-        escape(describe_payment(payment).replace("₹", "Rs. ")), styles["Normal"]
-    )
-    rows = [
-        ["Description", "Amount"],
-        [description, rupees(invoice.taxable_amount)],
-        ["Taxable value", rupees(invoice.taxable_amount)],
-        [f"CGST{rate}", rupees(central)],
-        [f"SGST{rate}", rupees(state)],
-        ["Total", rupees(payment.amount)],
-    ]
-    table = Table(rows, colWidths=[125 * mm, 45 * mm])
-    table.setStyle(
-        TableStyle(
-            [
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EEF1F5")),
-                ("ALIGN", (1, 0), (1, -1), "RIGHT"),
-                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ("LINEBELOW", (0, 0), (-1, -1), 0.5, colors.HexColor("#D9DEE5")),
-                ("TOPPADDING", (0, 0), (-1, -1), 6),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-            ]
-        )
-    )
-    parties = Table([[text(*seller), text(*buyer)]], colWidths=[85 * mm, 85 * mm])
-    parties.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
-    paid_on = timezone.localtime(payment.paid_at or invoice.created_at)
-    story = [
-        text("Tax invoice", style="Title"),
-        text(f"Invoice {invoice.number}", f"Date: {paid_on:%d %b %Y}"),
-        Spacer(1, 6 * mm),
-        parties,
-        Spacer(1, 6 * mm),
-        table,
-        Spacer(1, 6 * mm),
-        text(f"Paid by {payment.get_method_display()} on {paid_on:%d %b %Y}."),
-    ]
-    if payment.gateway == DummyGateway.name:
-        story.append(text("Test payment. No money was taken."))
-    buffer = BytesIO()
-    SimpleDocTemplate(
-        buffer,
-        pagesize=A4,
-        title=f"Invoice {invoice.number}",
-        author=site.gym_name,
-        leftMargin=20 * mm,
-        rightMargin=20 * mm,
-    ).build(story)
-    return buffer.getvalue()
-
-
-def invoice_filename(invoice: Invoice) -> str:
-    return f"{invoice.number.replace('/', '-')}.pdf"
-
-
-def invoice_pdf(invoice: Invoice) -> bytes:
-    """The PDF of an invoice. The first one made is kept, so it never changes later."""
-    if not invoice.pdf:
-        invoice.pdf.save(
-            invoice_filename(invoice), ContentFile(render_invoice_pdf(invoice))
-        )
-    with invoice.pdf.open("rb") as stored:
-        return stored.read()
 
 
 def _email_invoice(invoice: Invoice) -> None:
@@ -1133,10 +1019,10 @@ def request_transfer(subscription: Subscription, to_email: str) -> MembershipTra
 
 
 def complete_transfer(transfer: MembershipTransfer) -> bool:
-    """Move a paid transfer. If things changed meanwhile, tell staff to refund the fee."""
-    from django.contrib.auth import get_user_model
-
+    """Move a paid transfer. If things changed meanwhile, ask for a refund of the fee."""
     from apps.notifications.services import notify
+
+    from .refunds import request_missing_refund
 
     subscription = transfer.subscription
     old_member = transfer.payment.member
@@ -1176,22 +1062,15 @@ def complete_transfer(transfer: MembershipTransfer) -> bool:
         old_member.user,
         "Transfer not possible",
         f"{transfer.to_email} can no longer take the membership. "
-        "It stays yours. Ask the front desk to refund the fee.",
+        "It stays yours, and we pay the fee back.",
         link,
         "MEMBERSHIP",
     )
-    managers = get_user_model().objects.filter(
-        role="BRANCH_MANAGER", home_branch=subscription.branch, is_active=True
+    request_missing_refund(
+        transfer.payment,
+        "TRANSFER_FAILED",
+        f"{transfer.to_email} could not take the membership.",
     )
-    for manager in managers:
-        notify(
-            manager,
-            "Refund a transfer fee",
-            f"{old_member} paid {format_inr(transfer.payment.amount)} for a transfer "
-            "that could not go through.",
-            reverse("billing:success", args=[transfer.payment_id]),
-            "MEMBERSHIP",
-        )
     return False
 
 

@@ -239,3 +239,29 @@ Decided on my own:
 - The methods for automatic renewal (`create_mandate`, `cancel_mandate`) come with section 7.3.
 - Not tested with the real Razorpay yet. This needs the test keys and a public address (question 5).
 - Test changed on purpose: a payment without proof stays "started". Only the provider can say "failed".
+
+### Part 4: closed B5
+
+- A member asks for a refund on the page of the payment, staff ask in `/billing/refunds/`. The front desk asks,
+  a manager decides up to `REFUND_MANAGER_LIMIT` (5,000 rupees), an admin decides about everything. Nobody decides
+  about an own request.
+- The site suggests the unused part: days of a membership, credits of a class pack, sessions of a package. A
+  member cannot change the amount.
+- With the approval the product ends: the membership today or on a chosen day with its later bookings, unused
+  credits, open training sessions, an unused gift card. Goods go back into the stock.
+- The money goes back through Razorpay, in cash or as shop credit. When it is done, the credit note `GC/2026-27/0001`
+  is written, and the revenue report shows paid, refunded and left.
+- A transfer that fails, a sold-out order that was paid too late, a lost dispute and a refund made in the Razorpay
+  dashboard all become refunds by themselves.
+
+Decided on my own:
+
+- Several small refunds of one payment count together for the limit of the manager.
+- The joining fee is treated like the rest of the price. A lawyer or Samir can change this with the refund policy.
+- When Razorpay says no (for example after six months), the staff try again or pay in cash.
+- Extra fields of `Refund`: `end_product`, `ends_on` and `error`. The code is in `apps/billing/refunds.py`, and the
+  PDFs moved to `apps/billing/documents.py`.
+- The state of a payment can no longer be changed in `/admin/`, because this moved no money.
+- Checked with six processes that ask at the same moment for 60 percent each: one is accepted, five are refused.
+- Tests changed on purpose: a failed transfer and a sold-out order now create a refund and not only a message. Tests
+  save their files in the temporary folder of the computer and no longer in `media/`.

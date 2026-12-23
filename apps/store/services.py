@@ -260,6 +260,15 @@ def _revive(order: Order) -> bool:
     return True
 
 
+def return_order(order: Order) -> bool:
+    """The goods are back: into the stock, and the gift card gets its part again."""
+    with transaction.atomic():
+        Order.objects.filter(pk=order.pk, status__in=["READY", "COMPLETED"]).update(
+            status="PAID"
+        )
+        return order.cancel()
+
+
 def _what_to_do(order: Order) -> str:
     items = ", ".join(
         f"{item.quantity} x {item.product.name}"
@@ -289,6 +298,7 @@ def _tell_staff(order: Order, title: str, message: str) -> None:
 
 
 def _tell_about_refund(order: Order) -> None:
+    from apps.billing.refunds import request_missing_refund
     from apps.core.utils import format_inr
     from apps.notifications.services import notify
 
@@ -302,11 +312,12 @@ def _tell_about_refund(order: Order) -> None:
             reverse("store:orders"),
             "STORE",
         )
-    _tell_staff(
-        order,
-        f"Refund needed: order {order.number}",
-        f"The payment of {amount} came too late and an item has sold out.",
-    )
+    if order.payment:
+        request_missing_refund(
+            order.payment,
+            "OTHER",
+            f"Order {order.number} was paid too late and an item has sold out.",
+        )
 
 
 def orders_for(user) -> QuerySet:

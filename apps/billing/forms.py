@@ -8,7 +8,7 @@ from apps.core.models import Branch
 from apps.core.utils import format_inr
 
 from . import services
-from .models import MembershipPlan, Payment
+from .models import MembershipPlan, Payment, Refund
 
 LATEST_START = timedelta(days=400)
 
@@ -141,3 +141,77 @@ class CoveredMemberForm(forms.Form):
     """Adds someone to a couple, family or corporate plan."""
 
     email = forms.EmailField(label="Email address of their account")
+
+
+class RefundForm(forms.ModelForm):
+    """Staff choose everything. A member only says why, the site works out the amount."""
+
+    MEMBER_REASONS = ("DUPLICATE", "NOT_STARTED", "MEDICAL", "GOODS_RETURNED", "OTHER")
+
+    class Meta:
+        model = Refund
+        fields = ["amount", "reason", "note", "method", "end_product", "ends_on"]
+        labels = {
+            "amount": "Amount in rupees",
+            "note": "What happened?",
+            "method": "How does the money go back?",
+            "end_product": "End what was bought",
+            "ends_on": "Last day of the membership",
+        }
+        help_texts = {"ends_on": "Leave it empty to end it today."}
+        widgets = {
+            "note": forms.Textarea(attrs={"rows": 3}),
+            "method": forms.RadioSelect,
+            "ends_on": date_input(),
+        }
+
+    def __init__(self, *args, payment, user, **kwargs):
+        from . import refunds
+
+        super().__init__(*args, **kwargs)
+        self.payment, self.most = payment, refunds.refundable_amount(payment)
+        self.suggested, self.explanation = refunds.suggested_refund(payment)
+        choose = ("", "Choose a reason")
+        self.fields["reason"].choices = [choose, *Refund.Reason.choices]
+        if user.role == "MEMBER":
+            for name in ("amount", "method", "end_product", "ends_on"):
+                del self.fields[name]
+            self.fields["reason"].choices = [choose] + [
+                choice
+                for choice in Refund.Reason.choices
+                if choice[0] in self.MEMBER_REASONS
+            ]
+            return
+        self.initial.setdefault("amount", self.suggested or None)
+        self.initial["method"] = refunds.default_method(payment)
+        self.fields["amount"].help_text = (
+            f"{self.explanation} At most {format_inr(self.most)}."
+        )
+        self.fields["method"].choices = [
+            choice
+            for choice in Refund.Method.choices
+            if (choice[0] != "ORIGINAL" or payment.gateway_payment_id)
+            and (choice[0] != "WALLET" or payment.member_id)
+        ]
+        self.fields["end_product"].help_text = {
+            "MEMBERSHIP": "Untick it when the member keeps the membership.",
+            "CLASS_PACK": "Removes the credits that are not used.",
+            "PT": "Cancels the sessions that are still open.",
+            "STORE": "Tick it when the goods are back. They go into the stock again.",
+        }.get(payment.purpose, "")
+        if payment.purpose != Payment.Purpose.MEMBERSHIP:
+            del self.fields["ends_on"]
+        if payment.purpose == Payment.Purpose.TRANSFER:
+            del self.fields["end_product"]
+
+    def clean_amount(self):
+        amount = self.cleaned_data["amount"]
+        if amount > self.most:
+            raise ValidationError(f"Enter an amount up to {format_inr(self.most)}.")
+        return amount
+
+    def clean_ends_on(self):
+        day = self.cleaned_data["ends_on"]
+        if day and day < timezone.localdate():
+            raise ValidationError("Choose today or a later day.")
+        return day

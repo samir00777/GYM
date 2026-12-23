@@ -11,7 +11,10 @@ from django.db.models import Sum
 from django.urls import reverse
 from django.utils import timezone
 
-from .gateways import GatewayEvent, PaymentGateway
+from apps.core.utils import format_inr
+
+from . import refunds
+from .gateways import GatewayEvent, PaymentGateway, ProviderRefund
 from .models import Payment, WebhookEvent, money
 from .services import (
     GATEWAYS,
@@ -76,6 +79,8 @@ def _use(message: GatewayEvent, event: WebhookEvent) -> str:
         confirm_payment(payment, paid=message.payment)
     elif message.kind == "failed":
         fail_payment(payment, message.payment.error)
+    elif message.kind == "refund":
+        _use_refund(payment, message.refund)
     elif message.kind == "dispute":
         _use_dispute(payment, message.dispute)
     return ""
@@ -92,6 +97,26 @@ def _find_payment(message: GatewayEvent, gateway: str) -> Payment | None:
     return ours.filter(gateway_payment_id=paid_with).first() if paid_with else None
 
 
+def _use_refund(payment: Payment, report: ProviderRefund) -> None:
+    # Our own name for it, because the report can be faster than the answer to our call.
+    known = next(
+        (
+            refund
+            for refund in payment.refunds.all()
+            if report.id == refund.gateway_refund_id
+            or report.reference == refund.reference
+        ),
+        None,
+    )
+    if known and report.status == "failed":
+        refunds.fail_refund(known, "The provider could not pay it back.")
+    elif known:
+        refunds.complete_refund(known)
+    elif report.status == "processed":
+        note = f"{format_inr(report.amount)} went back in the provider's dashboard."
+        refunds.record_outside_refund(payment, report.amount, note, report.id)
+
+
 def _use_dispute(payment: Payment, state: str) -> None:
     """The member asked the bank for the money back. What was bought stays until the end."""
     if state in ("won", "closed"):
@@ -104,16 +129,17 @@ def _use_dispute(payment: Payment, state: str) -> None:
             status=status, needs_check=False, failure_reason=""
         )
         return
+    if state == "lost":
+        left = payment.amount - payment.refunded_amount
+        note = "The dispute is lost, the provider took the money back."
+        refunds.record_outside_refund(payment, left, note)
+        return
     Payment.objects.filter(pk=payment.pk, status__in=Payment.MONEY_IN).update(
         status=Payment.Status.DISPUTED
     )
     flag_payment(
         payment,
-        (
-            "The dispute is lost. The provider took the money back."
-            if state == "lost"
-            else "The member disputes this payment. Answer in the provider's dashboard."
-        ),
+        "The member disputes this payment. Answer in the provider's dashboard.",
     )
 
 
@@ -133,6 +159,7 @@ def reconcile_open_payments() -> Counter:
         _deliver(payment)
         payment.refresh_from_db()
         count["delivered"] += payment.fulfilled_at is not None
+    count["refunds"] = refunds.send_waiting_refunds()
 
     waiting = Payment.objects.filter(
         gateway=get_gateway().name,

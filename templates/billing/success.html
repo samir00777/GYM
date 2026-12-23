@@ -15,5 +15,16 @@
     {% else %}<a class="btn btn-primary" href="{% url 'billing:subscription' %}">Go to my membership</a>{% endif %}
     {% if invoice %}<a class="btn btn-outline-light" href="{% url 'billing:invoice' invoice.pk %}">Download invoice {{ invoice.number }}</a>{% endif %}
   </div>
+  {% if refunds %}
+  <section class="gf-card gf-pad gf-static text-start mt-5" aria-labelledby="refunds"><h2 id="refunds">Money back</h2>
+    <ul class="gf-list">
+      {% for refund in refunds %}
+      <li><div>{{ refund.amount|inr }}, asked on {{ refund.created_at|date:"j M Y" }}<br><small class="gf-muted">{% if refund.status == "REQUESTED" %}We look at it and write to you soon.{% elif refund.status == "REJECTED" %}{{ refund.error }}{% elif refund.status == "DONE" %}Paid back on {{ refund.done_at|date:"j M Y" }}.{% if refund.method == "ORIGINAL" %} Banks need up to 7 working days to show it.{% endif %}{% elif refund.method == "CASH" %}You get the money at the front desk.{% else %}It usually takes 5 to 7 working days.{% endif %}</small>{% if refund.credit_note %}<br><a href="{% url 'billing:credit_note' refund.credit_note.pk %}">Credit note {{ refund.credit_note.number }}</a>{% endif %}</div>
+        <span class="gf-chip{% if refund.status == 'DONE' %} is-ok{% endif %}">{% if refund.status == "FAILED" %}We are working on it{% else %}{{ refund.get_status_display }}{% endif %}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+  {% if can_refund %}<p class="mt-4"><a href="{% url 'billing:refund_request' payment.pk %}">Ask for a refund</a></p>{% endif %}
 </div>
 {% endblock %}

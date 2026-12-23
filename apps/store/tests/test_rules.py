@@ -139,7 +139,8 @@ class StoreRuleTests(TestCase):
             reverse("admin:store_order_changelist"), data, follow=True
         )
         self.assertContains(answer, "1 orders cancelled.")
-        self.assertContains(answer, f"refund the payment: {order.number}")
+        self.assertContains(answer, f"refund was requested for: {order.number}")
+        self.assertEqual(order.payment.refunds.get().requested_by, boss)
         self.shaker.refresh_from_db()
         self.assertEqual(self.shaker.stock, 5)
         inline = site._registry[Order].inlines[0](Order, site)

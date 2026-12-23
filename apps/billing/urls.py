@@ -16,6 +16,22 @@ urlpatterns = [
         views.PaymentStatusView.as_view(),
         name="payment_status",
     ),
+    path(
+        "payment/<int:pk>/refund/",
+        views.RefundRequestView.as_view(),
+        name="refund_request",
+    ),
+    path("refunds/", views.RefundListView.as_view(), name="refunds"),
+    path(
+        "refunds/<int:pk>/decide/",
+        views.RefundDecisionView.as_view(),
+        name="refund_decide",
+    ),
+    path(
+        "credit-notes/<int:pk>/",
+        views.CreditNoteDownloadView.as_view(),
+        name="credit_note",
+    ),
     path("payments/check/", views.PaymentCheckView.as_view(), name="payment_checks"),
     path("webhook/<slug:gateway>/", views.PaymentWebhookView.as_view(), name="webhook"),
     path("membership/", views.MySubscriptionView.as_view(), name="subscription"),

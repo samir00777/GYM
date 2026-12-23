@@ -23,6 +23,21 @@ def add_months(day: date, months: int) -> date:
     return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
 
 
+def financial_year(day: date) -> str:
+    """In India it starts on 1 April: 2026-27."""
+    year = day.year if day.month >= 4 else day.year - 1
+    return f"{year}-{(year + 1) % 100:02d}"
+
+
+def next_number(model, series: str) -> str:
+    """The number after the last one of this series, without a gap."""
+    numbers = model.objects.filter(number__startswith=series).values_list(
+        "number", flat=True
+    )
+    last = max((int(number.rsplit("/", 1)[1]) for number in numbers), default=0)
+    return f"{series}{last + 1:04d}"
+
+
 class MembershipPlan(TimeStampedModel):
     class Tier(models.TextChoices):
         CLASSIC = "CLASSIC", "Classic"
@@ -403,13 +418,132 @@ class Invoice(TimeStampedModel):
     def generate_number(self):
         """Next number in the series of its financial year, for example GF/2026-27/0001."""
         day = timezone.localdate(self.payment.paid_at)
-        year = day.year if day.month >= 4 else day.year - 1
-        prefix = f"GF/{year}-{(year + 1) % 100:02d}/"
-        numbers = Invoice.objects.filter(number__startswith=prefix).values_list(
-            "number", flat=True
-        )
-        last = max((int(number.rsplit("/", 1)[1]) for number in numbers), default=0)
-        return f"{prefix}{last + 1:04d}"
+        return next_number(Invoice, f"GF/{financial_year(day)}/")
+
+
+class Refund(TimeStampedModel):
+    """Money that goes back to the member, from the question to the credit note."""
+
+    class Reason(models.TextChoices):
+        DUPLICATE = "DUPLICATE", "Paid twice"
+        NOT_STARTED = "NOT_STARTED", "Not started yet"
+        MEDICAL = "MEDICAL", "Medical reason"
+        CLASS_CANCELLED = "CLASS_CANCELLED", "The gym cancelled"
+        TRANSFER_FAILED = "TRANSFER_FAILED", "Transfer not possible"
+        GOODS_RETURNED = "GOODS_RETURNED", "Goods returned"
+        GOODWILL = "GOODWILL", "Goodwill"
+        OTHER = "OTHER", "Another reason"
+
+    class Status(models.TextChoices):
+        REQUESTED = "REQUESTED", "Waits for a decision"
+        APPROVED = "APPROVED", "Approved"
+        PROCESSING = "PROCESSING", "On its way"
+        DONE = "DONE", "Paid back"
+        FAILED = "FAILED", "Failed"
+        REJECTED = "REJECTED", "Not approved"
+
+    class Method(models.TextChoices):
+        ORIGINAL = "ORIGINAL", "The way it was paid"
+        CASH = "CASH", "Cash at the front desk"
+        WALLET = "WALLET", "Shop credit as a gift card"
+
+    # These take part of the payment. A failed or refused one does not.
+    COUNTED = (Status.REQUESTED, Status.APPROVED, Status.PROCESSING, Status.DONE)
+
+    payment = models.ForeignKey(
+        Payment, on_delete=models.PROTECT, related_name="refunds"
+    )
+    amount = models.DecimalField(
+        max_digits=10, decimal_places=2, validators=[MinValueValidator(PAISE)]
+    )
+    reason = models.CharField(max_length=16, choices=Reason.choices)
+    note = models.CharField(max_length=300, blank=True)
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.REQUESTED, db_index=True
+    )
+    method = models.CharField(
+        max_length=8, choices=Method.choices, default=Method.ORIGINAL
+    )
+    end_product = models.BooleanField(
+        default=True, help_text="Take back what was bought"
+    )
+    ends_on = models.DateField(
+        null=True, blank=True, help_text="Last day of a membership. Empty means today"
+    )
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="refunds_requested",
+    )
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="refunds_decided",
+    )
+    gateway_refund_id = models.CharField(max_length=80, blank=True, db_index=True)
+    error = models.CharField(max_length=300, blank=True)
+    done_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"₹{self.amount} back for payment {self.payment_id}"
+
+    @property
+    def reference(self):
+        """Our name for it at the provider. The same name is never paid twice."""
+        return f"gainzfit-refund-{self.pk}"
+
+    def approve(self, user):
+        self.status, self.decided_by = self.Status.APPROVED, user
+        self.save()
+
+    def reject(self, user, note=""):
+        self.status, self.decided_by = self.Status.REJECTED, user
+        self.error = note[:300]
+        self.save()
+
+    def complete(self):
+        self.status, self.done_at, self.error = self.Status.DONE, timezone.now(), ""
+        self.save()
+
+
+class CreditNote(TimeStampedModel):
+    """The document for a refund. It corrects an invoice, which itself never changes."""
+
+    refund = models.OneToOneField(
+        Refund, on_delete=models.PROTECT, related_name="credit_note"
+    )
+    number = models.CharField(max_length=20, unique=True, editable=False)
+    invoice = models.ForeignKey(
+        Invoice, on_delete=models.PROTECT, related_name="credit_notes"
+    )
+    taxable_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    gst_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    pdf = models.FileField(
+        upload_to="credit-notes/", storage=private_storage, blank=True
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.number
+
+    def save(self, *args, **kwargs):
+        if not self.number:
+            self.number = self.generate_number()
+        super().save(*args, **kwargs)
+
+    def generate_number(self):
+        """Next number of the financial year, for example GC/2026-27/0001."""
+        day = timezone.localdate(self.refund.done_at)
+        return next_number(CreditNote, f"GC/{financial_year(day)}/")
 
 
 class ClassPack(TimeStampedModel):

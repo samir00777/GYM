@@ -77,14 +77,21 @@ class OrderAdmin(admin.ModelAdmin):
         paid = [
             order.number
             for order in cancelled
-            if order.payment and order.payment.status == "PAID"
+            if order.payment and self.ask_for_refund(order, request.user)
         ]
         if paid:
             self.message_user(
                 request,
-                f"Already paid, so refund the payment: {', '.join(paid)}.",
+                f"Already paid. A refund was requested for: {', '.join(paid)}. "
+                "Another person must approve it.",
                 messages.WARNING,
             )
+
+    def ask_for_refund(self, order, user):
+        from apps.billing.refunds import request_missing_refund
+
+        note = f"Order {order.number} was cancelled."
+        return request_missing_refund(order.payment, "OTHER", note, user)
 
 
 @admin.register(OrderItem)

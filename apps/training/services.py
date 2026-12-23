@@ -283,6 +283,27 @@ def change_session(session: PTSession, action: str, user, meeting_link: str = ""
         )
 
 
+def close_purchase(purchase: PTPurchase) -> None:
+    """End a refunded package today: nothing can be booked, open sessions are off."""
+    from apps.notifications.services import notify
+
+    yesterday = timezone.localdate() - timedelta(days=1)
+    if purchase.expires_on is None or purchase.expires_on > yesterday:
+        purchase.expires_on = yesterday
+        purchase.save(update_fields=["expires_on", "updated_at"])
+    for session in purchase.sessions.filter(status__in=["REQUESTED", "CONFIRMED"]):
+        if session.cancel():
+            _drop_reminders(session)
+            notify(
+                session.trainer.user,
+                "Session cancelled",
+                f"The package of {session.member.user} was refunded. "
+                f"{_when(session)} is free again.",
+                reverse("training:sessions"),
+                "TRAINING",
+            )
+
+
 def _reminder_key(session: PTSession, user) -> str:
     return f"pt:{session.pk}:{user.pk}"
 

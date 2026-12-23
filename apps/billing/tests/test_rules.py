@@ -245,8 +245,12 @@ class BillingRuleTests(TestCase):
         membership.refresh_from_db()
         self.assertEqual(membership.member, self.member)
         self.assertFalse(transfer.approve())
+        refund = transfer.payment.refunds.get()
+        self.assertEqual(
+            (refund.reason, refund.amount), ("TRANSFER_FAILED", transfer.payment.amount)
+        )
         self.assertTrue(
-            manager.notifications.filter(title="Refund a transfer fee").exists()
+            manager.notifications.filter(title__startswith="Refund to decide").exists()
         )
         transfer = services.request_transfer(membership, third.user.email)
         Subscription.objects.filter(pk=membership.pk).update(member=make_member())
