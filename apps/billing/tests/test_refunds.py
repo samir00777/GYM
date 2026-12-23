@@ -97,6 +97,12 @@ class RefundCase(TestCase):
 class RefundRuleTests(RefundCase):
     # Who decides
 
+    def test_b5_money_never_leaves_before_the_approval(self):
+        refund = self.ask(self.membership(), method="CASH")
+        with self.refused("This refund is not approved"):
+            refunds.complete_refund(refund)
+        self.assertFalse(CreditNote.objects.exists())
+
     def test_b5_nobody_approves_an_own_request(self):
         payment = self.membership()
         for person in (self.manager, self.admin):

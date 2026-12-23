@@ -9,6 +9,5 @@
   <article class="gf-card gf-pad gf-static gf-text">{{ html }}</article>
   <p class="gf-muted mt-4">Version {{ document.version }}{% if document.effective_from %}, valid from {{ document.effective_from|date:"j F Y" }}{% endif %}.</p>
   {% if versions %}<p>All versions: {% for item in versions %}<a href="?version={{ item.version }}">{{ item.version }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
-  {% include "partials/legal_links.html" %}
 </div>
 {% endblock %}

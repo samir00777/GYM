@@ -3,8 +3,8 @@
 The plan is `UPGRADE_PROMPT.md`. All work is on the branch `main` (Samir's decision of 23 December 2026). This file says what each
 phase changed, which findings are closed, what is open and what was decided on the way.
 
-**Next step:** Phase 1 is running (Samir said yes on 23 December 2026). The list under "Phase 1" at
-the end of this file shows which parts are done.
+**Next step:** Phase 1 is finished. Phase 2 (new look, foundations) starts when Samir says yes. The open questions are
+in `docs/QUESTIONS.md`.
 
 ## Phase 0. Safety net (23 December 2026)
 
@@ -166,7 +166,7 @@ and colours that fit together. This is not Phase 1.
 - Speed, measured like in `SCORECARD.md`: home page 86 points and 3.2 s with the video (before: 86 and
   3.3 s). The page grew from 655 KB to 925 KB; the video is loaded last.
 
-## Phase 1. Money, access and safety (started 23 December 2026)
+## Phase 1. Money, access and safety (23 December 2026)
 
 After an update run `python manage.py migrate` once. It also makes the table for the shared cache.
 
@@ -175,11 +175,11 @@ After an update run `python manage.py migrate` once. It also makes the table for
 | 1 | Visitor addresses, limits, login protection, log, shared cache, versioned files, start-up checks | Done |
 | 2 | Outbox: no message gets lost silently. Inbox for contact messages | Done |
 | 3 | Payments with webhook and reconciliation | Done |
-| 4 | Refunds and credit notes | Open |
-| 5 | Tax registration for each state, invoices | Open |
-| 6 | Kiosk as its own device, changing QR code | Open |
-| 7 | Two-step login, invitations, login by code, log out everywhere | Open |
-| 8 | Legal pages, consent | Open |
+| 4 | Refunds and credit notes | Done |
+| 5 | Tax registration for each state, invoices | Done |
+| 6 | Kiosk as its own device, changing QR code | Done |
+| 7 | Two-step login, invitations, login by code, log out everywhere | Done |
+| 8 | Legal pages, consent | Done |
 
 ### Part 1: closed B1, B2, B10, B18, N2
 
@@ -382,3 +382,20 @@ Decided on my own:
 - The drafts are in English. A Hindi version can be added in the admin and is then shown to Hindi readers.
 - Accounts from before this change have no date of birth check. It starts when somebody fills in the birthday.
 - Tests changed on purpose: sign-up now sends a date of birth and the box for the terms.
+
+### Phase 1 checked against its own list
+
+| Must be true | Result |
+| --- | --- |
+| 12 wrong logins from one address do not stop another account, 10 for one account do | Tested (`test_b2_one_wifi_cannot_lock_everybody` and the limits of one account) |
+| 40 visitors behind one proxy can send 40 enquiries | Tested (`test_b1_visitors_behind_proxy_are_counted_separately`) |
+| Browser closed after a test payment: the membership still starts | Tested with signed copies of the Razorpay message, not with a real account |
+| A refund ends the product, writes a credit note and is in the report | Tested (`test_refunds.py`), real refund at Razorpay not tested |
+| The kiosk cookie opens no other page | Tested with ten addresses and with a camera picture |
+| A dead mail server leaves a visible failed message | Tested (`test_b9_failed_mail_server_leaves_a_visible_message`) |
+
+- Found in this last check: the consent of visitors (enquiry, trial pass, tour) and some payment lines had no test. Ten
+  tests were added; no error was found by them.
+- My test script had missed the new file with the legal tests, so an earlier commit gave the wrong number 1,040 in the
+  README. The right number is 1,042, plus 20 browser tests.
+- The numbers are in `docs/SCORECARD.md`, pictures of the new public pages in `docs/phase-1/`.

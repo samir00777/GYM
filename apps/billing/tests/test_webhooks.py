@@ -11,6 +11,7 @@ from unittest import mock
 
 from django.core import mail
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
 from django.core.files.storage import InMemoryStorage
 from django.core.management import call_command
 from django.test import (
@@ -154,6 +155,28 @@ class WebhookTests(TestCase):
             self.assertEqual(self.hook(message(payment=entity())), 200)
         self.delivered_once()
         self.assertEqual(WebhookEvent.objects.get().attempts, 1)
+
+    def test_a_message_that_was_left_behind_is_finished_later(self):
+        self.hook(message(payment=entity()))
+        WebhookEvent.objects.update(processed_at=None)
+        self.assertEqual(webhooks.reconcile_open_payments()["events"], 1)
+        self.assertIsNotNone(WebhookEvent.objects.get().processed_at)
+        self.delivered_once()
+
+    def test_the_provider_is_asked_only_about_its_own_open_payments(self):
+        with mock.patch(ASK) as line:
+            Payment.objects.update(gateway="cash")
+            self.assertEqual(services.check_payment(self.payment), "open")
+            Payment.objects.update(status=Payment.Status.PAID)
+            self.assertEqual(services.check_payment(self.payment), "paid")
+        line.assert_not_called()
+
+    def test_ten_wrong_coupon_codes_are_enough(self):
+        user = self.member.user
+        for text in [*["do not know"] * 10, "Too many wrong codes"]:
+            with self.assertRaisesMessage(ValidationError, text):
+                services.try_coupon("NOPE", None, user)
+        self.assertIsNone(services.try_coupon("", None, user))
 
     def test_paid_after_a_failed_try(self):
         failed = entity(status="failed", id="pay_0", error_description="No balance")
@@ -421,6 +444,8 @@ class WebhookTests(TestCase):
         page = "/billing/payments/check/"
         with self.assertLogs("apps.billing.services", "ERROR"):
             services.flag_payment(self.payment, "Something is odd")
+        with self.assertNoLogs("apps.billing.services", "ERROR"):
+            services.flag_payment(self.payment, "Something  is odd")
         self.assertEqual(self.client.get(page).status_code, 403)
         self.client.force_login(make_user("BRANCH_MANAGER", home_branch=make_branch()))
         self.assertNotContains(self.client.get(page), "Something is odd")

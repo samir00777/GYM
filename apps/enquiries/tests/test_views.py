@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.core.forms import form_stamp
-from apps.core.models import SiteSetting
+from apps.core.models import ConsentRecord, SiteSetting
 from apps.core.testing import make_branch, make_member, make_trainer, make_user
 from apps.enquiries.models import Enquiry, FollowUp, TrialPass
 
@@ -138,6 +138,35 @@ class EnquiriesViewTests(TestCase):
         self.assertEqual(len(letters), 1)
         response = self.client.post(self.url("trial"), data)
         self.assertContains(response, "already has a trial pass")
+
+    def test_b7_visitors_agree_to_the_notice_and_choose_offers(self):
+        today = timezone.localdate()
+        for name, changes, expected in (
+            ("create", {}, ["PRIVACY"]),
+            ("trial", {"valid_on": today, "offers": "on"}, ["OFFERS_EMAIL", "PRIVACY"]),
+        ):
+            page = self.client.get(self.url(name))
+            self.assertContains(page, "/legal/privacy/")
+            self.assertFalse(page.context["form"]["offers"].value())
+            self.client.post(self.url(name), {**self.data, **changes})
+            given = ConsentRecord.objects.filter(email="asha@example.com")
+            purposes = given.order_by("purpose").values_list("purpose", flat=True)
+            self.assertEqual(list(purposes), expected, name)
+            given.delete()
+
+    def test_b7_no_offers_without_an_email_and_no_consent_for_walk_ins(self):
+        data = {**self.data, "email": "", "offers": "on"}
+        self.assertContains(
+            self.client.post(self.url("create"), data), "We need your email"
+        )
+        self.client.post(self.url("create"), {**data, "offers": ""})
+        self.assertEqual(Enquiry.objects.count(), 1)
+        self.client.force_login(self.desk)
+        page = self.client.get(self.url("create"))
+        self.assertNotIn("offers", page.context["form"].fields)
+        self.client.post(self.url("create"), {**self.data, "phone": "9876500000"})
+        self.assertEqual(Enquiry.objects.count(), 2)
+        self.assertFalse(ConsentRecord.objects.exists())
 
     def test_trial_page_shows_no_details_of_an_older_enquiry(self):
         self.lead(name="Private Person", email="private@example.com")

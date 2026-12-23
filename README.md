@@ -80,7 +80,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-There are 1,040 tests. Every function in the apps is run by at least one of them.
+There are 1,042 tests. Every function in the apps is run by at least one of them.
 
 Twenty more tests use the site in a real browser: the ten main tasks (find a gym, free day, join and pay, log in,
 book, cancel, log a set, add food, report an injury, write to the trainer) on a phone and on a desktop. They need

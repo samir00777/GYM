@@ -11,6 +11,7 @@ from apps.core.testing import (
     make_trainer,
     make_user,
 )
+from apps.members.models import GuardianConsent
 from apps.store.middleware import CartCountMiddleware
 from apps.store.models import Cart, GiftCard, Order, ProductCategory
 
@@ -291,6 +292,17 @@ class StoreViewTests(TestCase):
         self.assertNotContains(self.client.get(url("gift_card")), card.code)
         GiftCard.objects.update(is_active=True)
         self.assertContains(self.client.get(url("gift_card")), card.code)
+
+    def test_b7_no_gift_card_before_a_parent_was_at_the_front_desk(self):
+        user = self.member.user
+        user.date_of_birth = timezone.localdate() - timedelta(days=15 * 365)
+        user.save()
+        GuardianConsent.objects.create(member=self.member, name="Meera Das")
+        self.login()
+        data = {"recipient_email": "f@example.com", "method": "UPI", "amount": "1000"}
+        answer = self.client.post(url("gift_card"), data)
+        self.assertContains(answer, "need a parent")
+        self.assertFalse(GiftCard.objects.exists())
 
     # Orders
 

@@ -136,6 +136,25 @@ class ConsentTests(TestCase):
         self.assertFalse(legal.has_consent(user, Purpose.OFFERS_EMAIL))
         self.assertIsNotNone(ConsentRecord.objects.get().withdrawn_at)
 
+    def test_b7_staff_withdraw_for_a_visitor_who_asks(self):
+        record = legal.record_consent(
+            Purpose.OFFERS_EMAIL, source="tour", email="asha@example.com"
+        )
+        self.client.force_login(make_user("ADMIN", is_staff=True, is_superuser=True))
+        changelist = reverse("admin:core_consentrecord_changelist")
+        data = {"action": "withdraw", "_selected_action": [record.pk]}
+        for _ in range(2):  # The second time keeps the first date.
+            self.client.post(changelist, data)
+            before, record.withdrawn_at = record.withdrawn_at, None
+            record.refresh_from_db()
+            self.assertIn(before, (None, record.withdrawn_at))
+        found = legal.open_consents(Purpose.OFFERS_EMAIL, email="ASHA@example.com")
+        self.assertFalse(found.exists())
+
+    def test_b7_a_missing_text_does_not_stop_the_login(self):
+        LegalDocument.objects.all().delete()
+        self.assertEqual(legal.changed_documents(make_user()), [])
+
     def test_b7_sign_up_needs_the_terms_and_leaves_offers_open(self):
         url = reverse("accounts:signup")
         form = self.client.get(url).content.decode()

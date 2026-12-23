@@ -44,3 +44,31 @@ touch targets, which this run did not switch on.
 | Wider than the screen | 0 of 160 page views | 0 |
 
 Not measured yet: reaction to a tap (INP), server time under load, the tests with real people (section 12.3).
+
+## After Phase 1 (23 December 2026)
+
+Phase 1 changed money, login and safety, not the look. So the speed should stay the same, and it did. This is **one**
+Lighthouse round, not the middle of three, because the computer ran out of memory during the longer run.
+
+| Page | Performance | LCP | CLS | Size | Accessibility, best practices, SEO |
+| --- | --- | --- | --- | --- | --- |
+| Home | 85 | 3.2 s | 0.054 | 929 KB | 100, 100, 100 |
+| Prices | 87 | 3.2 s | 0.000 | 620 KB | 100, 100, 100 |
+| Timetable | 85 | 3.3 s | 0.004 | 543 KB | 100, 100, 100 |
+| Branch page | 92 | 2.7 s | 0.019 | 527 KB | 100, 100, 100 |
+| Trainer page | 85 | 3.3 s | 0.002 | 571 KB | 100, 100, 100 |
+| Member home | 85 | 3.3 s | 0.000 | 528 KB | 100, 100, 100 |
+| Logger | 82 | 3.6 s | 0.001 | 510 KB | 100, 100, 100 |
+
+The home page is heavier than in Phase 0. The real photos and the background video were added in between.
+The speed targets are still missed on all seven pages. Phase 2 and the live settings are planned for that.
+
+**axe** on 50 pages (the 40 old ones and 10 new ones), both themes, two sizes: 200 of 200 page views open, none is wider
+than the screen, nothing critical. The same five rules as in Phase 0 remain, and no new one. They belong to Phase 2.
+
+| Quality | Result |
+| --- | --- |
+| Tests | 1,042, and 20 browser tests. All pass |
+| Coverage | 99% in total. 25 of 18,086 lines have no test |
+| Every link as member, trainer, front desk and admin, phone and desktop | 971 page views, 0 problems |
+| Random input in all forms, six roles | about 40,000 times sent, 0 crashes |

@@ -127,6 +127,8 @@ class PrivacyTests(TestCase):
                 legal.has_consent(self.user, Purpose.OFFERS_WHATSAPP), expected
             )
         self.assertEqual(ConsentRecord.objects.count(), 1)
+        give = {"purpose": "HEALTH", "action": "give"}
+        self.assertRedirects(self.client.post(url("privacy"), give), url("health"))
         self.client.post(url("privacy"), {"purpose": "TERMS", "action": "withdraw"})
         self.assertFalse(ConsentRecord.objects.filter(purpose="TERMS").exists())
 
@@ -254,6 +256,18 @@ class UnderEighteenTests(TestCase):
         self.user.refresh_from_db()
         self.assertFalse(self.user.is_minor())
         self.assertEqual(self.client.get(url("dashboard")).status_code, 200)
+
+    def test_b7_a_second_form_or_an_adult_changes_nothing(self):
+        self.client.post(url("guardian"), PARENT)
+        self.client.post(
+            url("guardian"), {**PARENT, "name": "Other", "signed_name": "Other"}
+        )
+        self.assertEqual(GuardianConsent.objects.get().name, "Meera Das")
+        self.papers(action="confirm")
+        self.papers(action="confirm")
+        self.assertEqual(GuardianConsent.objects.count(), 1)
+        self.client.force_login(make_member().user)
+        self.assertRedirects(self.client.get(url("guardian")), url("dashboard"))
 
     def test_b7_only_staff_of_the_branch_confirm(self):
         GuardianConsent.objects.create(member=self.member, name="Meera Das")
