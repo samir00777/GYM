@@ -13,7 +13,7 @@
   </div>
   {% endif %}
   <article>
-    {% include "components/page_header.html" with title=article.title text=article.excerpt %}
+    {% include "components/page_header.html" with title=article.title text=article.excerpt art=article %}
     <div class="gf-chips mb-4">
       <a class="gf-chip" href="{% url 'blog:list' %}?category={{ article.category.slug }}">{{ article.category }}</a>
       {% for tag in article.tags.all %}<a class="gf-chip" href="{% url 'blog:list' %}?tag={{ tag.slug }}">{{ tag }}</a>{% endfor %}

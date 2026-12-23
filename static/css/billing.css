@@ -1,9 +1,8 @@
 .gf-plan { display: flex; flex-direction: column; position: relative; }
 .gf-plan .gf-actions { margin-top: auto; padding-top: 1.25rem; }
-.gf-plan ul { padding-left: 1.125rem; margin: 1rem 0 0; }
-.gf-plan-price { margin: .75rem 0 0; font-family: var(--gf-font-head); font-size: 2.75rem; line-height: 1; font-variant-numeric: tabular-nums; }
-.gf-plan.is-popular { border: 2px solid var(--gf-primary); }
-.gf-plan-ribbon { position: absolute; top: 0; left: 1.5rem; transform: translateY(-50%); padding: .125rem .75rem; border-radius: 8px; background: var(--gf-primary); color: var(--gf-on-primary); font-size: .8125rem; font-weight: 600; }
+.gf-plan ul { margin: 1.25rem 0 0; }
+.gf-plan-price { margin: .75rem 0 0; font-family: var(--gf-font-head); font-size: 3.25rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.gf-plan-ribbon { position: absolute; top: 0; left: 1.5rem; transform: translateY(-50%); padding: .125rem .75rem; border-radius: 999px; background: var(--gf-primary); color: var(--gf-on-primary); font-size: .8125rem; font-weight: 600; }
 .gf-plans { gap: 1.75rem 1.5rem; align-items: stretch; margin-top: 1.25rem; }
 @media (min-width: 992px) {
   .gf-plan.is-popular { transform: scale(1.05); z-index: 1; }

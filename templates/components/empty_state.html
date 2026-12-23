@@ -1,5 +1,5 @@
-<div class="gf-empty">
-  <svg width="72" height="40" viewBox="0 0 72 40" fill="none" aria-hidden="true"><path d="M4 14h6v12H4zM13 6h9v28h-9zM22 17h28v6H22zM50 6h9v28h-9zM62 14h6v12h-6z" fill="currentColor"/></svg>
+{% load gainz_tags %}<div class="gf-empty">
+  <span class="gf-badge-icon">{% icon symbol|default:"dumbbell" %}</span>
   <p>{{ text }}</p>
   {% if url %}<a class="btn btn-primary" href="{{ url }}">{{ action }}</a>{% endif %}
 </div>

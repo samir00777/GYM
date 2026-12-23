@@ -4,7 +4,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/classes.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title=session.class_type.name text=session.class_type.description %}
+  {% include "components/page_header.html" with title=session.class_type.name text=session.class_type.description art=session.class_type %}
   {% include "classes/_tabs.html" %}
   <div class="row g-4">
     <div class="col-lg-5">

@@ -4,9 +4,10 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  <div class="gf-dash-head">
+  <div class="gf-dash-head" data-bs-theme="dark">
+    <img src="{% art_url "strength" %}" width="960" height="600" alt="">
     {% include "components/page_header.html" with title=greeting text=today_text %}
-    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#qrModal">Show check-in code</button>
+    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#qrModal">{% icon "scan" %} Show check-in code</button>
   </div>
 
   <div class="gf-dash">

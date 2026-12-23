@@ -4,7 +4,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Badges" text="You earn them by training. They arrive by themselves." %}
+  {% include "components/page_header.html" with title="Badges" text="You earn them by training. They arrive by themselves." art="trophy" %}
   {% include "community/_tabs.html" %}
   {% if badges %}
   <section class="mb-5" aria-labelledby="earned">

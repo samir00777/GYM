@@ -4,7 +4,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Leaderboard" text="Finished workouts, kilos lifted and gym visits, counted from what members log." %}
+  {% include "components/page_header.html" with title="Leaderboard" text="Finished workouts, kilos lifted and gym visits, counted from what members log." art="trophy" %}
   {% include "community/_tabs.html" %}
   <form class="gf-form gf-card gf-filters gf-static" method="get" hx-get="{% url 'community:leaderboard' %}" hx-trigger="change, submit" hx-target="#board" hx-push-url="true">
     {{ form }}

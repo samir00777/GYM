@@ -14,7 +14,7 @@
     {% for client in clients %}
     <article class="gf-card gf-pad position-relative">
       <div class="d-flex gap-3 align-items-center">
-        {% if client.user.avatar %}<img class="gf-avatar" src="{{ client.user.avatar.url }}" alt="">{% else %}<span class="gf-avatar" aria-hidden="true">{{ client.user|initials }}</span>{% endif %}
+        {% if client.user.avatar %}<img class="gf-avatar" src="{{ client.user.avatar.url }}" alt="">{% else %}<span class="gf-avatar" style="--tint: {{ client.user|tint }}" aria-hidden="true">{{ client.user|initials }}</span>{% endif %}
         <div><h2 class="mb-1"><a class="stretched-link" href="{% url 'training:client_detail' client.pk %}">{{ client.user }}</a></h2><span class="gf-muted">{{ client.get_goal_display }}, {{ client.get_experience_level_display|lower }}</span></div>
       </div>
       <p class="gf-muted mt-3 mb-2">{% if client.last_workout %}Last workout {{ client.last_workout|date:"j M Y" }}{% else %}No workout logged yet{% endif %}</p>

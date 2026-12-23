@@ -5,7 +5,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/programs.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title=program.title text=program.summary %}
+  {% include "components/page_header.html" with title=program.title text=program.summary art=program %}
   {% include "programs/_tabs.html" %}
   <div class="row g-4 mb-4">
     <div class="col-lg-7">

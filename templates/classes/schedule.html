@@ -5,7 +5,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/classes.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Class timetable" %}
+  {% include "components/page_header.html" with title="Class timetable" art="cycle" %}
   {% include "classes/_tabs.html" %}
   <form class="gf-form gf-filters gf-card gf-static" id="filters" method="get" hx-get="{% url 'classes:schedule' %}" hx-trigger="change" hx-target="#week" hx-push-url="true">
     {{ filter_form }}

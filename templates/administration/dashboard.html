@@ -12,16 +12,16 @@
   {% endfor %}
 
   <div class="gf-grid mb-5">
-    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.active_members }}</strong><span>Active members</span></div>
-    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.checkins_today }}</strong><span>Check-ins today</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-lime-text)">{% icon "users" %}<strong>{{ kpis.active_members }}</strong><span>Active members</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-accent)">{% icon "scan" %}<strong>{{ kpis.checkins_today }}</strong><span>Check-ins today</span></div>
     {% if with_money %}
-    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.revenue_today|inr }}</strong><span>Revenue today, GST included</span></div>
-    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.revenue_month|inr }}</strong><span>Revenue this month, GST included</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-success)">{% icon "rupee" %}<strong>{{ kpis.revenue_today|inr }}</strong><span>Revenue today, GST included</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-success)">{% icon "rupee" %}<strong>{{ kpis.revenue_month|inr }}</strong><span>Revenue this month, GST included</span></div>
     {% endif %}
-    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.new_leads }}</strong><span>New leads this month</span></div>
-    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.conversion_rate }}%</strong><span>Of this month's leads joined</span></div>
-    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.at_risk }}</strong><span>Members at risk of leaving</span></div>
-    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ kpis.open_tickets }}</strong><span><a href="{% url 'administration:equipment' %}?status=OUT_OF_ORDER">Open equipment tickets</a></span></div>
+    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-accent)">{% icon "message" %}<strong>{{ kpis.new_leads }}</strong><span>New leads this month</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-lime-text)">{% icon "percent" %}<strong>{{ kpis.conversion_rate }}%</strong><span>Of this month's leads joined</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-warning)">{% icon "alert" %}<strong>{{ kpis.at_risk }}</strong><span>Members at risk of leaving</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-secondary)">{% icon "wrench" %}<strong>{{ kpis.open_tickets }}</strong><span><a href="{% url 'administration:equipment' %}?status=OUT_OF_ORDER">Open equipment tickets</a></span></div>
   </div>
 
   <section class="mb-5" aria-labelledby="visits">

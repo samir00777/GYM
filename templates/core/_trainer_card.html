@@ -1,6 +1,6 @@
 {% load gainz_tags %}
 <article class="gf-card gf-pad gf-trainer position-relative">
-  {% if trainer.user.avatar %}<img class="gf-avatar lg" src="{{ trainer.user.avatar.url }}" alt="" loading="lazy">{% else %}<span class="gf-avatar lg" aria-hidden="true">{{ trainer|initials }}</span>{% endif %}
+  {% include "trainers/_portrait.html" %}
   <h3><a class="stretched-link" href="{{ trainer.get_absolute_url }}">{{ trainer }}</a></h3>
   <p class="gf-muted mb-2">{{ trainer.get_level_display }}{% if trainer.branch %} · {{ trainer.branch }}{% endif %}</p>
   {% include "components/stars.html" with rating=trainer.rating_avg count=trainer.rating_count %}

@@ -4,7 +4,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Branches" text="Search by city or area. The bar shows how full each gym is right now." %}
+  {% include "components/page_header.html" with title="Branches" text="Search by city or area. The bar shows how full each gym is right now." art="gym" %}
   <form class="gf-form mb-4" role="search" hx-get="{% url 'core:branches' %}" hx-target="#results" hx-trigger="input changed delay:300ms, submit" hx-push-url="true">
     <div class="gf-inline"><div><label for="q">City or area</label><input type="search" id="q" name="q" value="{{ search }}" placeholder="Bengaluru"></div><button class="btn btn-primary">Search</button></div>
   </form>

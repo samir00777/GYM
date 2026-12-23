@@ -2,7 +2,7 @@
 {% block title %}{{ plan }} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title=plan text=plan.description %}
+  {% include "components/page_header.html" with title=plan text=plan.description art=plan %}
   {% include "nutrition/_tabs.html" %}
   <div class="gf-chips mb-4"><span class="gf-chip">{{ plan.get_diet_type_display }}</span><span class="gf-chip">{{ plan.get_goal_display }}</span><span class="gf-chip">About {{ plan.calories }} kcal a day</span>{% if plan.author %}<span class="gf-chip">By {{ plan.author }}</span>{% endif %}{% if not plan.is_published %}<span class="gf-chip is-warn">Not published</span>{% endif %}</div>
   {% for day in days %}

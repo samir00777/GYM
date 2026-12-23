@@ -3,7 +3,7 @@
 {% block title %}Sauna and recovery · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Sauna and recovery" text="Book the sauna, steam room, ice bath or massage chair for the next 7 days." %}
+  {% include "components/page_header.html" with title="Sauna and recovery" text="Book the sauna, steam room, ice bath or massage chair for the next 7 days." art="sauna" %}
   {% include "classes/_tabs.html" %}
   {% if at_desk %}<p>For <strong>{{ member.user }}</strong>, {{ member.member_code }}. <a href="{% url 'classes:facilities' %}">Choose another member</a></p>{% endif %}
   <form class="gf-form gf-inline mb-4" method="get">

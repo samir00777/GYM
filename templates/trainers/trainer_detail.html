@@ -5,8 +5,8 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/trainers.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  <div class="gf-person mb-4">
-    {% if trainer.user.avatar %}<img class="gf-avatar lg" src="{{ trainer.user.avatar.url }}" alt="{{ trainer }}">{% else %}<span class="gf-avatar lg" aria-hidden="true">{{ trainer|initials }}</span>{% endif %}
+  <div class="gf-person gf-profile-hero mb-4" data-bs-theme="dark" style="--tint: {{ trainer|tint }}">
+    {% if trainer.user.avatar %}<img class="gf-avatar lg" src="{{ trainer.user.avatar.url }}" alt="{{ trainer }}">{% else %}<span class="gf-avatar lg" style="--tint: {{ trainer|tint }}" aria-hidden="true">{{ trainer|initials }}</span>{% endif %}
     <div>
       <h1 class="mb-2">{{ trainer }}</h1>
       <p class="mb-2">{% include "components/stars.html" with rating=trainer.rating_avg count=trainer.rating_count %}</p>

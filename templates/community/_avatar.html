@@ -1,1 +1,1 @@
-{% load community_tags gainz_tags %}{% if person.avatar %}<img class="gf-avatar" src="{{ person.avatar.url }}" alt="" width="48" height="48" loading="lazy">{% else %}<span class="gf-avatar" aria-hidden="true">{{ person|public_name|initials }}</span>{% endif %}
+{% load community_tags gainz_tags %}{% if person.avatar %}<img class="gf-avatar" src="{{ person.avatar.url }}" alt="" width="48" height="48" loading="lazy">{% else %}<span class="gf-avatar" style="--tint: {{ person|tint }}" aria-hidden="true">{{ person|public_name|initials }}</span>{% endif %}

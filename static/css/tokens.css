@@ -1,4 +1,5 @@
-/* GainzFit design tokens. The light theme only swaps values. */
+/* GainzFit design tokens. The light theme only swaps values. A part of a page can stay dark in
+   the light theme with data-bs-theme="dark", which the picture banners use. */
 :root,
 [data-bs-theme="dark"] {
   --gf-bg: #0B0F14;
@@ -14,6 +15,15 @@
   --gf-success: #22C55E;
   --gf-warning: #F59E0B;
   --gf-danger: #EF4444;
+
+  /* Lime that can be read as text, and light, depth and lines */
+  --gf-lime-text: #C6FF00;
+  --gf-card: linear-gradient(180deg, #19212B 0%, #131921 100%);
+  --gf-edge: rgba(255, 255, 255, .055);
+  --gf-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 32px -16px rgba(0, 0, 0, .65);
+  --gf-glow: 0 18px 44px -18px rgba(198, 255, 0, .38);
+  --gf-button: linear-gradient(180deg, #D8FF4D 0%, #B9F000 100%);
+  --gf-wash: radial-gradient(60rem 26rem at 12% -8rem, rgba(198, 255, 0, .13), transparent 70%), radial-gradient(52rem 24rem at 92% -9rem, rgba(255, 90, 31, .13), transparent 70%);
 
   /* Class types */
   --gf-class-strength: #FF5A1F;
@@ -36,8 +46,15 @@
   --gf-text: #0B0F14;
   --gf-text-muted: #5B6775;
   --gf-secondary: #E84A12;
-  --gf-accent: #0091B3;
+  --gf-accent: #00708C;
   --gf-success: #15803D;
   --gf-warning: #B45309;
   --gf-danger: #B91C1C;
+
+  --gf-lime-text: #5F7A00;
+  --gf-card: #FFFFFF;
+  --gf-edge: #FFFFFF;
+  --gf-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 14px 30px -18px rgba(16, 24, 40, .22);
+  --gf-glow: 0 20px 40px -20px rgba(80, 110, 0, .45);
+  --gf-wash: radial-gradient(60rem 26rem at 12% -8rem, rgba(198, 255, 0, .32), transparent 70%), radial-gradient(52rem 24rem at 92% -9rem, rgba(255, 90, 31, .16), transparent 70%);
 }

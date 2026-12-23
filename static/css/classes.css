@@ -2,16 +2,18 @@
 .gf-week { display: grid; gap: 1.25rem; }
 .gf-day > h2 { margin-bottom: .75rem; font-size: 1.375rem; }
 .gf-day.is-today > h2 { padding-bottom: .25rem; border-bottom: 3px solid var(--gf-primary); }
-.gf-slot { position: relative; margin-bottom: .75rem; padding: .875rem; }
+.gf-slot { position: relative; margin-bottom: .75rem; padding: 1rem .875rem .875rem; background: linear-gradient(180deg, color-mix(in srgb, var(--strip) 13%, var(--gf-surface)), var(--gf-surface) 70%); }
+.gf-slot:hover { border-color: var(--strip); box-shadow: 0 16px 34px -20px var(--strip); }
 .gf-slot h3 { margin: .25rem 0; font-size: 1.125rem; }
 .gf-slot p { margin: 0; font-size: .875rem; }
 .gf-slot.is-past { opacity: .65; }
 .gf-slot .gf-bar { height: 6px; margin: .5rem 0 .25rem; }
 .gf-week-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1.25rem; }
+@media (max-width: 575px) { .gf-week-nav strong { order: -1; width: 100%; text-align: center; } }
 @media (max-width: 991px) { .gf-day.is-empty:not(.is-today) { display: none; } }
 @media (min-width: 992px) {
   .gf-week { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .75rem; }
-  .gf-slot { padding: .75rem; }
+  .gf-slot { padding: .875rem .75rem .75rem; }
   .gf-slot h3 { font-size: 1.125rem; overflow-wrap: anywhere; }
 }
 
@@ -28,4 +30,3 @@
 
 .gf-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; background: var(--gf-surface-2); }
 .gf-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.gf-video-top { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: 15px 15px 0 0; background: var(--gf-surface-2); color: var(--gf-text-muted); font-family: var(--gf-font-head); font-size: 2.5rem; }

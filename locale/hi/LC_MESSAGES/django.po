@@ -55,6 +55,14 @@ msgid "rep."
 msgstr "गिनें।"
 
 #: home.html
+msgid "Dashboard"
+msgstr "डैशबोर्ड"
+
+#: home.html
+msgid "See the timetable"
+msgstr "टाइमटेबल देखें"
+
+#: home.html
 msgid "Start free trial"
 msgstr "फ्री ट्रायल शुरू करें"
 
@@ -81,10 +89,6 @@ msgstr "शाखाएँ"
 #: home.html
 msgid "Classes"
 msgstr "क्लास"
-
-#: home.html
-msgid "See the timetable"
-msgstr "टाइमटेबल देखें"
 
 #: home.html
 msgid "Training programs"
@@ -141,6 +145,14 @@ msgstr "सदस्यों की कहानियाँ"
 #: home.html
 msgid "Read all stories"
 msgstr "सभी कहानियाँ पढ़ें"
+
+#: home.html
+msgid "Your first day is free"
+msgstr "आपका पहला दिन मुफ़्त है"
+
+#: home.html
+msgid "Pick a branch and a day, and get your pass by email."
+msgstr "शाखा और दिन चुनें, पास आपको ईमेल पर मिल जाएगा।"
 
 #: home.html
 #, python-format
@@ -245,10 +257,6 @@ msgstr "सूचनाएँ"
 #: navbar.html
 msgid "Your account"
 msgstr "आपका अकाउंट"
-
-#: navbar.html
-msgid "Dashboard"
-msgstr "डैशबोर्ड"
 
 #: navbar.html
 msgid "My profile and QR code"

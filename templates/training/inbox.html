@@ -10,7 +10,7 @@
     {% for contact in contacts %}
     <li>
       <div class="d-flex gap-3 align-items-center">
-        {% if contact.avatar %}<img class="gf-avatar" src="{{ contact.avatar.url }}" alt="">{% else %}<span class="gf-avatar" aria-hidden="true">{{ contact|initials }}</span>{% endif %}
+        {% if contact.avatar %}<img class="gf-avatar" src="{{ contact.avatar.url }}" alt="">{% else %}<span class="gf-avatar" style="--tint: {{ contact|tint }}" aria-hidden="true">{{ contact|initials }}</span>{% endif %}
         <div><a href="{% url 'training:conversation' contact.pk %}"><strong>{{ contact }}</strong></a>
           <div class="gf-muted">{% if contact.last_at %}{{ contact.last_text|truncatechars:60|default:"File" }}{% else %}No messages yet{% endif %}</div></div>
       </div>

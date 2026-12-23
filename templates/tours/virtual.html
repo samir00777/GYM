@@ -5,7 +5,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/tours.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Virtual tour" text="Look around before you visit." %}
+  {% include "components/page_header.html" with title="Virtual tour" text="Look around before you visit." art="gym" %}
   {% if branches|length > 1 %}
   <nav class="gf-chips mb-4" aria-label="Branches">
     <a class="gf-chip{% if not branch %} is-active{% endif %}" href="{% url 'tours:virtual' %}">All branches</a>

@@ -8,7 +8,7 @@
   {% include "components/page_header.html" with title=product.name %}
   {% include "store/_tabs.html" %}
   <div class="row g-4">
-    {% if product.image %}<div class="col-lg-6"><img class="gf-card-img rounded-4" src="{{ product.image.url }}" alt="{{ product.name }}"></div>{% endif %}
+    <div class="col-lg-6"><div class="gf-media is-round">{% card_art product product.image product.name %}</div>{% art_url product as drawing %}{% if drawing and not product.image %}<p class="gf-help">The picture is a drawing. The real pack can look different.</p>{% endif %}</div>
     <div class="col-lg-6">
       <div class="gf-card gf-pad gf-static">
         <div class="gf-chips mb-3"><span class="gf-chip">{{ product.category }}</span>{% if product.stock > 5 %}<span class="gf-chip is-ok">In stock</span>{% elif product.stock %}<span class="gf-chip is-warn">Only {{ product.stock }} left</span>{% else %}<span class="gf-chip is-bad">Sold out</span>{% endif %}</div>
@@ -34,7 +34,7 @@
     <h2 id="related" class="mb-3">More in {{ product.category }}</h2>
     <div class="gf-grid">
       {% for other in related %}
-      <article class="gf-card gf-pad position-relative"><h3><a class="stretched-link" href="{{ other.get_absolute_url }}">{{ other.name }}</a></h3>{% include "store/_price.html" with product=other %}</article>
+      <article class="gf-card position-relative">{% card_art other other.image other.name %}<div class="gf-pad"><h3><a class="stretched-link" href="{{ other.get_absolute_url }}">{{ other.name }}</a></h3>{% include "store/_price.html" with product=other %}</div></article>
       {% endfor %}
     </div>
   </section>

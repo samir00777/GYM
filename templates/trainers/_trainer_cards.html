@@ -4,7 +4,7 @@
 <div class="gf-grid">
   {% for trainer in trainers %}
   <article class="gf-card gf-pad gf-trainer">
-    {% if trainer.user.avatar %}<img class="gf-trainer-photo" src="{{ trainer.user.avatar.url }}" alt="{{ trainer }}" loading="lazy">{% else %}<div class="gf-trainer-photo gf-trainer-initials" aria-hidden="true">{{ trainer|initials }}</div>{% endif %}
+    {% include "trainers/_portrait.html" %}
     <div>
       <h2><a class="stretched-link" href="{{ trainer.get_absolute_url }}">{{ trainer }}</a></h2>
       <p class="gf-muted mb-0">{{ trainer.get_level_display }}{% if trainer.years_experience %}, {{ trainer.years_experience }} year{{ trainer.years_experience|pluralize }} of coaching{% endif %}</p>

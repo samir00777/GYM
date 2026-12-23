@@ -1,5 +1,8 @@
-<div class="gf-card gf-pad position-relative">
-  <h3><a class="stretched-link" href="{{ plan.get_absolute_url }}">{{ plan }}</a></h3>
-  <div class="gf-chips mb-2"><span class="gf-chip">{{ plan.get_diet_type_display }}</span><span class="gf-chip">{{ plan.get_goal_display }}</span></div>
-  <p class="gf-muted mb-0">About {{ plan.calories }} kcal a day</p>
+{% load gainz_tags %}<div class="gf-card position-relative">
+  {% card_art plan %}
+  <div class="gf-pad">
+    <h3><a class="stretched-link" href="{{ plan.get_absolute_url }}">{{ plan }}</a></h3>
+    <div class="gf-chips mb-3"><span class="gf-chip">{{ plan.get_diet_type_display }}</span><span class="gf-chip">{{ plan.get_goal_display }}</span></div>
+    <ul class="gf-meta"><li>{% icon "flame" %}About {{ plan.calories }} kcal a day</li></ul>
+  </div>
 </div>

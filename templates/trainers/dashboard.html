@@ -16,10 +16,10 @@
   {% endif %}
 
   <div class="gf-kpis">
-    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ clients }}</strong><span>Active client{{ clients|pluralize }}</span></div>
-    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ pending_checkins }}</strong><span><a href="{% url 'training:clients' %}">Check-in{{ pending_checkins|pluralize }} to answer</a></span></div>
-    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ unread_messages }}</strong><span><a href="{% url 'training:inbox' %}">Unread message{{ unread_messages|pluralize }}</a></span></div>
-    <div class="gf-card gf-pad gf-static gf-figure"><strong>{{ earnings|inr }}</strong><span>Earned in {% now "F" %}</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-lime-text)">{% icon "users" %}<strong>{{ clients }}</strong><span>Active client{{ clients|pluralize }}</span></div>
+    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-warning)">{% icon "clipboard" %}<strong>{{ pending_checkins }}</strong><span><a href="{% url 'training:clients' %}">Check-in{{ pending_checkins|pluralize }} to answer</a></span></div>
+    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-accent)">{% icon "message" %}<strong>{{ unread_messages }}</strong><span><a href="{% url 'training:inbox' %}">Unread message{{ unread_messages|pluralize }}</a></span></div>
+    <div class="gf-card gf-pad gf-static gf-figure gf-kpi" style="--tone: var(--gf-success)">{% icon "rupee" %}<strong>{{ earnings|inr }}</strong><span>Earned in {% now "F" %}</span></div>
   </div>
 
   <div class="gf-two">

@@ -5,7 +5,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/tours.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Book a gym tour" text="Someone from the branch shows you around for half an hour and answers your questions. It is free." %}
+  {% include "components/page_header.html" with title="Book a gym tour" text="Someone from the branch shows you around for half an hour and answers your questions. It is free." art="gym" %}
   {% if branch %}
   <form class="gf-form gf-filters gf-card gf-static" method="get" action="{% url 'tours:list' %}" hx-get="{% url 'tours:list' %}" hx-target="#tour-week" hx-push-url="true" hx-trigger="change, submit">
     {{ filter_form }}

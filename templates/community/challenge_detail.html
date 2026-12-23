@@ -4,7 +4,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title=challenge.title %}
+  {% include "components/page_header.html" with title=challenge.title art=challenge %}
   {% include "community/_tabs.html" %}
   <div class="row g-4">
     <div class="col-lg-5">

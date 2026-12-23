@@ -3,7 +3,7 @@
 {% block meta_description %}Find a training program by goal, level, days per week, length and equipment. Every program can be downloaded as a PDF.{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Training programs" text="Filter by goal, time and equipment, then follow the plan day by day." %}
+  {% include "components/page_header.html" with title="Training programs" text="Filter by goal, time and equipment, then follow the plan day by day." art="strength" %}
   {% include "programs/_tabs.html" %}
   <form class="gf-form gf-card gf-static gf-filters" method="get" role="search" aria-label="Filter programs"
         hx-get="{% url 'programs:list' %}" hx-target="#results" hx-indicator="#results" hx-push-url="true" hx-trigger="submit, change">

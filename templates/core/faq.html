@@ -2,7 +2,7 @@
 {% block title %}Questions and answers · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Questions and answers" %}
+  {% include "components/page_header.html" with title="Questions and answers" art="rings" %}
   {% regroup faqs by category as groups %}
   {% for group in groups %}
   <section class="mb-5"><h2 class="mb-3">{{ group.grouper }}</h2>

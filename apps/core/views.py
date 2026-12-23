@@ -56,20 +56,22 @@ class HomeView(TemplateView):
         context = super().get_context_data(**kwargs)
         trainers = TrainerProfile.objects.filter(user__is_active=True)
         plans = MembershipPlan.objects.filter(is_active=True, plan_type="REGULAR")
+        shown = sorted(
+            plans.order_by("-is_popular", "price")[:3], key=lambda p: p.price
+        )
         context.update(
             stats={
                 "members": MemberProfile.objects.filter(user__is_active=True).count(),
                 "trainers": trainers.count(),
                 "branches": Branch.objects.count(),
             },
-            plans=sorted(
-                plans.order_by("-is_popular", "price")[:3], key=lambda p: p.price
-            ),
+            plans=shown,
+            popular_plan=next((plan for plan in shown if plan.is_popular), None),
             programs=Program.objects.filter(is_published=True, generated_for=None)[:3],
             trainers=trainers.select_related("user", "branch").prefetch_related(
                 "specializations"
             )[:6],
-            class_types=ClassType.objects.all()[:4],
+            class_types=ClassType.objects.all()[:7],
             stories=Testimonial.objects.filter(is_published=True)[:2],
             branches=Branch.objects.all()[:3],
         )

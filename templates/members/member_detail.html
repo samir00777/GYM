@@ -10,7 +10,7 @@
     <div>
       <section class="gf-card gf-pad gf-static">
         <div class="gf-person mb-4">
-          {% if member.user.avatar %}<img class="gf-avatar lg" src="{{ member.user.avatar.url }}" alt="Photo of {{ member.user }}">{% else %}<span class="gf-avatar lg" aria-hidden="true">{{ member.user|initials }}</span>{% endif %}
+          {% if member.user.avatar %}<img class="gf-avatar lg" src="{{ member.user.avatar.url }}" alt="Photo of {{ member.user }}">{% else %}<span class="gf-avatar lg" style="--tint: {{ member.user|tint }}" aria-hidden="true">{{ member.user|initials }}</span>{% endif %}
           <div class="gf-chips">
             {% if member.user.phone %}<a class="gf-chip" href="tel:+91{{ member.user.phone }}">Call {{ member.user.phone }}</a><a class="gf-chip" href="{{ member.user.phone|whatsapp }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
             {% if member.user.email %}<a class="gf-chip" href="mailto:{{ member.user.email }}">Email</a>{% endif %}

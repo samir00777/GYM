@@ -4,7 +4,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/classes.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title=video.title %}
+  {% include "components/page_header.html" with title=video.title art=video %}
   {% include "classes/_tabs.html" %}
   {% if not can_watch %}<div class="gf-card gf-static">{% url 'billing:plans' as plans_url %}{% include "components/empty_state.html" with text="This video is for people with an active membership." url=plans_url action="See plans" %}</div>
   {% elif embed %}<div class="gf-video"><iframe src="{{ embed }}" title="{{ video.title }}" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe></div>

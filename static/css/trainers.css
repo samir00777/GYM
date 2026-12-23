@@ -1,8 +1,9 @@
 /* Trainer directory, profile and weekly hours. Layout helpers come from members.css. */
 .gf-trainer { position: relative; display: flex; flex-direction: column; gap: 1rem; overflow: hidden; }
-.gf-trainer-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: var(--gf-surface-2); transition: transform .3s; }
-.gf-trainer:hover img.gf-trainer-photo { transform: scale(1.03); }
-.gf-trainer-initials { display: grid; place-items: center; font-family: var(--gf-font-head); font-size: 4rem; color: var(--gf-text-muted); }
+.gf-trainer .gf-portrait { margin-bottom: 0; }
+.gf-profile-hero { padding: 1.5rem; border: 1px solid #232C37; border-radius: 24px; background: radial-gradient(34rem 20rem at 92% 120%, color-mix(in srgb, var(--tint) 62%, transparent), transparent 70%), linear-gradient(160deg, #1A222C, #07090C); box-shadow: var(--gf-shadow); }
+.gf-profile-hero .gf-avatar { width: 128px; height: 128px; font-size: 3.25rem; }
+@media (min-width: 768px) { .gf-profile-hero { gap: 2rem; padding: 2.5rem; } }
 .gf-trainer h2 { margin: 0; }
 .gf-trainer-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: auto; padding-top: .75rem; border-top: 1px solid var(--gf-border); }
 

@@ -3,7 +3,7 @@
 {% block title %}Gift cards · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="container gf-page gf-narrow">
-  {% include "components/page_header.html" with title="Gift cards" text="Good for anything in the store, for one year. The code goes out by email." %}
+  {% include "components/page_header.html" with title="Gift cards" text="Good for anything in the store, for one year. The code goes out by email." art="trophy" %}
   {% include "store/_tabs.html" %}
   <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
     {% csrf_token %}

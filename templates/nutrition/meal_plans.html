@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load gainz_tags %}
 {% block title %}Meal plans · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Meal plans" text="Everyday Indian meals with approximate calories. General ideas, not a medical diet." %}
+  {% include "components/page_header.html" with title="Meal plans" text="Everyday Indian meals with approximate calories. General ideas, not a medical diet." art="veg" %}
   {% include "nutrition/_tabs.html" %}
   {% if coach_plans %}
   <section class="mb-5" aria-labelledby="coach-title"><h2 id="coach-title" class="mb-3">From your trainer</h2>
@@ -19,9 +20,9 @@
     <div class="gf-grid">
       {% for recipe in recipes %}
       <div class="gf-card position-relative">
-        {% if recipe.image %}<img class="gf-card-img" src="{{ recipe.image.url }}" alt="" loading="lazy">{% endif %}
+        {% card_art recipe recipe.image %}
         <div class="gf-pad"><h3><a class="stretched-link" href="{{ recipe.get_absolute_url }}">{{ recipe }}</a></h3>
-          <p class="gf-muted mb-0">{{ recipe.calories }} kcal, {{ recipe.protein_g }} g protein, {{ recipe.prep_minutes }} min</p></div>
+          <ul class="gf-meta"><li>{% icon "flame" %}{{ recipe.calories }} kcal</li><li>{% icon "dumbbell" %}{{ recipe.protein_g }} g protein</li><li>{% icon "clock" %}{{ recipe.prep_minutes }} min</li></ul></div>
       </div>
       {% endfor %}
     </div></section>

@@ -3,7 +3,7 @@
 {% block meta_description %}Train at {{ SITE_NAME }} for one day, free. Pick a branch and a day, and get your pass by email.{% endblock %}
 {% block content %}
 <div class="container gf-page gf-narrow">
-  {% include "components/page_header.html" with title="Free trial pass" text="One free day at the branch you pick. One pass a person." %}
+  {% include "components/page_header.html" with title="Free trial pass" text="One free day at the branch you pick. One pass a person." art="gym" %}
   <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>
     {% csrf_token %}
     {% include "enquiries/_form_fields.html" %}

@@ -2,7 +2,7 @@
 {% block title %}{{ recipe }} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title=recipe %}
+  {% include "components/page_header.html" with title=recipe art=recipe %}
   {% include "nutrition/_tabs.html" %}
   {% if recipe.image %}<img class="img-fluid rounded-4 mb-4" src="{{ recipe.image.url }}" alt="{{ recipe }}">{% endif %}
   <div class="row g-3 mb-4">

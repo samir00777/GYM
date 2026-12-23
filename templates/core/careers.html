@@ -2,7 +2,7 @@
 {% block title %}Careers and franchise · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Careers and franchise" %}
+  {% include "components/page_header.html" with title="Careers and franchise" art="dumbbells" %}
   <h2 class="mb-3">Open jobs</h2>
   {% if openings %}<div class="gf-grid">
     {% for job in openings %}<article class="gf-card gf-pad gf-static"><h3>{{ job.title }}</h3><p class="gf-muted">{{ job.branch|default:"All branches" }}</p>{{ job.description|linebreaks }}<a href="{% url 'core:contact' %}">Apply by message</a></article>{% endfor %}

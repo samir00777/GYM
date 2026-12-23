@@ -4,7 +4,7 @@
 {% block meta_description %}Personal training packages at {{ SITE_NAME }}, in person or online.{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Personal training" text="Buy a package, then book each session at a time that suits you. Prices include GST." %}
+  {% include "components/page_header.html" with title="Personal training" text="Buy a package, then book each session at a time that suits you. Prices include GST." art="dumbbells" %}
   {% include "training/_tabs.html" %}
   {% for trainer in chosen %}<p>Packages with <strong>{{ trainer }}</strong>. <a href="{% url 'training:packages' %}">Show every trainer</a></p>{% endfor %}
   <nav class="gf-chips mb-4" aria-label="Where you train">

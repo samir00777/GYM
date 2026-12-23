@@ -4,7 +4,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/store.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page gf-narrow">
-  {% include "components/page_header.html" with title="Order from the café" text="Choose a time, for example right after your class. Your order is ready then." %}
+  {% include "components/page_header.html" with title="Order from the café" text="Choose a time, for example right after your class. Your order is ready then." art="coffee" %}
   {% include "store/_tabs.html" %}
   {% if has_products %}
   <form class="gf-form gf-card gf-pad gf-static" method="post" novalidate>

@@ -1,8 +1,8 @@
-{% load static %}
+{% load gainz_tags static %}
 <div class="gf-grid">
   {% for branch in branches %}
   <article class="gf-card position-relative">
-    {% if branch.cover %}<img class="gf-card-img" src="{{ branch.cover.url }}" alt="" loading="lazy">{% endif %}
+    {% card_art branch branch.cover %}
     <div class="gf-pad">
       <h2><a class="stretched-link" href="{{ branch.get_absolute_url }}">{{ branch.name }}</a></h2>
       <p class="gf-muted">{{ branch.area }}, {{ branch.city }}</p>

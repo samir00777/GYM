@@ -5,7 +5,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/billing.css' %}">{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Plans and prices" text="Every price includes GST. You can freeze, transfer or cancel online." %}
+  {% include "components/page_header.html" with title="Plans and prices" text="Every price includes GST. You can freeze, transfer or cancel online." art="gym" %}
   {% include "billing/_tabs.html" %}
   <nav class="gf-toggle mb-4" aria-label="Plan length">
     <a href="?period=monthly"{% if period == "monthly" %} aria-current="true"{% endif %}>Monthly</a>
@@ -21,7 +21,7 @@
       <div class="gf-chips"><span class="gf-chip">{{ plan.get_tier_display }}</span>{% if plan.plan_type != "REGULAR" %}<span class="gf-chip">{{ plan.get_plan_type_display }}</span>{% endif %}</div>
       <p class="gf-plan-price">{{ plan.price_with_gst|inr }}</p>
       <p class="gf-muted mb-0">for {{ plan.duration_months }} month{{ plan.duration_months|pluralize }}{% if plan.duration_months > 1 %}, {{ plan.monthly_equivalent|inr }} a month{% endif %}</p>
-      <ul>{% for feature in plan.features %}<li>{{ feature }}</li>{% endfor %}</ul>
+      <ul class="gf-ticks">{% for feature in plan.features %}<li>{{ feature }}</li>{% endfor %}</ul>
       {% if can_buy %}<div class="gf-actions"><a class="btn {% if plan.is_popular %}btn-primary{% else %}btn-outline-light{% endif %} w-100" href="{% url 'billing:checkout' %}?plan={{ plan.slug }}">{% if user.is_authenticated and not user.is_member %}Sell{% else %}Choose{% endif %} {{ plan.name }}</a></div>{% endif %}
     </article>
     {% endfor %}
