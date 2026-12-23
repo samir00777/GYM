@@ -19,7 +19,13 @@ from django.utils import timezone
 from apps.core import ratelimit
 from apps.core.utils import format_inr, send_templated_email
 
-from .gateways import DummyGateway, GatewayError, PaymentGateway, RazorpayGateway
+from .gateways import (
+    DummyGateway,
+    GatewayError,
+    PaymentGateway,
+    ProviderPayment,
+    RazorpayGateway,
+)
 from .models import (
     ClassPack,
     Coupon,
@@ -75,7 +81,7 @@ def quote_plan(
     returning = member is not None and (
         member.subscriptions.filter(
             Q(status__in=[*RUNNING, Subscription.Status.EXPIRED])
-            | Q(payment__status=Payment.Status.PAID)
+            | Q(payment__status__in=Payment.MONEY_IN)
         ).exists()
     )
     return _quote(
@@ -175,8 +181,8 @@ def _open_order(payment: Payment, gateway: PaymentGateway) -> bool:
 def payment_page(request, payment: Payment):
     """The page where the person pays. A paid payment goes on to its receipt."""
     receipt = redirect("billing:success", pk=payment.pk)
-    if payment.status == Payment.Status.PAID:
-        fulfil_payment(payment)
+    if payment.status in Payment.MONEY_IN:
+        _deliver(payment)
         return receipt
     if payment.status == Payment.Status.REFUNDED:
         return receipt
@@ -220,23 +226,119 @@ def settle_cash(payment: Payment) -> None:
             fulfil_payment(payment)
 
 
-def confirm_payment(payment: Payment, data) -> bool:
-    """Check what the gateway sent back. Paid payments are fulfilled exactly once.
+def confirm_payment(
+    payment: Payment, data=None, *, paid: ProviderPayment | None = None
+) -> bool:
+    """Take a payment that has a proof, and deliver what it is for exactly once.
 
-    Returns False, and marks an unpaid payment as failed, when the proof is wrong.
+    The browser brings data with a signature. The webhook and the reconciliation bring
+    paid, the provider's own report. Whoever comes first wins. False: nothing is proved,
+    which does not mean that nothing was paid.
     """
-    if payment.status in (Payment.Status.PAID, Payment.Status.REFUNDED):
-        return True
-    gateway = get_gateway()
-    if payment.gateway != gateway.name or not gateway.verify(payment, data):
-        Payment.objects.filter(pk=payment.pk, status=Payment.Status.CREATED).update(
-            status=Payment.Status.FAILED
-        )
-        return False
-    with transaction.atomic():
-        if payment.mark_paid(gateway.payment_id(data)):
-            fulfil_payment(payment)
+    if paid is None:
+        if payment.status not in (Payment.Status.CREATED, Payment.Status.FAILED):
+            return True
+        gateway = get_gateway()
+        if payment.gateway != gateway.name or not gateway.verify(payment, data):
+            return False
+        provider_id = gateway.payment_id(data)
+    else:
+        provider_id = paid.id
+        if paid.amount != payment.amount or paid.currency != "INR":
+            flag_payment(
+                payment,
+                f"The provider reports {paid.amount} {paid.currency} for {paid.id}, "
+                f"but {payment.amount} INR was due.",
+            )
+            return False
+    if not payment.mark_paid(provider_id) and payment.gateway_payment_id:
+        if paid and payment.gateway_payment_id != provider_id:
+            flag_payment(payment, f"Paid a second time with {provider_id}.")
+    _deliver(payment)
     return True
+
+
+def _deliver(payment: Payment) -> None:
+    """fulfil_payment() for paid money: a problem never hides that it was paid."""
+    try:
+        fulfil_payment(payment)
+    except Exception as error:
+        logger.exception("Payment %s is paid but not delivered", payment.pk)
+        flag_payment(payment, f"Paid, but not delivered yet: {error}")
+
+
+def flag_payment(payment: Payment, reason: str) -> None:
+    """Put a payment on the list of payments that a person must look at."""
+    from django.contrib.auth import get_user_model
+
+    from apps.notifications.services import notify
+
+    reason = " ".join(reason.split())[:300]
+    changed = (
+        Payment.objects.filter(pk=payment.pk)
+        .exclude(needs_check=True, failure_reason=reason)
+        .update(needs_check=True, failure_reason=reason)
+    )
+    payment.refresh_from_db()
+    if not changed:
+        return
+    logger.error("Payment %s needs a check: %s", payment.pk, reason)
+    branch = payment.branch_id or (payment.member and payment.member.branch_id)
+    people = Q(role="ADMIN")
+    if branch:
+        people |= Q(role="BRANCH_MANAGER", home_branch=branch)
+    for person in get_user_model().objects.filter(people, is_active=True):
+        notify(
+            person,
+            f"Check payment {payment.pk}",
+            reason,
+            reverse("billing:payment_checks"),
+            "MEMBERSHIP",
+        )
+
+
+def payments_to_check(user):
+    """Payments that need a person: all for an admin, the branch's for a manager."""
+    if user.role not in ("BRANCH_MANAGER", "ADMIN"):
+        return Payment.objects.none()
+    return payments_for(user).filter(needs_check=True)
+
+
+def check_payment(payment: Payment) -> str:
+    """Ask the provider about an open payment, and take it when it was paid.
+
+    paid: done. pending: the bank still works on it. failed: every try was refused.
+    open: nobody has tried. unknown: the provider did not answer, or a person must look.
+    """
+    payment.refresh_from_db()
+    if payment.status not in (Payment.Status.CREATED, Payment.Status.FAILED):
+        return "paid"
+    gateway = get_gateway()
+    if payment.gateway != gateway.name or not payment.gateway_order_id:
+        return "open"
+    try:
+        tries = gateway.fetch_order_payments(payment.gateway_order_id)
+    except GatewayError:
+        logger.exception("No answer about payment %s", payment.pk)
+        return "unknown"
+    for paid in tries:
+        if paid.status == "captured":
+            return "paid" if confirm_payment(payment, paid=paid) else "unknown"
+    if any(item.status in ("created", "authorized") for item in tries):
+        return "pending"
+    if not tries:
+        return "open"
+    fail_payment(payment, tries[0].error)
+    return "failed"
+
+
+def fail_payment(payment: Payment, reason: str = "") -> bool:
+    """Nothing was paid. The member can still try again with the same order."""
+    failed = Payment.objects.filter(
+        pk=payment.pk, status=Payment.Status.CREATED
+    ).update(status=Payment.Status.FAILED, failure_reason=reason[:300])
+    payment.refresh_from_db()
+    return bool(failed)
 
 
 def payments_for(user):
@@ -309,15 +411,18 @@ def describe_payment(payment: Payment) -> str:
 def fulfil_payment(payment: Payment) -> None:
     """Deliver what a paid payment is for, write its invoice and tell the member.
 
-    The invoice marks a payment as fulfilled, so a second call does nothing.
+    fulfilled_at is set in the same transaction, so a second call does nothing.
     """
     from apps.notifications.services import notify
 
     with transaction.atomic():
         payment = Payment.objects.select_for_update().get(pk=payment.pk)
-        if payment.status != Payment.Status.PAID or hasattr(payment, "invoice"):
+        if payment.status not in Payment.MONEY_IN or payment.fulfilled_at:
             return
         _FULFIL[payment.purpose](payment)
+        payment.fulfilled_at = timezone.now()
+        payment.needs_check, payment.failure_reason = False, ""
+        payment.save()
         invoice = _create_invoice(payment)
         if payment.coupon_id:
             Coupon.objects.filter(

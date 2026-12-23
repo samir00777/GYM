@@ -9,6 +9,8 @@ from django.db.models import F, Q, QuerySet
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.billing.models import Payment
+
 from .models import Cart, CartItem, GiftCard, Order, OrderItem, Product
 
 MAX_QUANTITY = 20
@@ -129,7 +131,7 @@ def release_unpaid_orders() -> int:
     """Cancel orders that waited half an hour for a payment. Their stock is free again."""
     limit = timezone.now() - timedelta(minutes=UNPAID_MINUTES)
     waiting = Order.objects.filter(status="PENDING", created_at__lt=limit).exclude(
-        payment__status="PAID"
+        payment__status__in=Payment.MONEY_IN
     )
     return sum(order.cancel() for order in waiting)
 

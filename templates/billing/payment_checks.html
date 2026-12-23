@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Payments to check · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Payments to check" text="Something does not fit: a wrong amount, a second payment or a dispute. Look at it, then mark it as checked." %}
+  {% include "administration/_tabs.html" %}
+  {% if payments %}
+  <div class="gf-table-wrap" tabindex="0" role="region" aria-label="Payments to check"><table class="gf-table">
+    <thead><tr><th scope="col">Payment</th><th scope="col">Member</th><th scope="col" class="num">Amount</th><th scope="col">What is wrong</th><th scope="col">Next step</th></tr></thead>
+    <tbody>
+      {% for payment in payments %}
+      <tr>
+        <td>{{ payment.pk }}, {{ payment.get_purpose_display }}<br><small class="gf-muted">{{ payment.created_at|date:"j M Y H:i" }}, {{ payment.get_status_display }}</small></td>
+        <td>{% if payment.member %}<a href="{{ payment.member.get_absolute_url }}">{{ payment.member.user }}</a><br><small class="gf-muted">{{ payment.member.member_code }}</small>{% else %}Counter sale{% endif %}</td>
+        <td class="num">{{ payment.amount|inr }}</td>
+        <td>{{ payment.failure_reason }}{% if payment.gateway_order_id %}<br><small class="gf-muted">Order {{ payment.gateway_order_id }}</small>{% endif %}</td>
+        <td>
+          <form class="gf-actions mt-0" method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ payment.pk }}">
+            <button class="btn btn-sm btn-outline-light" name="action" value="ask" aria-label="Ask the provider about payment {{ payment.pk }}">Ask the provider</button>
+            <button class="btn btn-sm btn-primary" name="action" value="done" aria-label="Payment {{ payment.pk }} is checked">Checked</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% include "components/pagination.html" %}
+  {% else %}
+  {% include "components/empty_state.html" with text="Every payment fits. Nothing to do here." symbol="rupee" %}
+  {% endif %}
+</div>
+{% endblock %}

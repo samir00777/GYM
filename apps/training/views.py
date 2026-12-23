@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.utils.functional import cached_property
 from django.views.generic import CreateView, DetailView, ListView, View
 
+from apps.billing.models import Payment
 from apps.core.mixins import (
     HTMXTemplateMixin,
     MemberRequiredMixin,
@@ -132,7 +133,7 @@ class SessionRequestView(RoleRequiredMixin, CreateView):
         user = self.request.user
         purchases = PTPurchase.objects.select_related(
             "package", "trainer__user", "payment", "member__user"
-        ).filter(payment__status="PAID")
+        ).filter(payment__status__in=Payment.MONEY_IN)
         if user.is_member():
             purchases = purchases.filter(member=user.member_profile)
         elif user.role != "ADMIN":
@@ -203,7 +204,7 @@ class MySessionsView(RoleRequiredMixin, ListView):
             context["purchases"] = [
                 (purchase, services.sessions_to_book(purchase))
                 for purchase in member.pt_purchases.filter(
-                    payment__status="PAID", expires_on__gte=today
+                    payment__status__in=Payment.MONEY_IN, expires_on__gte=today
                 ).select_related("package", "trainer__user", "payment")
                 if purchase.is_active()
             ]

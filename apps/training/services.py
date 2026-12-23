@@ -7,6 +7,8 @@ from django.db.models import Count, OuterRef, Q, Subquery
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.billing.models import Payment
+
 from .models import ClientAssignment, Message, PTPackage, PTPurchase, PTSession
 
 BLOCKING = (PTSession.Status.REQUESTED, PTSession.Status.CONFIRMED)
@@ -351,7 +353,7 @@ def clients_for(user):
     from apps.members.models import MemberProfile
 
     assigned = ClientAssignment.objects.filter(is_active=True)
-    bought = PTPurchase.objects.filter(payment__status="PAID")
+    bought = PTPurchase.objects.filter(payment__status__in=Payment.MONEY_IN)
     if user.role == "TRAINER":
         assigned = assigned.filter(trainer=user.trainer_profile)
         bought = bought.filter(trainer=user.trainer_profile)
@@ -374,7 +376,9 @@ def trainers_of(member):
             pk__in=member.trainer_assignments.filter(is_active=True).values("trainer"),
         )
         | Q(
-            pk__in=member.pt_purchases.filter(payment__status="PAID").values("trainer"),
+            pk__in=member.pt_purchases.filter(
+                payment__status__in=Payment.MONEY_IN
+            ).values("trainer"),
         )
     ).select_related("user")
 

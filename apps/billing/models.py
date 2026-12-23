@@ -268,7 +268,12 @@ class Payment(TimeStampedModel):
         CREATED = "CREATED", "Started"
         PAID = "PAID", "Paid"
         FAILED = "FAILED", "Failed"
+        PARTLY_REFUNDED = "PARTLY_REFUNDED", "Partly refunded"
         REFUNDED = "REFUNDED", "Refunded"
+        DISPUTED = "DISPUTED", "Disputed"
+
+    # The money is here, and what was bought still belongs to the member.
+    MONEY_IN = (Status.PAID, Status.PARTLY_REFUNDED, Status.DISPUTED)
 
     member = models.ForeignKey(
         "members.MemberProfile",
@@ -297,8 +302,13 @@ class Payment(TimeStampedModel):
     gateway_order_id = models.CharField(max_length=80, blank=True, db_index=True)
     gateway_payment_id = models.CharField(max_length=80, blank=True)
     status = models.CharField(
-        max_length=10, choices=Status.choices, default=Status.CREATED, db_index=True
+        max_length=16, choices=Status.choices, default=Status.CREATED, db_index=True
     )
+    failure_reason = models.CharField(max_length=300, blank=True)
+    needs_check = models.BooleanField(
+        default=False, help_text="A person must look at this payment"
+    )
+    refunded_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     coupon = models.ForeignKey(
         Coupon,
         on_delete=models.SET_NULL,
@@ -314,6 +324,9 @@ class Payment(TimeStampedModel):
         related_name="payments",
     )
     paid_at = models.DateTimeField(null=True, blank=True)
+    fulfilled_at = models.DateTimeField(
+        null=True, blank=True, help_text="When the member got what was paid for"
+    )
 
     class Meta:
         ordering = ["-created_at"]
@@ -326,17 +339,45 @@ class Payment(TimeStampedModel):
     def mark_paid(self, gateway_payment_id=""):
         """Mark as paid once. Returns False if it was already paid."""
         now = timezone.now()
-        updated = (
-            Payment.objects.filter(pk=self.pk)
-            .exclude(status__in=[self.Status.PAID, self.Status.REFUNDED])
-            .update(
-                status=self.Status.PAID,
-                paid_at=now,
-                gateway_payment_id=gateway_payment_id,
-            )
+        updated = Payment.objects.filter(
+            pk=self.pk, status__in=[self.Status.CREATED, self.Status.FAILED]
+        ).update(
+            status=self.Status.PAID,
+            paid_at=now,
+            gateway_payment_id=gateway_payment_id,
+            failure_reason="",
         )
         self.refresh_from_db()
         return bool(updated)
+
+
+class WebhookEvent(TimeStampedModel):
+    """A message from the payment provider. Each one is saved first and used once."""
+
+    gateway = models.CharField(max_length=20)
+    event_id = models.CharField(max_length=100)
+    event_type = models.CharField(max_length=60, blank=True)
+    payload = models.JSONField(default=dict)
+    signature_ok = models.BooleanField(default=False)
+    received_at = models.DateTimeField(default=timezone.now)
+    processed_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    error = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["-received_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["gateway", "event_id"], name="one_row_per_webhook_event"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.event_type} {self.event_id}"
+
+    def mark_processed(self, note=""):
+        self.processed_at, self.error = timezone.now(), note[:300]
+        self.save()
 
 
 class Invoice(TimeStampedModel):

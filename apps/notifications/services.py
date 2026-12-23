@@ -1,5 +1,7 @@
 import logging
 from base64 import b64encode
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, time, timedelta
 from functools import partial
 
@@ -30,6 +32,7 @@ STALE_AFTER = timedelta(hours=24)
 # How long one process has to send a message before another may try.
 CLAIM = timedelta(minutes=10)
 KEEP_DELIVERIES = timedelta(days=90)
+_leave_waiting = ContextVar("leave_waiting", default=False)
 
 
 def notify(
@@ -132,7 +135,7 @@ def queue_message(
             return delivery
     else:
         delivery = Delivery.objects.create(**values)
-    if at_once:
+    if at_once and not _leave_waiting.get():
         transaction.on_commit(partial(send_delivery, delivery), robust=True)
     return delivery
 
@@ -148,6 +151,16 @@ def _branch_id(user) -> int | None:
 
 def _as_bytes(content) -> bytes:
     return content.encode() if isinstance(content, str) else content
+
+
+@contextmanager
+def leave_waiting():
+    """Messages queued in here wait for send_due_reminders, so the page answers fast."""
+    token = _leave_waiting.set(True)
+    try:
+        yield
+    finally:
+        _leave_waiting.reset(token)
 
 
 def send_delivery(delivery: Delivery) -> bool:

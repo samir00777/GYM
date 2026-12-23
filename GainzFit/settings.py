@@ -299,6 +299,7 @@ LOGGING = {
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
+            "level": "ERROR" if TESTING else "INFO",
             "filters": ["request"],
             "formatter": "json" if IS_LIVE else "readable",
         }

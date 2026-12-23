@@ -11,6 +11,13 @@ urlpatterns = [
     path(
         "payment/<int:pk>/success/", views.PaymentSuccessView.as_view(), name="success"
     ),
+    path(
+        "payment/<int:pk>/status/",
+        views.PaymentStatusView.as_view(),
+        name="payment_status",
+    ),
+    path("payments/check/", views.PaymentCheckView.as_view(), name="payment_checks"),
+    path("webhook/<slug:gateway>/", views.PaymentWebhookView.as_view(), name="webhook"),
     path("membership/", views.MySubscriptionView.as_view(), name="subscription"),
     path("membership/freeze/", views.FreezeMembershipView.as_view(), name="freeze"),
     path(

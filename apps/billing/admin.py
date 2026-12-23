@@ -10,6 +10,7 @@ from .models import (
     Payment,
     Referral,
     Subscription,
+    WebhookEvent,
 )
 
 MEMBER_SEARCH = ("member__member_code", "member__user__email")
@@ -77,6 +78,21 @@ class PaymentAdmin(admin.ModelAdmin):
     list_select_related = ("member__user", "branch")
     raw_id_fields = ("member", "coupon", "class_pack")
     date_hierarchy = "created_at"
+
+
+@admin.register(WebhookEvent)
+class WebhookEventAdmin(admin.ModelAdmin):
+    list_display = ("event_type", "gateway", "received_at", "processed_at", "error")
+    list_filter = ("gateway", "event_type", "processed_at")
+    search_fields = ("event_id", "error")
+    date_hierarchy = "received_at"
+    exclude = ("payload",)  # Bank details of members.
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Invoice)

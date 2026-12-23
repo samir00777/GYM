@@ -1,0 +1,14 @@
+{% load gainz_tags %}<section class="gf-card gf-pad gf-static" id="payment-status" aria-live="polite"{% if not gave_up %} hx-get="{% url 'billing:payment_status' payment.pk %}?try={{ next_try }}" hx-trigger="load delay:3s" hx-swap="outerHTML"{% endif %}>
+  {% if gave_up %}
+  <h2>Your money is safe.</h2>
+  <p>The bank has not answered yet. We will write to you within 30 minutes. You can close this page.</p>
+  <p>Payment number <strong>{{ payment.pk }}</strong>, {{ payment.amount|inr }}.</p>
+  <div class="gf-actions"><a class="btn btn-primary" href="{% url 'billing:payment_status' payment.pk %}">Check again</a></div>
+  {% include "components/contact_lines.html" with text="Do you have a question about it?" %}
+  {% else %}
+  <h2><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>We are checking your payment.</h2>
+  <p>This takes a few seconds. Please do not pay again.</p>
+  <p class="gf-muted">Payment number {{ payment.pk }}, {{ payment.amount|inr }}.</p>
+  <noscript><a class="btn btn-primary" href="{% url 'billing:payment_status' payment.pk %}">Check again</a></noscript>
+  {% endif %}
+</section>

@@ -114,6 +114,7 @@ def record_sale(member, purpose, amount, gst, days_ago, *, method="UPI", **field
         gateway="cash" if is_cash else "dummy",
         status="PAID",
         paid_at=paid_at,
+        fulfilled_at=paid_at,
         **fields,
     )
     if not is_cash:

@@ -1,13 +1,17 @@
+import logging
 from datetime import timedelta
 
 from django.contrib import messages
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
+from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import (
     DetailView,
     FormView,
@@ -16,7 +20,10 @@ from django.views.generic import (
     View,
 )
 
+from apps.administration.services import log_action
 from apps.core.mixins import MemberRequiredMixin, RoleRequiredMixin
+from apps.core.utils import client_ip
+from apps.notifications.services import leave_waiting
 
 from . import services
 from .forms import (
@@ -27,7 +34,19 @@ from .forms import (
     TransferForm,
 )
 from .models import ClassPack, Invoice, MembershipPlan, Payment, Subscription
+from .webhooks import handle_webhook
 
+logger = logging.getLogger(__name__)
+
+NOT_PAID = "The payment did not go through. Try again, or pay at the front desk."
+STATUS_TRIES = 20
+ANSWERS = {
+    "paid": "it is paid.",
+    "pending": "the bank still works on it.",
+    "failed": "it was not paid.",
+    "open": "nobody has tried to pay it.",
+    "unknown": "the provider gave no clear answer.",
+}
 BUYERS = ("MEMBER", "FRONT_DESK", "BRANCH_MANAGER", "ADMIN")
 YEAR = 12
 
@@ -212,11 +231,103 @@ class PaymentCallbackView(RoleRequiredMixin, View):
             gateway_order_id=order_id,
         )
         if not services.confirm_payment(payment, request.POST):
-            messages.error(
-                request,
-                "The payment did not go through. Try again, or pay at the front desk.",
-            )
+            state = services.check_payment(payment)
+            if state in ("pending", "unknown"):
+                return redirect("billing:payment_status", pk=payment.pk)
+            if state != "paid":
+                messages.error(request, NOT_PAID)
         return redirect("billing:success", pk=payment.pk)
+
+
+@method_decorator(csrf_exempt, name="dispatch")
+class PaymentWebhookView(View):
+    """The payment provider reports here, also when the browser of the member is closed."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, gateway):
+        raw_body = request.body
+        provider = services.get_gateway()
+        if gateway != provider.name:
+            raise Http404
+        signature = request.headers.get(provider.signature_header, "")
+        if not provider.verify_webhook(raw_body, signature):
+            logger.warning("Webhook with a wrong signature from %s", client_ip(request))
+            return HttpResponseBadRequest("Wrong signature.")
+        event_id = request.headers.get(provider.event_id_header, "")
+        with leave_waiting():
+            done = handle_webhook(provider, raw_body, event_id)
+        return HttpResponse(status=200 if done else 500)
+
+
+class PaymentStatusView(RoleRequiredMixin, DetailView):
+    """Asks for a payment that is not confirmed yet, every 3 seconds for a minute."""
+
+    allowed_roles = BUYERS
+    template_name = "billing/payment_status.html"
+    context_object_name = "payment"
+
+    def get_queryset(self):
+        return services.payments_for(self.request.user)
+
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        number = request.GET.get("try", "")
+        self.number = min(int(number), STATUS_TRIES) if number.isdecimal() else 0
+        receipt = reverse("billing:success", args=[self.object.pk])
+        # The provider is asked at most every 8 seconds, however many tabs are open.
+        if self.object.status not in (Payment.Status.CREATED, Payment.Status.FAILED):
+            state = "paid"
+        elif cache.add(f"ask-provider:{self.object.pk}", True, 8):
+            state = services.check_payment(self.object)
+        else:
+            state = "pending"
+        if state in ("failed", "open"):
+            messages.error(request, NOT_PAID)
+        if state in ("paid", "failed", "open"):
+            if request.headers.get("HX-Request"):
+                return HttpResponse(headers={"HX-Redirect": receipt})
+            return redirect(receipt)
+        return self.render_to_response(self.get_context_data())
+
+    def get_template_names(self):
+        if self.request.headers.get("HX-Request"):
+            return ["billing/_payment_status.html"]
+        return super().get_template_names()
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            next_try=self.number + 1, gave_up=self.number >= STATUS_TRIES, **kwargs
+        )
+
+
+class PaymentCheckView(RoleRequiredMixin, ListView):
+    """Payments with a difference: a wrong amount, a second payment, a dispute."""
+
+    allowed_roles = ("BRANCH_MANAGER", "ADMIN")
+    template_name = "billing/payment_checks.html"
+    context_object_name = "payments"
+    paginate_by = 20
+
+    def get_queryset(self):
+        return services.payments_to_check(self.request.user)
+
+    def post(self, request):
+        pk = request.POST.get("pk", "")
+        payment = get_object_or_404(self.get_queryset(), pk=pk if pk.isdecimal() else 0)
+        if request.POST.get("action") == "done":
+            log_action(
+                "UPDATE",
+                "Payment",
+                payment.pk,
+                {"checked": payment.failure_reason or "yes"},
+            )
+            Payment.objects.filter(pk=payment.pk).update(needs_check=False)
+            messages.success(request, f"Payment {payment.pk} is marked as checked.")
+        else:
+            state = services.check_payment(payment)
+            messages.info(request, f"Payment {payment.pk}: {ANSWERS[state]}")
+        return redirect("billing:payment_checks")
 
 
 class PaymentSuccessView(RoleRequiredMixin, DetailView):
@@ -232,6 +343,13 @@ class PaymentSuccessView(RoleRequiredMixin, DetailView):
     def get(self, request, *args, **kwargs):
         payment = self.get_object()
         if payment.status in (Payment.Status.CREATED, Payment.Status.FAILED):
+            # Perhaps it was paid, and only the way back to this site was lost.
+            if payment.created_at < timezone.now() - timedelta(minutes=1):
+                state = services.check_payment(payment)
+                if state == "paid":
+                    return redirect("billing:success", pk=payment.pk)
+                if state == "pending":
+                    return redirect("billing:payment_status", pk=payment.pk)
             return services.payment_page(request, payment)
         return super().get(request, *args, **kwargs)
 

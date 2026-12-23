@@ -174,7 +174,7 @@ After an update run `python manage.py migrate` once. It also makes the table for
 | --- | --- | --- |
 | 1 | Visitor addresses, limits, login protection, log, shared cache, versioned files, start-up checks | Done |
 | 2 | Outbox: no message gets lost silently. Inbox for contact messages | Done |
-| 3 | Payments with webhook and reconciliation | Open |
+| 3 | Payments with webhook and reconciliation | Done |
 | 4 | Refunds and credit notes | Open |
 | 5 | Tax registration for each state, invoices | Open |
 | 6 | Kiosk as its own device, changing QR code | Open |
@@ -217,3 +217,25 @@ Decided on my own:
 - A mail server that hangs holds up a page for 10 seconds at most (`EMAIL_TIMEOUT`).
 - Tests changed on purpose: emails leave after the commit, so the tests now wait for the commit. Channels get a
   `Delivery` instead of single texts.
+
+### Part 3: closed B3
+
+Written after Razorpay's documentation of December 2026: [webhooks](https://razorpay.com/docs/webhooks/),
+[orders](https://razorpay.com/docs/api/orders/fetch-payments/), [refunds](https://razorpay.com/docs/api/refunds/).
+
+- `/billing/webhook/razorpay/` takes the reports of Razorpay. A wrong signature changes nothing. Each report is
+  saved and used once. The membership starts, also when the browser was closed.
+- `reconcile_payments` (every 30 minutes) asks Razorpay about open payments and delivers what is paid.
+- A wrong amount, a second payment or a dispute never disappears: it stands on the dashboard of managers and
+  admins, and in `/billing/payments/check/`.
+- The member sees "We are checking your payment" and never "failed" while the answer is open.
+
+Decided on my own:
+
+- `Payment` got the extra field `needs_check` for the list of the staff.
+- `PARTLY_REFUNDED` and `DISPUTED` payments still count as paid: the member keeps what was bought.
+- The new code for provider messages is in `apps/billing/webhooks.py`, because `services.py` is long already.
+- Emails after a webhook leave with the next `send_due_reminders`, because Razorpay waits only 5 seconds.
+- The methods for automatic renewal (`create_mandate`, `cancel_mandate`) come with section 7.3.
+- Not tested with the real Razorpay yet. This needs the test keys and a public address (question 5).
+- Test changed on purpose: a payment without proof stays "started". Only the provider can say "failed".

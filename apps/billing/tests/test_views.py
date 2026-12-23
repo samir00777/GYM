@@ -166,7 +166,8 @@ class BillingViewTests(TestCase):
             )
         self.assertContains(response, "did not go through")
         payment.refresh_from_db()
-        self.assertEqual(payment.status, "FAILED")
+        # No proof is not the same as failed: the provider may still report the money.
+        self.assertEqual(payment.status, "CREATED")
         self.assertFalse(self.member.has_active_membership())
         self.pay(payment)
         payment.refresh_from_db()

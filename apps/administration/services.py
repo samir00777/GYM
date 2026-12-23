@@ -97,6 +97,7 @@ def dashboard_tasks(user) -> list[dict]:
     """What waits for this person: text, address and the words of the link."""
     from django.urls import reverse
 
+    from apps.billing.services import payments_to_check
     from apps.core.services import visible_contact_messages
     from apps.notifications.services import failed_deliveries
 
@@ -113,6 +114,16 @@ def dashboard_tasks(user) -> list[dict]:
                 "is_late": bool(late),
                 "url": reverse("core:contact_inbox"),
                 "action": "Open the messages",
+            }
+        )
+    checks = payments_to_check(user).count()
+    if checks:
+        tasks.append(
+            {
+                "text": _count(checks, "payment needs", "payments need") + " a check",
+                "is_late": True,
+                "url": reverse("billing:payment_checks"),
+                "action": "Look at them",
             }
         )
     failed = failed_deliveries(user).count()
@@ -165,7 +176,10 @@ def paid_payments(start: date, end: date, scope: Scope = None) -> QuerySet:
     from apps.billing.models import Payment
 
     return _within(
-        _between(Payment.objects.filter(status="PAID"), "paid_at", start, end), scope
+        _between(
+            Payment.objects.filter(status__in=Payment.MONEY_IN), "paid_at", start, end
+        ),
+        scope,
     )
 
 

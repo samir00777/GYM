@@ -89,7 +89,7 @@ class PTPurchase(TimeStampedModel):
 
     def is_active(self):
         """Paid, not expired and with sessions left."""
-        paid = self.payment is not None and self.payment.status == "PAID"
+        paid = self.payment is not None and self.payment.status in self.payment.MONEY_IN
         in_date = (
             self.expires_on is not None and self.expires_on >= timezone.localdate()
         )

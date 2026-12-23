@@ -45,6 +45,10 @@ class GatewayTests(TestCase):
         for call in (
             lambda: gateway.create_order(self.payment),
             lambda: gateway.verify(self.payment, {}),
+            lambda: gateway.verify_webhook(b"", ""),
+            lambda: gateway.parse_webhook({}),
+            lambda: gateway.fetch_order_payments("x"),
+            lambda: gateway.refund(self.payment, 1, "x"),
         ):
             self.assertRaises(NotImplementedError, call)
         self.assertEqual(gateway.payment_id({}), "")

@@ -107,7 +107,8 @@ Run these with Windows Task Scheduler, cron or your host's scheduler.
 
 | Command | How often | What it does |
 | --- | --- | --- |
-| `python manage.py send_due_reminders` | every 5 minutes | Sends class, tour and membership reminders |
+| `python manage.py send_due_reminders` | every 5 minutes | Sends class, tour and membership reminders, and messages that had to wait |
+| `python manage.py reconcile_payments` | every 30 minutes | Finds payments whose confirmation got lost, and delivers what was paid |
 | `python manage.py auto_checkout` | every 15 minutes | Closes forgotten visits and records how busy each branch is |
 | `python manage.py generate_class_sessions` | daily | Adds coming classes to the timetable and marks no-shows |
 | `python manage.py expire_subscriptions` | daily | Ends memberships, finishes freezes and prepares renewals |
@@ -118,7 +119,9 @@ Run these with Windows Task Scheduler, cron or your host's scheduler.
 2. In `.env`, set `DEBUG=False`, a new `SECRET_KEY`, your domain in `ALLOWED_HOSTS`, `SITE_URL` and
    `CSRF_TRUSTED_ORIGINS`, `TRUSTED_PROXY_COUNT` (1 on most hosts) and your email server. `.env.example` lists every
    setting. When one is missing, the site does not start and says which.
-3. Set `PAYMENT_GATEWAY=razorpay` and add your keys. The site refuses to start live with the test gateway, because that
+3. Set `PAYMENT_GATEWAY=razorpay` and add your keys. In the Razorpay dashboard, add the webhook
+   `https://your-domain/billing/webhook/razorpay/` with the events `payment.captured`, `payment.failed`, `order.paid`,
+   `refund.processed`, `refund.failed` and `payment.dispute.*`, and put its secret in `RAZORPAY_WEBHOOK_SECRET`. The site refuses to start live with the test gateway, because that
    one accepts every payment.
 4. Run `python manage.py migrate` and `python manage.py collectstatic` after each update. The site serves `/static/`
    itself, compressed. Let the host serve `/media/` from `media/`. **Never** serve `private_media/`: it holds progress photos and invoices.
