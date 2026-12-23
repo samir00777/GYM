@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from . import services
 from .models import (
     ClassPack,
     Coupon,
@@ -12,6 +13,7 @@ from .models import (
     Referral,
     Refund,
     Subscription,
+    TaxChange,
     WebhookEvent,
 )
 
@@ -170,3 +172,26 @@ class CreditNoteAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
+@admin.register(TaxChange)
+class TaxChangeAdmin(admin.ModelAdmin):
+    """New GST rate for many items at once. It starts by itself on its day."""
+
+    list_display = ("scope", "category", "rate", "valid_from", "applied_at")
+    list_filter = ("scope",)
+    fields = ("scope", "category", "rate", "valid_from")
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        # What has started is part of the history. A planned one can be taken back.
+        if obj and obj.applied_at:
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def save_model(self, request, obj, form, change):
+        obj.created_by = request.user
+        super().save_model(request, obj, form, change)
+        services.apply_due_tax_changes()

@@ -6,6 +6,7 @@ from django import forms
 from django.utils import timezone
 
 from apps.core.models import Branch
+from apps.core.tax import STATES
 from apps.core.utils import format_inr
 from apps.members.models import MemberProfile
 
@@ -176,6 +177,10 @@ class StoreCheckoutForm(forms.Form):
             attrs={"inputmode": "numeric", "autocomplete": "postal-code"}
         ),
     )
+    state = forms.ChoiceField(
+        choices=[("", "Choose the state"), *STATES],
+        error_messages={"required": "Choose the state of the address."},
+    )
     gift_code = forms.CharField(
         label="Gift card code",
         max_length=30,
@@ -195,6 +200,7 @@ class StoreCheckoutForm(forms.Form):
         self.fields["branch"].required = not delivery
         self.fields["address"].required = delivery
         self.fields["pincode"].required = delivery
+        self.fields["state"].required = delivery
 
     def _is_delivery(self) -> bool:
         return self.cleaned_data.get("fulfilment") == Order.Fulfilment.DELIVERY
@@ -218,10 +224,13 @@ class StoreCheckoutForm(forms.Form):
             raise forms.ValidationError(PINCODE_HELP)
         return pincode
 
+    def clean_state(self):
+        return self.cleaned_data["state"] if self._is_delivery() else ""
+
     def clean(self):
         # The page shows the fields of the other choice when the member switches, and
         # none of them may be labelled as optional then.
-        for name in ("branch", "address", "pincode"):
+        for name in ("branch", "address", "pincode", "state"):
             self.fields[name].required = True
         return super().clean()
 

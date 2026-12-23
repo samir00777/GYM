@@ -3,12 +3,18 @@ from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
-from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models
+from django.core.exceptions import ValidationError
+from django.core.validators import (
+    MaxValueValidator,
+    MinValueValidator,
+    RegexValidator,
+)
+from django.db import models, transaction
 from django.db.models import F
 from django.utils import timezone
 
 from apps.core.models import TimeStampedModel, private_storage
+from apps.core.tax import STATES, price_from_total, whole_rupees
 
 PAISE = Decimal("0.01")
 
@@ -29,13 +35,13 @@ def financial_year(day: date) -> str:
     return f"{year}-{(year + 1) % 100:02d}"
 
 
-def next_number(model, series: str) -> str:
+def next_number(model, series: str, digits: int = 4) -> str:
     """The number after the last one of this series, without a gap."""
     numbers = model.objects.filter(number__startswith=series).values_list(
         "number", flat=True
     )
     last = max((int(number.rsplit("/", 1)[1]) for number in numbers), default=0)
-    return f"{series}{last + 1:04d}"
+    return f"{series}{last + 1:0{digits}d}"
 
 
 class MembershipPlan(TimeStampedModel):
@@ -77,6 +83,13 @@ class MembershipPlan(TimeStampedModel):
     gst_percent = models.DecimalField(
         "GST percent", max_digits=4, decimal_places=2, default=Decimal("18")
     )
+    sac_or_hsn = models.CharField(
+        "SAC or HSN code",
+        max_length=8,
+        blank=True,
+        validators=[RegexValidator(r"^\d{4,8}$", "Use 4 to 8 digits.")],
+        help_text="Stands on the invoice. Your accountant knows it.",
+    )
     access_scope = models.CharField(
         max_length=5, choices=AccessScope.choices, default=AccessScope.HOME
     )
@@ -99,7 +112,8 @@ class MembershipPlan(TimeStampedModel):
         return self.name
 
     def price_with_gst(self):
-        return money(self.price * (1 + self.gst_percent / 100))
+        """What the member pays, in whole rupees."""
+        return whole_rupees(self.price * (1 + self.gst_percent / 100))
 
     def monthly_equivalent(self):
         return money(self.price_with_gst() / self.duration_months)
@@ -402,6 +416,16 @@ class Invoice(TimeStampedModel):
     number = models.CharField(max_length=20, unique=True, editable=False)
     taxable_amount = models.DecimalField(max_digits=10, decimal_places=2)
     gst_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    registration = models.ForeignKey(
+        "core.TaxRegistration",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="invoices",
+    )
+    place_of_supply = models.CharField(max_length=2, choices=STATES, blank=True)
+    customer_name = models.CharField(max_length=150, blank=True)
+    customer_gstin = models.CharField("customer's GSTIN", max_length=15, blank=True)
     pdf = models.FileField(upload_to="invoices/", storage=private_storage, blank=True)
 
     class Meta:
@@ -416,8 +440,13 @@ class Invoice(TimeStampedModel):
         super().save(*args, **kwargs)
 
     def generate_number(self):
-        """Next number in the series of its financial year, for example GF/2026-27/0001."""
+        """Next number of the registration and financial year.
+
+        KA/2026-27/00001, or GF/2026-27/0001 for a branch without a registration.
+        """
         day = timezone.localdate(self.payment.paid_at)
+        if self.registration:
+            return self.registration.next_invoice_number(day)
         return next_number(Invoice, f"GF/{financial_year(day)}/")
 
 
@@ -543,6 +572,8 @@ class CreditNote(TimeStampedModel):
     def generate_number(self):
         """Next number of the financial year, for example GC/2026-27/0001."""
         day = timezone.localdate(self.refund.done_at)
+        if self.invoice.registration:
+            return self.invoice.registration.next_credit_note_number(day)
         return next_number(CreditNote, f"GC/{financial_year(day)}/")
 
 
@@ -561,6 +592,13 @@ class ClassPack(TimeStampedModel):
         decimal_places=2,
         default=Decimal("18"),
         validators=[MaxValueValidator(100)],
+    )
+    sac_or_hsn = models.CharField(
+        "SAC or HSN code",
+        max_length=8,
+        blank=True,
+        validators=[RegexValidator(r"^\d{4,8}$", "Use 4 to 8 digits.")],
+        help_text="Stands on the invoice. Your accountant knows it.",
     )
     validity_days = models.PositiveSmallIntegerField(default=60)
     is_active = models.BooleanField(default=True)
@@ -672,4 +710,88 @@ class MembershipTransfer(TimeStampedModel):
         self.subscription.save(update_fields=["member", "updated_at"])
         self.status = self.Status.APPROVED
         self.save(update_fields=["status", "updated_at"])
+        return True
+
+
+class TaxChange(TimeStampedModel):
+    """A new GST rate from a date on. Orders and invoices from before never change."""
+
+    class Scope(models.TextChoices):
+        MEMBERSHIPS = "MEMBERSHIPS", "Memberships and class packs"
+        TRAINING = "TRAINING", "Personal training"
+        SHOP = "SHOP", "Shop products"
+
+    rate = models.DecimalField(
+        "new GST percent",
+        max_digits=4,
+        decimal_places=2,
+        validators=[MinValueValidator(0), MaxValueValidator(50)],
+    )
+    valid_from = models.DateField()
+    scope = models.CharField("for", max_length=12, choices=Scope.choices)
+    category = models.ForeignKey(
+        "store.ProductCategory",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="+",
+        help_text="Only this group of the shop. Empty means all products",
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    applied_at = models.DateTimeField(null=True, blank=True, editable=False)
+
+    class Meta:
+        ordering = ["-valid_from", "-pk"]
+
+    def __str__(self):
+        return f"{self.rate.normalize():f}% for {self.get_scope_display()}"
+
+    def clean(self):
+        if self.valid_from and self.valid_from < timezone.localdate():
+            raise ValidationError({"valid_from": "Choose today or a later day."})
+        if self.category_id and self.scope != self.Scope.SHOP:
+            raise ValidationError({"category": "Only the shop has product groups."})
+
+    def items(self) -> list:
+        """Everything that gets the new rate."""
+        from apps.store.models import Product
+        from apps.training.models import PTPackage
+
+        if self.scope == self.Scope.MEMBERSHIPS:
+            return [*MembershipPlan.objects.all(), *ClassPack.objects.all()]
+        if self.scope == self.Scope.TRAINING:
+            return list(PTPackage.objects.all())
+        products = Product.objects.all()
+        return list(
+            products.filter(category=self.category) if self.category else products
+        )
+
+    @transaction.atomic
+    def apply(self) -> bool:
+        """Set the rate once. The price before tax stays, so people pay the difference."""
+        if not TaxChange.objects.filter(pk=self.pk, applied_at=None).update(
+            applied_at=timezone.now()
+        ):
+            return False
+        for item in self.items():
+            # Plans and packs keep the price before tax, the others the price with it.
+            if self.scope == self.Scope.MEMBERSHIPS:
+                names = ["price"] + ["joining_fee"] * hasattr(item, "joining_fee")
+                for name in names:
+                    total = whole_rupees(getattr(item, name) * (1 + self.rate / 100))
+                    setattr(item, name, price_from_total(total, self.rate))
+            else:
+                before = item.price * 100 / (100 + item.gst_percent)
+                item.price = whole_rupees(before * (1 + self.rate / 100))
+                if self.scope == self.Scope.SHOP and item.mrp:
+                    item.price = min(item.price, item.mrp)
+            item.gst_percent = self.rate
+            item.save()
+        self.refresh_from_db()
         return True

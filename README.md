@@ -107,7 +107,7 @@ Run these with Windows Task Scheduler, cron or your host's scheduler.
 
 | Command | How often | What it does |
 | --- | --- | --- |
-| `python manage.py send_due_reminders` | every 5 minutes | Sends class, tour and membership reminders, and messages that had to wait |
+| `python manage.py send_due_reminders` | every 5 minutes | Sends class, tour and membership reminders and messages that had to wait, and starts planned GST rates |
 | `python manage.py reconcile_payments` | every 30 minutes | Finds payments whose confirmation got lost, and delivers what was paid |
 | `python manage.py auto_checkout` | every 15 minutes | Closes forgotten visits and records how busy each branch is |
 | `python manage.py generate_class_sessions` | daily | Adds coming classes to the timetable and marks no-shows |

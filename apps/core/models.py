@@ -2,12 +2,14 @@ import os
 import secrets
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.files.storage import FileSystemStorage
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 
+from .tax import STATES, validate_gstin
 from .utils import working_hours
 
 
@@ -54,6 +56,12 @@ class SiteSetting(models.Model):
     )
     email = models.EmailField(blank=True)
     gst_number = models.CharField("GST number", max_length=15, blank=True)
+    gst_rate_confirmed = models.BooleanField(
+        "GST rates confirmed",
+        default=False,
+        help_text="Tick it when an accountant has checked all GST rates. Until then "
+        "the dashboard of the admins shows a warning.",
+    )
     instagram = models.URLField(blank=True)
     facebook = models.URLField(blank=True)
     youtube = models.URLField(blank=True)
@@ -68,6 +76,57 @@ class SiteSetting(models.Model):
     @classmethod
     def load(cls):
         return cls.objects.get_or_create(pk=1)[0]
+
+
+class TaxRegistration(TimeStampedModel):
+    """The GST registration of the company in one state."""
+
+    legal_name = models.CharField(max_length=150)
+    gstin = models.CharField(
+        "GSTIN", max_length=15, unique=True, validators=[validate_gstin]
+    )
+    state_code = models.CharField("state", max_length=2, choices=STATES)
+    address = models.CharField(max_length=300)
+    invoice_prefix = models.CharField(
+        max_length=2,
+        unique=True,
+        validators=[
+            RegexValidator(r"^[A-Z0-9]{2}$", "Use two capital letters or digits.")
+        ],
+        help_text="Two characters, for example KA. It makes the number "
+        "KA/2026-27/00001, and the law allows 16 characters.",
+    )
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["state_code"]
+
+    def __str__(self):
+        return f"{self.gstin}, {self.get_state_code_display()}"
+
+    def clean(self):
+        errors = {}
+        if self.gstin and self.state_code and self.gstin[:2] != self.state_code:
+            errors["state_code"] = "The GSTIN belongs to another state."
+        if self.invoice_prefix in ("GF", "GC"):
+            errors["invoice_prefix"] = "The old invoices use this one. Choose another."
+        old = type(self).objects.filter(pk=self.pk).first()
+        if old and old.invoice_prefix != self.invoice_prefix and old.invoices.exists():
+            errors["invoice_prefix"] = "Invoices with this prefix exist already."
+        if errors:
+            raise ValidationError(errors)
+
+    def next_invoice_number(self, day) -> str:
+        from apps.billing.models import Invoice, financial_year, next_number
+
+        series = f"{self.invoice_prefix}/{financial_year(day)}/"
+        return next_number(Invoice, series, digits=5)
+
+    def next_credit_note_number(self, day) -> str:
+        """An own series: KAC/2026-27/0001."""
+        from apps.billing.models import CreditNote, financial_year, next_number
+
+        return next_number(CreditNote, f"{self.invoice_prefix}C/{financial_year(day)}/")
 
 
 class Amenity(TimeStampedModel):
@@ -88,6 +147,14 @@ class Branch(TimeStampedModel):
     city = models.CharField(max_length=60, db_index=True)
     area = models.CharField(max_length=80)
     address = models.CharField(max_length=250)
+    tax_registration = models.ForeignKey(
+        TaxRegistration,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="branches",
+        help_text="Its name, address and GSTIN stand on the invoices of this branch",
+    )
     phone = models.CharField(max_length=20, blank=True)
     latitude = models.DecimalField(
         max_digits=9, decimal_places=6, null=True, blank=True

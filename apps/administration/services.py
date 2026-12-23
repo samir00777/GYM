@@ -99,6 +99,7 @@ def dashboard_tasks(user) -> list[dict]:
 
     from apps.billing.refunds import refund_tasks
     from apps.billing.services import payments_to_check
+    from apps.core.models import SiteSetting
     from apps.core.services import visible_contact_messages
     from apps.notifications.services import failed_deliveries
 
@@ -115,6 +116,15 @@ def dashboard_tasks(user) -> list[dict]:
                 "is_late": bool(late),
                 "url": reverse("core:contact_inbox"),
                 "action": "Open the messages",
+            }
+        )
+    if user.role == "ADMIN" and not SiteSetting.load().gst_rate_confirmed:
+        tasks.append(
+            {
+                "text": "GST rate not confirmed by an accountant",
+                "is_late": False,
+                "url": reverse("admin:core_sitesetting_change", args=[1]),
+                "action": "Open the settings",
             }
         )
     refunds = refund_tasks(user)

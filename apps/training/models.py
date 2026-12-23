@@ -1,7 +1,11 @@
 from decimal import Decimal
 
 from django.conf import settings
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import (
+    MaxValueValidator,
+    MinValueValidator,
+    RegexValidator,
+)
 from django.db import models
 from django.utils import timezone
 
@@ -32,6 +36,13 @@ class PTPackage(TimeStampedModel):
         decimal_places=2,
         validators=[MinValueValidator(0)],
         help_text="GST included",
+    )
+    sac_or_hsn = models.CharField(
+        "SAC or HSN code",
+        max_length=8,
+        blank=True,
+        validators=[RegexValidator(r"^\d{4,8}$", "Use 4 to 8 digits.")],
+        help_text="Stands on the invoice. Your accountant knows it.",
     )
     gst_percent = models.DecimalField(
         "GST percent",

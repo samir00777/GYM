@@ -265,3 +265,28 @@ Decided on my own:
 - Checked with six processes that ask at the same moment for 60 percent each: one is accepted, five are refused.
 - Tests changed on purpose: a failed transfer and a sold-out order now create a refund and not only a message. Tests
   save their files in the temporary folder of the computer and no longer in `media/`.
+
+### Part 5: closed B6 as far as possible without an accountant
+
+Written after the official texts: [IGST Act, section 12](https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_IGST_Act/active/chapterv/section12_v1.00.html)
+(a fitness service is taxed where it is performed), [CGST Rules, rule 46](https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter6/rule46_v1.00.html)
+(contents of an invoice, 16 characters at most) and [rule 53](https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter6/rule53_v1.00.html) (credit notes).
+
+- **Important for Samir:** the government lowered the GST for gyms and fitness centres from 18% to 5% in September 2025
+  ([press release](https://pib.gov.in/PressReleasePage.aspx?PRID=2164673)). The site still calculates 18%, because only
+  an accountant can confirm the rate for this gym. The dashboard of the admins warns until "GST rates confirmed" is
+  ticked in `/admin/core/sitesetting/1/change/`.
+- To change it: `/admin/billing/taxchange/add/`, choose what it is for, the rate and the day. All prices change by
+  themselves on that day. Old orders and invoices stay as they are.
+- `TaxRegistration` in `/admin/` holds legal name, GSTIN (with a check for typing mistakes), address and prefix of each
+  state. A branch with a registration writes `KA/2026-27/00001`, credit notes write `KAC/2026-27/0001`.
+- Invoices show each product with code, quantity, taxable value and rate, the place of supply, the company of the
+  member, and the total in words. Goods to another state get IGST, so the shop asks for the state of the address.
+
+Decided on my own:
+
+- A lower tax makes the price lower: the price before tax stays. A higher tax never lifts a product above its MRP.
+- All totals are in whole rupees, also with a coupon. The page shows the few paise as "Rounded to whole rupees".
+- A new rate starts with the next `send_due_reminders`, so up to 5 minutes after midnight.
+- Branches without a registration keep the old series `GF/2026-27/0001`. No legal name or GSTIN was invented.
+- Test changed on purpose: a delivery now needs the state.

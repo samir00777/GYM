@@ -211,7 +211,11 @@ class StoreViewTests(TestCase):
         response = self.client.post(url("checkout"), {**self.pickup, "branch": ""})
         self.assertIn("branch", response.context["form"].errors)
         self.assertFalse(Order.objects.exists())
+        response = self.client.post(url("checkout"), {**data, "pincode": "560038"})
+        self.assertIn("state", response.context["form"].errors)
+        data["state"] = "29"
         self.client.post(url("checkout"), {**data, "pincode": "560038"})
+        self.assertEqual(Order.objects.get().state, "29")
         self.assertEqual(Order.objects.get().pincode, "560038")
 
     def test_checkout_when_somebody_else_took_the_last_one(self):

@@ -145,6 +145,7 @@ def place_order(
     pickup_time: datetime | None = None,
     address: str = "",
     pincode: str = "",
+    state: str = "",
     gift_card: GiftCard | None = None,
 ) -> Order:
     """Reserve the stock and save an order that waits for its payment.
@@ -164,14 +165,19 @@ def place_order(
             pickup_time=pickup_time,
             address=address,
             pincode=pincode,
+            state=state,
         )
         items = []
         for product, quantity in lines:
             reduce_stock(product, quantity)
-            product.refresh_from_db(fields=["price"])
+            product.refresh_from_db(fields=["price", "gst_percent"])
             items.append(
                 OrderItem(
-                    order=order, product=product, quantity=quantity, price=product.price
+                    order=order,
+                    product=product,
+                    quantity=quantity,
+                    price=product.price,
+                    gst_percent=product.gst_percent,
                 )
             )
         OrderItem.objects.bulk_create(items)
@@ -191,9 +197,7 @@ def included_gst(order: Order) -> Decimal:
         return Decimal(0)
     gst = sum(
         (
-            item.line_total()
-            * item.product.gst_percent
-            / (100 + item.product.gst_percent)
+            item.line_total() * item.gst_rate() / (100 + item.gst_rate())
             for item in order.items.select_related("product")
         ),
         Decimal(0),

@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.core.models import TimeStampedModel
+from apps.core.tax import validate_gstin
 
 
 def new_qr_token():
@@ -58,6 +59,10 @@ class MemberProfile(TimeStampedModel):
     medical_notes = models.TextField(blank=True)
     emergency_name = models.CharField(max_length=80, blank=True)
     emergency_phone = models.CharField(max_length=15, blank=True)
+    company_name = models.CharField(max_length=150, blank=True)
+    company_gstin = models.CharField(
+        "company's GSTIN", max_length=15, blank=True, validators=[validate_gstin]
+    )
     referral_code = models.CharField(
         max_length=12, unique=True, default=new_referral_code, editable=False
     )

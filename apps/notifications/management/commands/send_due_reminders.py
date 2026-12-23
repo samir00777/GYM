@@ -2,6 +2,7 @@ import logging
 
 from django.core.management.base import BaseCommand, CommandError
 
+from apps.billing.services import apply_due_tax_changes
 from apps.notifications.services import (
     forget_old_deliveries,
     schedule_birthday_wishes,
@@ -35,6 +36,7 @@ class Command(BaseCommand):
             send_tour_reminders,
             send_session_reminders,
             forget_old_deliveries,
+            apply_due_tax_changes,
         ):
             try:
                 job()

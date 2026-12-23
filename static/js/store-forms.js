@@ -10,6 +10,7 @@
       field("branch").hidden = delivery;
       field("address").hidden = !delivery;
       field("pincode").hidden = !delivery;
+      field("state").hidden = !delivery;
     };
     choices.forEach((choice) => choice.addEventListener("change", paint));
     paint();

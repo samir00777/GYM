@@ -14,6 +14,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.core import ratelimit
+from apps.core.tax import price_from_total, whole_rupees
 from apps.core.utils import format_inr, send_templated_email
 
 from .documents import (  # noqa: F401
@@ -39,6 +40,7 @@ from .models import (
     Payment,
     Referral,
     Subscription,
+    TaxChange,
     add_months,
     money,
 )
@@ -70,11 +72,18 @@ class Quote:
     gst: Decimal
     total: Decimal
 
+    @property
+    def rounding(self) -> Decimal:
+        """What the step to whole rupees adds or takes, before GST."""
+        return self.taxable - (self.price - self.discount + self.joining_fee)
+
 
 def _quote(price, gst_percent, joining_fee=Decimal(0), discount=Decimal(0)) -> Quote:
-    taxable = money(price - discount + joining_fee)
-    gst = money(taxable * gst_percent / 100)
-    return Quote(price, joining_fee, discount, taxable, gst, taxable + gst)
+    """The total is always in whole rupees, and the tax is calculated back from it."""
+    before_tax = price - discount + joining_fee
+    total = whole_rupees(before_tax * (1 + gst_percent / 100))
+    taxable = price_from_total(total, gst_percent)
+    return Quote(price, joining_fee, discount, taxable, total - taxable, total)
 
 
 def quote_plan(
@@ -500,10 +509,30 @@ def _create_invoice(payment: Payment) -> Invoice:
                     payment=payment,
                     taxable_amount=payment.amount - payment.gst_amount,
                     gst_amount=payment.gst_amount,
+                    **_invoice_parties(payment),
                 )
         except IntegrityError:
             if attempt == 4 or Invoice.objects.filter(payment=payment).exists():
                 raise
+
+
+def _invoice_parties(payment: Payment) -> dict:
+    """Which registration writes the invoice, and for whom."""
+    branch, member = payment.branch, payment.member
+    registration = branch.tax_registration if branch else None
+    if registration and not registration.is_active:
+        registration = None
+    place = registration.state_code if registration else ""
+    order = getattr(payment, "store_order", None)
+    if registration and order and order.fulfilment == "DELIVERY" and order.state:
+        # Goods are taxed where they arrive, a gym visit where the gym is.
+        place = order.state
+    return {
+        "registration": registration,
+        "place_of_supply": place,
+        "customer_name": member.company_name if member else "",
+        "customer_gstin": member.company_gstin if member else "",
+    }
 
 
 def _email_invoice(invoice: Invoice) -> None:
@@ -1175,3 +1204,26 @@ def schedule_ending_reminders() -> int:
             dedupe_key=f"membership:{subscription.pk}:{last_day}",
         )
     return len(ending)
+
+
+# A new GST rate
+
+
+def schedule_tax_change(rate, valid_from: date, scope: str, *, category=None, by=None):
+    """Plan a new GST rate for many items at once. From today on, it works at once."""
+    change = TaxChange(
+        rate=rate, valid_from=valid_from, scope=scope, category=category, created_by=by
+    )
+    change.full_clean()
+    change.save()
+    if change.valid_from <= timezone.localdate():
+        change.apply()
+    return change
+
+
+def apply_due_tax_changes() -> int:
+    """Used every five minutes, so a new rate starts right after midnight."""
+    due = TaxChange.objects.filter(
+        applied_at=None, valid_from__lte=timezone.localdate()
+    )
+    return sum(change.apply() for change in due.order_by("valid_from", "pk"))

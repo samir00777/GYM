@@ -268,6 +268,7 @@ class StoreCheckoutView(OrderFormMixin, FormView):
             branch=data["branch"] or member.branch,
             address=data["address"],
             pincode=data["pincode"],
+            state=data["state"],
             gift_card=data["gift_code"],
         )
         cart.items.all().delete()

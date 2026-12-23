@@ -21,7 +21,7 @@
         {% if order.gift_card_amount %}<li><span>Gift card</span><span>-{{ order.gift_card_amount|inr }}</span></li>{% endif %}
         <li><strong>Total</strong><strong>{{ order.payable|inr }}</strong></li>
       </ul>
-      <p class="gf-muted mb-0">{% if order.fulfilment == "DELIVERY" %}Deliver to {{ order.address }}, {{ order.pincode }}{% elif order.fulfilment == "COUNTER" %}Bought at the counter{% if order.pickup_branch %} of {{ order.pickup_branch }}{% endif %}{% else %}Pick up at {{ order.pickup_branch|default:"the gym" }}{% if order.pickup_time %} on {{ order.pickup_time|date:"j M, H:i" }}{% endif %}{% endif %}</p>
+      <p class="gf-muted mb-0">{% if order.fulfilment == "DELIVERY" %}Deliver to {{ order.address }}, {{ order.pincode }}{% if order.state %}, {{ order.get_state_display }}{% endif %}{% elif order.fulfilment == "COUNTER" %}Bought at the counter{% if order.pickup_branch %} of {{ order.pickup_branch }}{% endif %}{% else %}Pick up at {{ order.pickup_branch|default:"the gym" }}{% if order.pickup_time %} on {{ order.pickup_time|date:"j M, H:i" }}{% endif %}{% endif %}</p>
       {% if is_staff_view %}
       {% if order.status == "PAID" or order.status == "READY" %}
       <form class="gf-actions" method="post">{% csrf_token %}<input type="hidden" name="order" value="{{ order.pk }}">

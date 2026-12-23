@@ -5,6 +5,7 @@
   <dt>Price</dt><dd>{{ quote.price|inr }}</dd>
   {% if quote.discount %}<dt>Coupon {{ coupon.code }}</dt><dd>-{{ quote.discount|inr }}</dd>{% endif %}
   {% if quote.joining_fee %}<dt>Joining fee, first time only</dt><dd>{{ quote.joining_fee|inr }}</dd>{% endif %}
+  {% if quote.rounding %}<dt>Rounded to whole rupees</dt><dd>{{ quote.rounding|inr }}</dd>{% endif %}
   <dt>GST {% if pack %}{{ pack.gst_percent|floatformat }}{% else %}{{ plan.gst_percent|floatformat }}{% endif %}%</dt><dd>{{ quote.gst|inr }}</dd>
   <dt class="is-sum">To pay</dt><dd class="is-sum">{{ quote.total|inr }}</dd>
 </dl>

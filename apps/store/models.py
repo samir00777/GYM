@@ -2,13 +2,14 @@ import secrets
 from decimal import Decimal
 
 from django.conf import settings
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models, transaction
 from django.db.models import F
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.core.models import TimeStampedModel
+from apps.core.tax import STATES
 
 
 def new_order_number():
@@ -47,6 +48,13 @@ class Product(TimeStampedModel):
     mrp = models.DecimalField("MRP", max_digits=8, decimal_places=2)
     gst_percent = models.DecimalField(
         "GST percent", max_digits=4, decimal_places=2, default=Decimal("18")
+    )
+    sac_or_hsn = models.CharField(
+        "SAC or HSN code",
+        max_length=8,
+        blank=True,
+        validators=[RegexValidator(r"^\d{4,8}$", "Use 4 to 8 digits.")],
+        help_text="Stands on the invoice. Your accountant knows it.",
     )
     stock = models.PositiveIntegerField(default=0)
     image = models.ImageField(upload_to="products/", blank=True)
@@ -158,6 +166,12 @@ class Order(TimeStampedModel):
     pickup_time = models.DateTimeField(null=True, blank=True)
     address = models.TextField(max_length=400, blank=True)
     pincode = models.CharField(max_length=6, blank=True)
+    state = models.CharField(
+        max_length=2,
+        choices=STATES,
+        blank=True,
+        help_text="Goods sent to another state need IGST",
+    )
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     gift_card = models.ForeignKey(
         "store.GiftCard",
@@ -229,6 +243,14 @@ class OrderItem(TimeStampedModel):
     price = models.DecimalField(
         max_digits=8, decimal_places=2, help_text="Each, when ordered"
     )
+    gst_percent = models.DecimalField(
+        "GST percent",
+        max_digits=4,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="When ordered",
+    )
 
     class Meta:
         ordering = ["id"]
@@ -238,6 +260,12 @@ class OrderItem(TimeStampedModel):
 
     def line_total(self):
         return self.price * self.quantity
+
+    def gst_rate(self):
+        """The rate of the day of the order. Old orders did not save it."""
+        if self.gst_percent is None:
+            return self.product.gst_percent
+        return self.gst_percent
 
 
 class GiftCard(TimeStampedModel):

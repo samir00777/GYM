@@ -61,6 +61,8 @@ class MemberProfileForm(forms.ModelForm):
             "medical_notes",
             "emergency_name",
             "emergency_phone",
+            "company_name",
+            "company_gstin",
         ]
         labels = {
             "branch": "Home branch",
@@ -69,10 +71,13 @@ class MemberProfileForm(forms.ModelForm):
             "weight_kg": "Weight (kg)",
             "emergency_name": "Emergency contact",
             "emergency_phone": "Emergency contact's phone",
+            "company_name": "Company for the invoice",
+            "company_gstin": "GSTIN of the company",
         }
         help_texts = {
             "weight_kg": "A new weight is added to your progress chart for today.",
             "medical_notes": "Injuries, conditions or allergies. Gym staff can read this.",
+            "company_name": "Only when your company pays for you.",
         }
         widgets = {
             "height_cm": forms.NumberInput(attrs={"inputmode": "decimal"}),
@@ -113,6 +118,12 @@ class MemberProfileForm(forms.ModelForm):
     def clean_emergency_phone(self):
         phone = self.cleaned_data["emergency_phone"]
         return clean_indian_phone(phone) if phone else ""
+
+    def clean_company_gstin(self):
+        gstin = "".join(self.cleaned_data["company_gstin"].split()).upper()
+        if gstin and not self.cleaned_data.get("company_name"):
+            raise ValidationError("Enter the name of the company too.")
+        return gstin
 
 
 class FitnessGoalForm(forms.ModelForm):

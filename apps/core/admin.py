@@ -7,6 +7,7 @@ from .models import (
     CareerOpening,
     ContactMessage,
     SiteSetting,
+    TaxRegistration,
     Testimonial,
 )
 
@@ -24,6 +25,12 @@ class SiteSettingAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(TaxRegistration)
+class TaxRegistrationAdmin(admin.ModelAdmin):
+    list_display = ("legal_name", "gstin", "state_code", "invoice_prefix", "is_active")
+    list_filter = ("is_active",)
 
 
 @admin.register(Branch)
