@@ -1,0 +1,23 @@
+# Text files are stored and checked out with Unix line endings on every computer.
+* text=auto eol=lf
+
+# Windows scripts need Windows line endings.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Never change these.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.mo binary
+*.mp3 binary
+*.mp4 binary
+*.webm binary
+*.zip binary
