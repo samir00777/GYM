@@ -77,6 +77,25 @@ python manage.py makemigrations --check --dry-run
 
 There are 808 tests. Every function in the apps is run by at least one of them.
 
+Twenty more tests use the site in a real browser: the ten main tasks (find a gym, free day, join and pay, log in,
+book, cancel, log a set, add food, report an injury, write to the trainer) on a phone and on a desktop. They need
+Playwright and are skipped without it:
+
+```powershell
+pip install -r requirements-dev.txt
+playwright install chromium
+python manage.py test browser_tests
+```
+
+## Share the project
+
+Never zip the folder itself: it holds `.env` (your secret keys), the database and private photos. This makes a clean
+zip with only the files that are in Git:
+
+```powershell
+git archive -o ../gainzfit.zip HEAD
+```
+
 ## Scheduled jobs
 
 Run these with Windows Task Scheduler, cron or your host's scheduler.
@@ -119,4 +138,5 @@ Run these with Windows Task Scheduler, cron or your host's scheduler.
 - `apps/`: 22 apps, one per feature, each with its own models, views, services and tests
 - `templates/`, `static/`, `locale/`: pages, front-end files and the Hindi translation
 - `media/`, `private_media/`: public and private uploads (ignored by Git)
-- `docs/`: screenshots
+- `browser_tests/`: the ten main tasks in a real browser
+- `docs/`: screenshots, the log of the upgrade, measurements and open questions
