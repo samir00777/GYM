@@ -22,7 +22,7 @@ from django.utils import timezone
 
 from apps.assessments.models import InjuryRecord
 from apps.billing.models import Subscription
-from apps.classes.models import ClassBooking, ClassSession
+from apps.classes.models import ClassBooking, ClassSession, WaitlistEntry
 from apps.classes.services import book_class
 from apps.enquiries.models import TrialPass
 from apps.members.models import MemberProfile
@@ -147,6 +147,13 @@ class TenTasks:
     def member(self):
         return MemberProfile.objects.get(user__email="member@example.com")
 
+    def no_classes_yet(self):
+        """The demo member without the bookings and waitlists of the demo data."""
+        member = self.member()
+        member.class_bookings.all().delete()
+        WaitlistEntry.objects.filter(member=member).delete()
+        return member
+
     # The tasks
 
     def test_01_find_a_gym(self):
@@ -203,28 +210,33 @@ class TenTasks:
         self.sees_title("Hi, Asha")
 
     def test_05_book_a_class_with_a_spot(self):
-        ClassBooking.objects.filter(member=self.member()).delete()
+        self.no_classes_yet()
         self.log_in()
         self.open("/classes/")
         self.press("Next week", role="link")
         self.press("Barbell strength", role="link")
-        self.main.get_by_role("radio", name="B2").check(force=True)
+        spot = self.main.get_by_role("radio", disabled=False).last
+        chosen = spot.get_attribute("value")
+        spot.check(force=True)
         self.press("Book this class")
         expect(
             self.main.get_by_role("button", name=re.compile("Cancel"))
         ).to_be_visible()
         booking = ClassBooking.objects.get(member=self.member())
         self.assertEqual(
-            (booking.status, booking.spot_label), (ClassBooking.Status.BOOKED, "B2")
+            (booking.status, booking.spot_label), (ClassBooking.Status.BOOKED, chosen)
         )
 
     def test_06_cancel_a_class(self):
-        member = self.member()
-        ClassBooking.objects.filter(member=member).delete()
+        member = self.no_classes_yet()
         later = timezone.now() + timedelta(days=2)
-        session = ClassSession.objects.filter(
-            starts_at__gt=later, is_cancelled=False
-        ).earliest("starts_at")
+        session = next(
+            session
+            for session in ClassSession.objects.filter(
+                starts_at__gt=later, is_cancelled=False
+            ).order_by("starts_at")
+            if not session.is_full()
+        )
         booking = book_class(session, member)
         self.log_in()
         self.open("/classes/bookings/")

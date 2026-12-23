@@ -1,5 +1,5 @@
 import json
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 from unittest import mock
@@ -239,4 +239,4 @@ class NutritionModelTests(TestCase):
         self.assertFalse(
             items.filter(meal_plan__diet_type="VEGAN", food__name__icontains="paneer")
         )
-        self.assertFalse(FoodLog.objects.filter(date__gt=date.today()))
+        self.assertFalse(FoodLog.objects.filter(date__gt=self.today))

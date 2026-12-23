@@ -85,3 +85,64 @@ B19. B20 for the future: the README shows how to make a zip without private file
 - The browser tests answer the grey browser question with "yes". When Phase 2 replaces it with an
   own dialog, `setUp()` in `browser_tests/test_ten_tasks.py` changes in the same commit.
 - The keyboard and screen reader walk by hand (section 8.14) is planned for Phase 9.
+
+## Second check of Phase 0 (23 December 2026)
+
+Samir asked to analyse and test everything again, and to compare the site with both documents: the
+original Word document and `UPGRADE_PROMPT.md`.
+
+### Mistakes found in my own work, now fixed
+
+- One old test failed on 29 February. Two used the date of the computer instead of the date in
+  India, so they could fail on a server in another country. All 808 tests now pass with the clock
+  on 27, 28 and 31 December 2026, 28 February, 1 April and 15 July 2027 and 29 February 2028.
+- The browser test "cancel a class" failed on days when the demo member was already on the waitlist
+  of that class. The two class tests no longer depend on the demo bookings.
+- Some of the "before" photos had empty picture boxes, because the photo tool did not scroll.
+  A visitor who scrolls sees these pictures. All 160 photos were taken again.
+
+### Tested again
+
+| Check | Result |
+| --- | --- |
+| Tests | 828 of 828 pass (808 old ones, 20 in the browser) |
+| The ten tasks in the browser on five other dates | All pass |
+| Every link as visitor, member, trainer, front desk and admin, phone and desktop | 987 page visits, 0 problems |
+| Wrong and strange input in every form, six kinds of user | 66,964 submits and 7,630 strange links, 0 crashes. The time limit ended the member, trainer and admin runs after 73%, 84% and 98% of the planned input |
+| Eight people book the last place at once | 1 booking, 7 on the waitlist |
+| The same payment confirmed many times | 1 invoice |
+
+### The site against the original Word document
+
+All 533 classes, 543 methods and 92 functions that the document names exist. All 133 addresses
+without a record number were opened as visitor, member, trainer, front desk, manager and admin, and
+the rights match the table of the document except for two lines below (trainers and managers). For
+the 35 addresses with a record number, private records of other people stay closed. The document is
+not fully reached here:
+
+| The document asks for | Today | Phase |
+| --- | --- | --- |
+| A title and a description of its own on each page | 16 kinds of public page share one description. Two classes of the same type on one day, and all tour bookings, share one title | 4 |
+| Hindi and English | Hindi only in the menu, the footer and on the home page | 9 |
+| Exercise pages with video | 0 of 84 have one | 7, needs videos |
+| Virtual tour in 360 degrees | Links to Street View | 4, needs photos |
+| A video at the top of the home page | A still picture | 4, needs a video |
+| Trainers comment on the workouts of a client | Only messages, session notes and check-in replies | 8 |
+| Managers look after trainers and staff accounts of the branch | Only the admin can | 8 |
+| Ratings for trainers and classes | Only for trainers | 8 |
+| Razorpay in test mode | Written, but never run with a real account | 1, needs keys |
+| The site runs on a public address | Not yet | 10, needs hosting |
+| Demo data as JSON files with `loaddata` | `seed_demo` instead, only the exercises are JSON | Stays: classes and visits need dates around today |
+
+### The upgrade plan itself
+
+The plan is careful work. A script counted its tables: 186 classes, 230 methods and 113 functions,
+as it says. None of the new names exists already, every section it refers to exists, and its
+contrast values are right. These points need care:
+
+| Point in the plan | What I will do |
+| --- | --- |
+| Nine sections belong to no phase | 8.1 and 9.2 in Phase 2; 8.12, 9.1, 9.5 and 9.6 in Phase 4; 9.4 in Phase 6; 8.9 in Phase 10; 8.10 when a package is needed |
+| Phase 3 wants no public menu entry that leads to a login, but the public pages for the café, gift cards, recipes and challenges come in Phases 4 and 6 | The menu shows an entry only when its public page exists |
+| Phase 4 adds `/hi/` addresses, but the Hindi texts come in Phase 9 | Build them in Phase 4, switch them on in Phase 9 |
+| `/blog/newsletter/issues/` would be read as a newsletter key by today's address `/blog/newsletter/<token>/` | The fixed address goes first, with a test |

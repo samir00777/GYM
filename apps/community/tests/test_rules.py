@@ -8,6 +8,7 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import InMemoryStorage
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.community.forms import CommentForm, PostForm
 from apps.community.models import Challenge, Post, Streak
@@ -37,7 +38,7 @@ class CommunityRuleTests(TestCase):
         self.assertEqual(Streak(current=4).live_count(), 0)
 
     def test_admin_sees_the_challenges_of_every_branch(self):
-        today = date.today()
+        today = timezone.localdate()
         challenge = Challenge.objects.create(
             title="Branch cup",
             slug="branch-cup",

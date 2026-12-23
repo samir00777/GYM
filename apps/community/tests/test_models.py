@@ -183,7 +183,9 @@ class CommunityModelTests(TestCase):
     def test_leaderboard_metrics_and_filters(self):
         other = make_member()
         self.member.user.gender = "F"
-        self.member.user.date_of_birth = self.today.replace(year=self.today.year - 30)
+        self.member.user.date_of_birth = self.today.replace(
+            year=self.today.year - 30, month=1, day=1
+        )
         self.member.user.save()
         log_workout(self.member, (100, 10, "WARM_UP"), (50, 10))
         log_workout(other, (100, 10))
