@@ -157,7 +157,10 @@ class ProgressViewTests(TestCase):
         url = self.url("photo_compare")
         response = self.client.post(url, {"delete_photo": foreign.pk})
         self.assertEqual(response.status_code, 404)
-        self.assertRedirects(self.client.post(url, {"delete_photo": photo.pk}), url)
+        with self.captureOnCommitCallbacks(execute=True):
+            answer = self.client.post(url, {"delete_photo": photo.pk})
+            self.assertTrue(storage.exists(name), "The file goes last.")
+        self.assertRedirects(answer, url)
         self.assertFalse(storage.exists(name))
         self.assertFalse(self.member.progress_photos.exists())
 

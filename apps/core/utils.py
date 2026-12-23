@@ -4,6 +4,7 @@ from urllib.parse import quote
 
 from django.core.exceptions import ValidationError
 from django.core.mail import EmailMultiAlternatives
+from django.db import transaction
 from django.template.loader import render_to_string
 from django.utils.text import slugify
 
@@ -24,6 +25,12 @@ def generate_unique_slug(model, text: str, field: str = "slug") -> str:
     while model._default_manager.filter(**{field: slug}).exists():
         slug, number = f"{base}-{number}", number + 1
     return slug
+
+
+def delete_file_later(storage, name: str) -> None:
+    """Remove an uploaded file once the change in the database is safe."""
+    if name:
+        transaction.on_commit(lambda: storage.delete(name))
 
 
 def send_templated_email(

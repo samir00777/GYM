@@ -6,6 +6,8 @@ from django.db import models, transaction
 from django.db.models import OuterRef, ProtectedError, Q, QuerySet, Subquery
 from django.utils import timezone
 
+from apps.core.utils import delete_file_later
+
 from .models import FitnessGoal, HealthDeclaration, MemberNote, MemberProfile
 
 DECLARATION_VALID_DAYS = 365
@@ -496,9 +498,7 @@ def _delete_rows(queryset: QuerySet) -> None:
         for name in queryset.exclude(**{field.name: ""}).values_list(
             field.name, flat=True
         ):
-            transaction.on_commit(
-                lambda storage=field.storage, name=name: storage.delete(name)
-            )
+            delete_file_later(field.storage, name)
     try:
         with transaction.atomic():
             queryset.delete()
@@ -574,11 +574,7 @@ def anonymise_member(member: MemberProfile) -> None:
         member.qr_token, member.referral_code = new_qr_token(), new_referral_code()
         member.save()
 
-        if user.avatar:
-            avatar = user.avatar
-            transaction.on_commit(
-                lambda storage=avatar.storage, name=avatar.name: storage.delete(name)
-            )
+        delete_file_later(user.avatar.storage, user.avatar.name)
         user.avatar = ""
         user.email = f"deleted-{user.pk}@deleted.invalid"
         user.first_name, user.last_name = "Deleted", "member"

@@ -19,6 +19,7 @@ from apps.core.mixins import (
     MemberRequiredMixin,
     RoleRequiredMixin,
 )
+from apps.core.utils import delete_file_later
 from apps.members.models import MemberProfile
 
 from . import services
@@ -90,6 +91,7 @@ class PostDeleteView(LoginRequiredMixin, View):
         if not services.can_delete_post(request.user, post):
             raise Http404("You cannot delete this post.")
         post.delete()
+        delete_file_later(post.image.storage, post.image.name)
         messages.success(request, "The post is deleted.")
         return redirect("community:feed")
 

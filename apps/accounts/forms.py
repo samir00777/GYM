@@ -6,7 +6,12 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from apps.core.utils import clean_indian_phone, client_ip, validate_image
+from apps.core.utils import (
+    clean_indian_phone,
+    client_ip,
+    delete_file_later,
+    validate_image,
+)
 
 from .models import LoginActivity
 
@@ -139,6 +144,7 @@ class ProfileForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["name"].initial = self.instance.get_full_name()
+        self.old_avatar = self.instance.avatar.name
 
     def clean_phone(self):
         phone = self.cleaned_data["phone"]
@@ -159,4 +165,8 @@ class ProfileForm(forms.ModelForm):
         self.instance.first_name, self.instance.last_name = split_name(
             self.cleaned_data["name"]
         )
-        return super().save(commit)
+        user = super().save(commit)
+        if commit and self.old_avatar != user.avatar.name:
+            # The link to a photo somebody replaced or removed must stop working.
+            delete_file_later(user.avatar.storage, self.old_avatar)
+        return user

@@ -1,16 +1,28 @@
 """Account rules for unusual moments."""
 
 from datetime import timedelta
+from io import BytesIO
+from unittest import mock
 
 from django.core import mail
+from django.core.files.storage import InMemoryStorage
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image
 
 from apps.accounts.forms import ProfileForm
+from apps.accounts.models import User
 from apps.accounts.services import resend_verification_email
 from apps.accounts.signals import _details
 from apps.core.testing import form_error, make_user
+
+
+def picture():
+    buffer = BytesIO()
+    Image.new("RGB", (20, 20)).save(buffer, "PNG")
+    return SimpleUploadedFile("me.png", buffer.getvalue(), "image/png")
 
 
 class AccountRuleTests(TestCase):
@@ -37,3 +49,23 @@ class AccountRuleTests(TestCase):
         self.assertRedirects(
             answer, reverse("accounts:dashboard"), fetch_redirect_response=False
         )
+
+    def test_a_replaced_or_removed_photo_is_gone(self):
+        user, url = make_user(), reverse("accounts:profile")
+        self.client.force_login(user)
+        data = {"name": "Meera Joshi", "phone": "", "preferred_language": "en"}
+        storage = InMemoryStorage()
+        with mock.patch.object(User._meta.get_field("avatar"), "storage", storage):
+            names = []
+            for change in ({"avatar": picture()}, {"avatar": picture()}, {}):
+                with self.captureOnCommitCallbacks(execute=True):
+                    self.client.post(url, {**data, **change})
+                names.append(User.objects.get(pk=user.pk).avatar.name)
+            first, second, kept = names
+            self.assertFalse(storage.exists(first))
+            self.assertEqual(second, kept)
+            self.assertTrue(storage.exists(second))
+            with self.captureOnCommitCallbacks(execute=True):
+                self.client.post(url, {**data, "avatar-clear": "on"})
+            self.assertEqual(User.objects.get(pk=user.pk).avatar.name, "")
+            self.assertFalse(storage.exists(second))

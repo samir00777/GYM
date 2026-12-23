@@ -12,7 +12,7 @@ from django.views.generic import CreateView, FormView, TemplateView
 
 from apps.core.mixins import MemberRequiredMixin, RoleRequiredMixin
 from apps.core.models import SiteSetting
-from apps.core.utils import day_from_param
+from apps.core.utils import day_from_param, delete_file_later
 
 from .forms import (
     HabitForm,
@@ -177,8 +177,8 @@ class PhotoCompareView(RoleRequiredMixin, TemplateView):
         photo = get_object_or_404(
             photos_visible_to(request.user), pk=pk if pk.isdigit() else 0
         )
-        photo.image.delete(save=False)
         photo.delete()
+        delete_file_later(photo.image.storage, photo.image.name)
         messages.success(request, "The photo is deleted.")
         return redirect("progress:photo_compare")
 
