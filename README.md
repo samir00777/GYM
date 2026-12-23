@@ -34,6 +34,11 @@ and light mode.
 | Staff | QR, PIN and manual check-in, lead pipeline, point of sale, reports with CSV export, payroll, roster, equipment, audit log | attendance, enquiries, store, administration |
 | Everyone | Reminders in the app and by email, installable app | notifications |
 
+## Pictures
+
+The gym pictures are 3D drawings made for this project, not photos of a real gym. Upload your own photo for a branch,
+class, program, product, recipe, article or challenge at `/admin/`, and the cards show it instead of the drawing.
+
 ## Built with
 
 Python 3.11, Django 5.2 (templates, forms, views and the ORM, no separate REST API), SQLite, Bootstrap 5.3, HTMX 2,
@@ -70,7 +75,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-There are 651 tests. They run about 93% of the app code, not counting migrations.
+There are 808 tests. Every function in the apps is run by at least one of them.
 
 ## Scheduled jobs
 
