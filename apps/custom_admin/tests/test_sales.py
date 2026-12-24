@@ -31,6 +31,7 @@ def real_member(branch, email="asha@gym.test", **names):
 
 def sell(member, amount, purpose="MEMBERSHIP", days_ago=0, **fields):
     values = {"gst_amount": 0, "method": "UPI", "status": "PAID", **fields}
+    values.setdefault("gateway", "razorpay")
     return Payment.objects.create(
         member=member,
         branch=member.branch if member else values.pop("branch"),
@@ -141,7 +142,7 @@ class SalesTests(TestCase):
 
     def test_sample_sales_only_count_after_a_click(self):
         page = self.client.get(SALES)
-        self.assertContains(page, "sample accounts")
+        self.assertContains(page, "sample accounts and test payments")
         self.assertNotContains(page, "99,999")
         switch = reverse("admin:samples")
         answer = self.client.post(switch, {"show": "1", "next": SALES})
@@ -149,6 +150,17 @@ class SalesTests(TestCase):
         self.assertEqual(self.figures()["summary"]["amount"], 1680 + 99999)
         self.client.post(switch, {"show": "0"})
         self.assertEqual(self.figures()["summary"]["amount"], 1680)
+
+    def test_test_payments_of_real_people_are_no_real_money(self):
+        test = sell(self.asha, 28320, gateway="dummy")
+        Refund.objects.create(
+            payment=test, amount=20, reason="x", status="DONE", done_at=timezone.now()
+        )
+        page = self.client.get(SALES)
+        self.assertEqual(page.context["summary"]["amount"], 1680)
+        self.assertEqual(page.context["summary"]["refunds"], 100)
+        self.assertEqual(page.context["sample_sales"], 2)
+        self.assertNotContains(page, "28,320")
 
     def test_sales_without_a_member_count(self):
         sell(None, 50, "STORE", branch=self.north)
@@ -199,7 +211,7 @@ class SalesTests(TestCase):
         page = self.client.get("/admin/")
         self.assertContains(page, "No sales in the last 30 days")
         self.assertNotContains(page, "data-chart")
-        self.assertNotContains(page, "sample accounts")
+        self.assertNotContains(page, "sample accounts and test payments")
         self.assertContains(self.client.get(SALES), "No sales with this choice")
         for name in ("attendance", "retention", "payroll"):
             url = reverse(f"admin:report_{name}")

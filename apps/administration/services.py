@@ -105,11 +105,14 @@ EMAIL_OF = {
     "Subscription": ("member__user__email",),
     "TrainerProfile": ("user__email",),
 }
+# The test payment service (gateways.DummyGateway) takes no money, whoever used it.
+TEST_GATEWAY = "dummy"
+GATEWAY_OF = {"Payment": "gateway", "Refund": "payment__gateway"}
 
 
 @contextmanager
 def without_samples(active: bool = True) -> Iterator[None]:
-    """Inside this block the figures leave out the sample accounts."""
+    """Inside this block the figures leave out sample accounts and test payments."""
     token = _samples_left_out.set(active)
     try:
         yield
@@ -124,8 +127,11 @@ def samples_left_out() -> bool:
 def _within(queryset: QuerySet, scope: Scope, field: str = "branch") -> QuerySet:
     """Every figure of this module goes through here: branches, and sample accounts."""
     if _samples_left_out.get():
-        for email in EMAIL_OF.get(queryset.model.__name__, ()):
+        table = queryset.model.__name__
+        for email in EMAIL_OF.get(table, ()):
             queryset = queryset.exclude(**{f"{email}__iendswith": SAMPLE_DOMAIN})
+        if table in GATEWAY_OF:
+            queryset = queryset.exclude(**{GATEWAY_OF[table]: TEST_GATEWAY})
     return queryset if scope is None else queryset.filter(**{f"{field}__in": scope})
 
 

@@ -3,10 +3,10 @@
   {% picon "science" 22 "text-warning-darker" %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
   {% if show_samples %}
-  <p class="mb-0 grow">The figures include the <strong>sample accounts</strong> of the test data ({{ sample_sales }} sale{{ sample_sales|pluralize }}). This is not real money.</p>
+  <p class="mb-0 grow">The figures include {{ sample_sales }} <strong>test sale{{ sample_sales|pluralize }}</strong> (sample accounts and test payments). This is not real money.</p>
   <button name="show" value="0" class="btn btn-outline-neutral">Only real data</button>
   {% else %}
-  <p class="mb-0 grow">Only real data is counted. {{ sample_sales }} sale{{ sample_sales|pluralize }} of the <strong>sample accounts</strong> {{ sample_sales|pluralize:"is,are" }} left out.</p>
+  <p class="mb-0 grow">Only real data is counted. {{ sample_sales }} <strong>test sale{{ sample_sales|pluralize }}</strong> (sample accounts and test payments) {{ sample_sales|pluralize:"is,are" }} left out.</p>
   <button name="show" value="1" class="btn btn-outline-neutral">Show sample data</button>
   {% endif %}
 </form>

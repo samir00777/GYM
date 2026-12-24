@@ -47,8 +47,9 @@ Rhombus template (MIT licence).
 - **All 138 tables** of the website in one menu: look, search, filter, add, change, delete, see who changed what, and
   export chosen rows as CSV.
 - **Reports:** attendance, retention and payroll. **Search:** people, sales, products and pages from every page.
-- **Real figures only:** `seed_demo` gives its people addresses at `@example.com`. The panel leaves their sales out and
-  says so. The button "Show sample data" counts them, for trying things out.
+- **Real figures only:** the panel leaves out the sales of sample accounts (`seed_demo` gives them addresses at
+  `@example.com`) and payments of the test service (`PAYMENT_GATEWAY=dummy`), and says so. The button "Show sample data"
+  counts them, for trying things out. Cash at the counter is always real.
 - Only administrators get in, with the same login limits, two-step login and 30-minute rule as the website. Other staff
   use the staff area.
 - To make an administrator: `python manage.py createsuperuser`.
@@ -105,7 +106,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-There are 1,086 tests. Every function in the apps is run by at least one of them.
+There are 1,087 tests. Every function in the apps is run by at least one of them.
 
 Twenty more tests use the site in a real browser: the ten main tasks (find a gym, free day, join and pay, log in,
 book, cancel, log a set, add food, report an injury, write to the trainer) on a phone and on a desktop. They need

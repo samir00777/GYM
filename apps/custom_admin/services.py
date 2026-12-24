@@ -3,7 +3,7 @@
 from datetime import date, timedelta
 from decimal import Decimal
 
-from django.db.models import Case, Count, F, OuterRef, QuerySet, Subquery, Sum, When
+from django.db.models import Case, Count, F, OuterRef, Q, QuerySet, Subquery, Sum, When
 from django.utils import timezone
 
 from apps.administration import services as figures
@@ -405,10 +405,10 @@ def overview_cards(user) -> list[dict]:
 
 
 def sample_sales() -> int:
-    """How many paid payments belong to the sample accounts of seed_demo."""
-    return Payment.objects.filter(
-        paid_at__isnull=False, member__user__email__iendswith=figures.SAMPLE_DOMAIN
-    ).count()
+    """How many sales are no real money: sample accounts of seed_demo, test payments."""
+    sample = Q(member__user__email__iendswith=figures.SAMPLE_DOMAIN)
+    test = Q(gateway=figures.TEST_GATEWAY)
+    return Payment.objects.filter(sample | test, paid_at__isnull=False).count()
 
 
 # Numbers next to the menu

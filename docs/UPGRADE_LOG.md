@@ -461,8 +461,8 @@ working, in one app of its own called "custom-admin".
   rights, history, all `admin:` addresses. New pages: overview, sales, search, attendance, retention, payroll.
 - The template is only a design: three pages with invented numbers and no functions. Its numbers are gone. Every figure
   comes from the database, through the same functions as the reports of the staff area.
-- Sales of sample accounts (`@example.com`, made by `seed_demo`) are left out of the panel's figures, and a line says
-  how many. "Show sample data" counts them for this session. Nothing is deleted. The staff area still counts everything.
+- Sales of sample accounts (`@example.com`, made by `seed_demo`) and payments of the test service, which takes no money,
+  are left out of the panel's figures, and a line says how many. "Show sample data" counts them for this session. Nothing is deleted. The staff area still counts everything.
 - Not taken over: the page to create an account and the Google and Facebook buttons. Everybody could make an
   administrator, or the buttons would do nothing. Colleagues are invited.
 - `/admin/login/` shows a page of its own again, with the limits, the second step and the messages of the website's
@@ -473,6 +473,6 @@ working, in one app of its own called "custom-admin".
 - Every table has "Export the chosen rows as CSV". Each export is in the audit log.
 - Colours: the six chart colours of the template were too light to tell apart, so they are darker.
 - Changed tests, on purpose: 23 apps instead of 22, and `/admin/` leads to its own login page.
-- Checked: all 1,086 tests and the 20 browser tests, 44 functions clicked in a real browser, 382 pages of the panel at 390 and 1440 pixels without
+- Checked: all 1,087 tests and the 20 browser tests, 44 functions clicked in a real browser, 382 pages of the panel at 390 and 1440 pixels without
   an error or anything sticking out, 17 pages with axe without a finding.
 - After an update run `python manage.py migrate`.
