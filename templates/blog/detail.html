@@ -2,7 +2,7 @@
 {% block title %}{{ article.title }} · {{ SITE_NAME }}{% endblock %}
 {% block meta_description %}{{ article.excerpt }}{% endblock %}
 {% block content %}
-<div class="container gf-page gf-narrow">
+<div class="container gf-page gf-narrow is-wide">
   {% if is_draft %}
   <div class="gf-card gf-pad gf-static mb-4" role="status">
     <strong>This is a draft.</strong> Only you and the admins can see it. It goes online once an admin publishes it.
@@ -12,6 +12,8 @@
     </div>
   </div>
   {% endif %}
+  <div class="gf-beside">
+  <div>
   <article>
     {% include "components/page_header.html" with title=article.title text=article.excerpt art=article %}
     <div class="gf-chips mb-4">
@@ -24,7 +26,7 @@
       {{ article.read_minutes }} minute read. {{ article.views }} view{{ article.views|pluralize }}.
     </p>
     {% if article.cover %}<img class="img-fluid rounded-4 mb-4" src="{{ article.cover.url }}" alt="">{% endif %}
-    {{ article.body|linebreaks }}
+    <div class="gf-article">{{ article.body|linebreaks }}</div>
   </article>
 
   {% if not is_draft %}
@@ -48,13 +50,13 @@
     {% endif %}
   </section>
   {% endif %}
-</div>
-{% if related %}
-<section class="gf-section pt-0" aria-labelledby="related-title">
-  <div class="container gf-narrow">
-    <h2 id="related-title" class="mb-4">Read next</h2>
-    <div class="gf-grid">{% for article in related %}{% include "blog/_article_card.html" with level="h3" %}{% endfor %}</div>
   </div>
-</section>
-{% endif %}
+  {% if related %}
+  <aside aria-labelledby="related-title">
+    <h2 id="related-title" class="h4 mb-3">Read next</h2>
+    <div class="gf-grid">{% for article in related %}{% include "blog/_article_card.html" with level="h3" %}{% endfor %}</div>
+  </aside>
+  {% endif %}
+  </div>
+</div>
 {% endblock %}

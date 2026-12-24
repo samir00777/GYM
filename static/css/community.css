@@ -1,5 +1,6 @@
-/* Feed: one readable column */
-.gf-feed { display: grid; gap: 1.25rem; max-width: 680px; }
+/* Feed: one column on a phone, two or three beside each other on a wide screen */
+.gf-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 1.25rem; align-items: start; }
+.gf-feed > :not(.gf-post) { grid-column: 1 / -1; }
 .gf-post-head { display: flex; align-items: center; gap: .875rem; margin-bottom: 1rem; }
 .gf-post-head > div { flex: 1; min-width: 0; }
 .gf-post img:not(.gf-avatar) { display: block; width: 100%; max-height: 560px; margin-bottom: 1rem; object-fit: contain; border-radius: 12px; background: var(--gf-surface-2); }

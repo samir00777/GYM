@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Nutrition assistant · {{ SITE_NAME }}{% endblock %}
 {% block content %}
-<div class="container gf-page gf-narrow">
+<div class="container gf-page gf-narrow is-wide">
   {% include "components/page_header.html" with title="Nutrition assistant" text="Ask about your targets, your day so far or everyday food." %}
   {% include "nutrition/_tabs.html" %}
   <form class="gf-form gf-card gf-pad gf-static mb-4" method="post" id="ask" hx-post="{% url 'nutrition:assistant' %}" hx-target="#answer" novalidate>

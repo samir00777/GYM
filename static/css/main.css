@@ -169,7 +169,27 @@ main { position: relative; isolation: isolate; overflow-x: clip; }
 /* Page frame */
 .gf-page { position: relative; padding-top: 7rem; padding-bottom: 5rem; }
 .gf-page::before { content: ""; position: absolute; top: 0; left: 50%; z-index: -1; width: 100vw; height: 34rem; transform: translateX(-50%); background: var(--gf-wash); pointer-events: none; }
+/* The page is wider than Bootstrap makes it: only half as much empty space on both sides.
+   Example at 1920px: Bootstrap uses 1296px and leaves 312px on each side, we leave 156px. */
+@media (min-width: 576px) { .container { max-width: calc(50vw + 282px); } }
+@media (min-width: 768px) { .container { max-width: calc(50vw + 372px); } }
+@media (min-width: 992px) { .container { max-width: calc(50vw + 492px); } }
+@media (min-width: 1200px) { .container { max-width: calc(50vw + 582px); } }
+@media (min-width: 1400px) { .container { max-width: min(50vw + 672px, 1920px); } }
+/* Small forms and short messages stay narrow. Longer forms and .is-wide pages follow the same rule of half. */
 .gf-narrow { max-width: 680px; }
+@media (min-width: 992px) {
+  .gf-narrow:is(.is-wide, :has(.gf-field ~ .gf-field ~ .gf-field)) { max-width: min(50vw + 352px, 1400px); }
+  .container .gf-narrow:has(.gf-field ~ .gf-field ~ .gf-field), .container .gf-form.gf-narrow:has(.gf-field ~ .gf-field ~ .gf-field) { max-width: none; }
+  .gf-narrow .gf-form:has(> .gf-field ~ .gf-field ~ .gf-field) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.75rem; align-items: start; }
+  .gf-narrow .gf-form:has(> .gf-field ~ .gf-field ~ .gf-field) > :not(.gf-field), .gf-narrow .gf-form > .gf-field:has(textarea, fieldset [type=checkbox], .gf-check, select[multiple]) { grid-column: 1 / -1; }
+}
+/* Text with a side column. On a phone the side column comes after the text. */
+.gf-beside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: start; }
+@media (min-width: 992px) {
+  .gf-beside { grid-template-columns: minmax(0, 1fr) minmax(260px, 24%); gap: 1.75rem; }
+  .gf-halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }
+}
 .gf-page-header { margin-bottom: 2rem; }
 .gf-page-header p { max-width: 42rem; margin: .75rem 0 0; font-size: 1.0625rem; color: var(--gf-text-muted); }
 .gf-page-header.has-art { position: relative; isolation: isolate; display: flex; align-items: end; padding: 7.5rem 1.25rem 1.25rem; overflow: hidden; border: 1px solid #232C37; border-radius: 24px; background: #07090C; box-shadow: var(--gf-shadow); }
@@ -511,6 +531,9 @@ input::-webkit-calendar-picker-indicator { margin-inline-start: .25rem; }
 .gf-howto li { margin-bottom: 1rem; }
 .gf-legal-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: 2rem; }
 .gf-legal-links a { padding: .25rem 0; color: var(--gf-text-muted); font-size: .9375rem; }
+.gf-article { max-width: 72ch; font-size: 1.125rem; line-height: 1.75; }
+.gf-legal-links.is-list { flex-direction: column; margin-top: 0; }
+.gf-legal-links a[aria-current] { color: var(--gf-text); font-weight: 600; }
 .gf-text h2 { margin: 2rem 0 .75rem; font-size: 1.75rem; }
 .gf-text h2:first-child { margin-top: 0; }
 .gf-text li { margin-bottom: .375rem; }

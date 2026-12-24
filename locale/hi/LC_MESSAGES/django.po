@@ -441,3 +441,7 @@ msgstr "कम्युनिटी के नियम"
 #. legal_links.html
 msgid "Medical notice"
 msgstr "स्वास्थ्य सूचना"
+
+#. legal_links.html
+msgid "All legal pages"
+msgstr "सभी कानूनी पेज"

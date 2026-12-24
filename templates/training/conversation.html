@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Messages with {{ other }} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
-<div class="container gf-page gf-narrow">
+<div class="container gf-page gf-narrow is-wide">
   {% include "components/page_header.html" with title=other %}
   {% include "training/_tabs.html" %}
   {% include "training/_messages.html" %}

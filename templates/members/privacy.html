@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}My data · {{ SITE_NAME }}{% endblock %}
 {% block content %}
-<div class="container gf-page gf-narrow">
+<div class="container gf-page gf-narrow is-wide">
   {% include "components/page_header.html" with title="My data" text="See what we keep about you, and decide about it." %}
+  <div class="gf-halves">
   <section class="gf-card gf-pad gf-static mb-4"><h2>Your consents</h2>
     <ul class="gf-list">
       {% for choice in choices %}
@@ -15,6 +16,7 @@
     </ul>
     <p class="gf-help mb-0">When you take back the consent for health answers, we delete the answers and your medical notes. You can sign the declaration on paper at the front desk instead.</p>
   </section>
+  <div>
   <section class="gf-card gf-pad gf-static mb-4"><h2>See, correct, delete</h2>
     <ul class="gf-list">
       <li><span>Everything we keep about you, as a file</span><a href="{% url 'members:data_export' %}" download>Download my data</a></li>
@@ -23,5 +25,7 @@
       <li><span>Close the account and remove your data</span><a href="{% url 'members:delete_account' %}">Delete my account</a></li>
     </ul></section>
   <section class="gf-card gf-pad gf-static"><h2>Questions and complaints</h2><p>We confirm a complaint within 48 hours and answer it within one month.</p><div class="gf-actions"><a class="btn btn-outline-light" href="{% url 'core:contact' %}?topic=COMPLAINT">Write to us</a><a class="btn btn-link" href="{% url 'core:legal' 'privacy' %}">Privacy notice</a></div></section>
+  </div>
+  </div>
 </div>
 {% endblock %}

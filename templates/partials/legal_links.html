@@ -1,9 +1,9 @@
-{% load i18n %}<nav class="gf-legal-links" aria-label="{% translate 'Legal' %}">
-  <a href="{% url 'core:legal' 'terms' %}">{% translate "Terms" %}</a>
-  <a href="{% url 'core:legal' 'privacy' %}">{% translate "Privacy" %}</a>
-  <a href="{% url 'core:legal' 'refunds' %}">{% translate "Refunds" %}</a>
-  <a href="{% url 'core:legal' 'shipping' %}">{% translate "Shipping and pickup" %}</a>
-  <a href="{% url 'core:legal' 'cookies' %}">{% translate "Cookies" %}</a>
-  <a href="{% url 'core:legal' 'community' %}">{% translate "Community rules" %}</a>
-  <a href="{% url 'core:legal' 'medical' %}">{% translate "Medical notice" %}</a>
+{% load i18n %}<nav class="gf-legal-links{% if is_list %} is-list{% endif %}" aria-label="{% if is_list %}{% translate 'All legal pages' %}{% else %}{% translate 'Legal' %}{% endif %}">
+  <a href="{% url 'core:legal' 'terms' %}"{% if is_list and document.kind == 'terms' %} aria-current="page"{% endif %}>{% translate "Terms" %}</a>
+  <a href="{% url 'core:legal' 'privacy' %}"{% if is_list and document.kind == 'privacy' %} aria-current="page"{% endif %}>{% translate "Privacy" %}</a>
+  <a href="{% url 'core:legal' 'refunds' %}"{% if is_list and document.kind == 'refunds' %} aria-current="page"{% endif %}>{% translate "Refunds" %}</a>
+  <a href="{% url 'core:legal' 'shipping' %}"{% if is_list and document.kind == 'shipping' %} aria-current="page"{% endif %}>{% translate "Shipping and pickup" %}</a>
+  <a href="{% url 'core:legal' 'cookies' %}"{% if is_list and document.kind == 'cookies' %} aria-current="page"{% endif %}>{% translate "Cookies" %}</a>
+  <a href="{% url 'core:legal' 'community' %}"{% if is_list and document.kind == 'community' %} aria-current="page"{% endif %}>{% translate "Community rules" %}</a>
+  <a href="{% url 'core:legal' 'medical' %}"{% if is_list and document.kind == 'medical' %} aria-current="page"{% endif %}>{% translate "Medical notice" %}</a>
 </nav>
