@@ -83,6 +83,12 @@ SPLITS = {
 # Where a slot goes when every exercise for its muscle is ruled out by an injury.
 FALLBACK = "core glutes chest upper-back quads lats shoulders hamstrings calves triceps biceps forearms lower-back".split()
 
+# Small helpers. Exercises that train nothing else fill a slot only when nothing is left.
+SUPPORT_MUSCLES = {
+    *("serratus", "pec-minor", "upper-traps", "multifidus"),
+    *("infraspinatus", "supraspinatus", "subscapularis"),
+}
+
 # goal: (compound sets, reps, rest), (isolation sets, reps, rest), RIR, weeks
 GOAL_RULES = {
     "LOSE_FAT": ((3, "10-12", 75), (3, "12-15", 45), 2, 6),
@@ -188,7 +194,7 @@ def swap_library() -> list[Exercise]:
     return list(
         Exercise.objects.filter(is_custom=False)
         .select_related("primary_muscle")
-        .prefetch_related("synergists", "equipment")
+        .prefetch_related("synergists", "equipment", "targets")
         .order_by("name")
     )
 
@@ -296,7 +302,10 @@ def day_plan(day: ProgramDay, member) -> list[dict]:
 
 
 def _pick(muscle: str, pool: list[Exercise], used: Counter, today: set, goal, level):
-    """Best unused exercise for one slot, or None."""
+    """Best unused exercise for one slot, or None.
+
+    used counts exercise ids and the slugs of the single muscles trained this week.
+    """
     choices = [
         exercise
         for exercise in pool
@@ -308,10 +317,14 @@ def _pick(muscle: str, pool: list[Exercise], used: Counter, today: set, goal, le
     def rank(exercise):
         gap = LEVEL_ORDER[level] - LEVEL_ORDER[exercise.difficulty]
         kit = _kit(exercise)
+        targets = {one.slug for one in exercise.targets.all()}
+        trained = sum(used[slug] for slug in targets) / max(1, len(targets))
         return (
             used[exercise.pk],
             exercise.force == "STATIC" and muscle not in ("core", "forearms"),
+            bool(targets) and targets <= SUPPORT_MUSCLES,
             exercise.mechanics != "COMPOUND",
+            exercise.mechanics != "COMPOUND" and trained,
             goal == "GAIN_STRENGTH" and "barbell" not in kit,
             kit == {"bodyweight"},
             gap,
@@ -385,7 +398,7 @@ def generate_program(
             exercise = _pick(muscle, pool, used, today.keys(), goal, level)
             if exercise:
                 today[exercise.pk] = exercise
-                used[exercise.pk] += 1
+                used.update([exercise.pk, *(m.slug for m in exercise.targets.all())])
         if len(today) < MIN_EXERCISES:
             raise ValidationError(
                 "There are not enough safe exercises for these choices. Pick more "

@@ -17,6 +17,7 @@ from apps.exercises.models import Exercise, MuscleGroup
 from apps.exercises.services import load_library
 from apps.programs.models import DailyWorkout, Program, ProgramWeek, WODScore
 from apps.programs.services import (
+    SUPPORT_MUSCLES,
     enroll_member,
     format_wod_score,
     generate_program,
@@ -167,6 +168,21 @@ class ProgramsModelTests(TestCase):
             for program in (short, long)
         ]
         self.assertLess(*counts)
+
+    def test_generator_varies_the_muscles_and_skips_small_helpers(self):
+        for equipment in ("FULL_GYM", "DUMBBELLS"):
+            week = self.generate(equipment=equipment).weeks.first()
+            used = Exercise.objects.filter(program_uses__day__week=week)
+            for exercise in used:
+                with self.subTest(equipment=equipment, exercise=exercise.name):
+                    targets = set(exercise.targets.values_list("slug", flat=True))
+                    self.assertFalse(targets <= SUPPORT_MUSCLES)
+        # With dumbbells there are too few presses for three days, so the free slot
+        # goes to a part of the shoulder that had no work yet.
+        parts = used.filter(primary_muscle__slug="shoulders").values_list(
+            "targets__slug", flat=True
+        )
+        self.assertEqual(set(parts), {"front-delts", "side-delts"})
 
     def test_generator_refuses_when_nothing_is_safe(self):
         everything = set(MuscleGroup.objects.values_list("pk", flat=True))
