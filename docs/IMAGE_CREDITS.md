@@ -83,6 +83,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Trainers
+
+The six pictures in `apps/accounts/demo_photos/` were made with the picture tool of Canva on 24 December 2026, from
+written descriptions of invented people. They show nobody who exists. The tool drew small black dots on the skin; these
+were retouched. The files are 880 × 1100.
+
+`seed_demo` gives them to the six sample trainers. The pages mark them with "Example photo". A photo that a trainer
+uploads replaces the picture, and the mark goes away. **Never use these pictures for a real trainer.** Members choose the
+person they meet, so a real trainer needs a real photo.
+
 ## Background video
 
 See `docs/BACKGROUND_VIDEO.md`.

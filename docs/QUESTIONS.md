@@ -12,7 +12,7 @@ possible. "Until then" says what the site does in the meantime.
 | 4b | Who answers complaints (name and email), and how long does a delivery take? | Fill in "contact for complaints" and "delivery time" in the site settings | The pages say "[to be added]" | 1 |
 | 5 | Razorpay account: test keys and webhook secret, later live keys | Open a test account, it is free. Put the keys in `.env`, never in a chat | The built-in test payment is used | 1 |
 | 6 | Photos and videos of the branches, with signed permissions | One day per branch with a good phone, list in section 9.1 | Drawings without people | 4 |
-| 7 | True trainer profiles: photo, certificates, languages, own words | Start with three trainers | Sample trainers, no photos | 4 |
+| 7 | True trainer profiles: photo, certificates, languages, own words | Start with three trainers | Sample trainers with pictures marked "Example photo" | 4 |
 | 8 | At least 6 true member stories with permission | Ask members who reached a goal | The section is hidden | 4 |
 | 9 | True prices, plan rules, holidays, parking, women-only hours | One table per branch | Sample prices | 4 and 5 |
 | 10 | WhatsApp Business account, approved texts, SMS sender registration | WhatsApp first, SMS later | Messages by email and in the app | 6 |

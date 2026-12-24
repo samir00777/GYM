@@ -437,3 +437,15 @@ each muscle.
   is under the pointer.
 - MuscleWiki and Britannica refuse automatic reading. The facts were checked with OpenStax instead.
 - After an update run `python manage.py migrate` and `python manage.py load_exercises`.
+
+## Realistic trainer pictures (24 December 2026, asked for in the chat)
+
+- The six sample trainers had no photo, only letters in a circle. They now have realistic portraits, made with the picture
+  tool of Canva from descriptions of invented people. Files: `apps/accounts/demo_photos/`.
+- Section 5.9 of the plan says not to show generated people as trainers. Samir asked for them in the chat, and the chat
+  comes first. Every picture is marked "Example photo", like the branch pictures, and `/photo-credits/` explains it. An
+  uploaded photo replaces the picture and the mark, and `seed_demo` never overwrites an uploaded photo.
+- Cards show the portrait as a square with the face in view, and the profile shows it large. Small round pictures in the
+  chat and the community are cut around the face too.
+- The server now sends `.webp` files as `image/webp`. Python 3.11 did not know the type.
+- Real trainers still need real photos: question 7 in `docs/QUESTIONS.md`.
