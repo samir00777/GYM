@@ -316,15 +316,36 @@ class GainzLogoutView(LogoutView):
 
 
 class AdminLoginView(GainzLoginView):
-    """The sign-in page of the admin panel: same form, limits and second step."""
+    """The sign-in page of the admin panel: same form, limits and second step.
+
+    Somebody who is logged in with another account, for example as a member, sees which
+    one it is and can sign in as an administrator here.
+    """
 
     template_name = "custom_admin/login.html"
 
     def dispatch(self, request, *args, **kwargs):
-        # A person who is logged in but may not enter would be sent in circles.
-        if request.user.is_authenticated and not admin.site.has_permission(request):
-            raise PermissionDenied("Only administrators can open the admin panel.")
+        self.is_wrong_account = (
+            request.user.is_authenticated and not admin.site.has_permission(request)
+        )
+        # Sending this person on to the panel would only lead back to this page.
+        self.redirect_authenticated_user = not self.is_wrong_account
         return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request, *args, **kwargs):
+        page = super().get(request, *args, **kwargs)
+        page.status_code = 403 if self.is_wrong_account else 200
+        return page
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            is_wrong_account=self.is_wrong_account, **kwargs
+        )
+
+    def form_valid(self, form):
+        if self.is_wrong_account:  # The second step asks for nobody to be logged in.
+            logout(self.request)
+        return super().form_valid(form)
 
     def get_redirect_url(self):
         return super().get_redirect_url() or reverse("admin:index")

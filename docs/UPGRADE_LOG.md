@@ -467,12 +467,14 @@ working, in one app of its own called "custom-admin".
   administrator, or the buttons would do nothing. Colleagues are invited.
 - `/admin/login/` shows a page of its own again, with the limits, the second step and the messages of the website's
   login. Only administrators get in, also when somebody else has the staff flag.
+- Whoever is logged in as a member and opens `/admin/` used to get only an error page. Now the sign-in page says which
+  account it is and offers to sign in as an administrator or to log out.
 - A payment can no longer be typed into the Payments table. It had no invoice, stayed on "Started" and never counted.
   The page links to the counter and to the plans, which make a real sale.
 - 78 fields that asked for a number of a record are now search boxes, and people are found by name everywhere.
 - Every table has "Export the chosen rows as CSV". Each export is in the audit log.
 - Colours: the six chart colours of the template were too light to tell apart, so they are darker.
 - Changed tests, on purpose: 23 apps instead of 22, and `/admin/` leads to its own login page.
-- Checked: all 1,087 tests and the 20 browser tests, 44 functions clicked in a real browser, 382 pages of the panel at 390 and 1440 pixels without
+- Checked: all 1,091 tests and the 20 browser tests, 44 functions clicked in a real browser, 382 pages of the panel at 390 and 1440 pixels without
   an error or anything sticking out, 17 pages with axe without a finding.
 - After an update run `python manage.py migrate`.

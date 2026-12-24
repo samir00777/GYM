@@ -5,6 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apps.administration.models import ReportExport
+from apps.administration.services import log_action
 from apps.core.models import FAQ
 from apps.core.testing import make_branch, make_user
 from apps.custom_admin.models import PanelLayout, Task
@@ -74,6 +75,13 @@ class PanelTests(TestCase):
         self.assertEqual(self.client.get("/admin/").context["missing"], [])
         self.assertEqual(self.client.post(url, {"card": "x"}).status_code, 404)
         self.assertEqual(PanelLayout.objects.get(user=self.boss).hidden, [])
+
+    def test_latest_changes_are_written_for_people(self):
+        log_action("CREATE", "CommissionRule", 1, {"applies_to": "PT"})
+        log_action("EXPORT", "NoSuchTable", 1, {})
+        page = self.client.get("/admin/")
+        self.assertContains(page, "created commission rule")
+        self.assertContains(page, "exported NoSuchTable")
 
     # Search
 

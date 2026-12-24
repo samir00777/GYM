@@ -3,7 +3,9 @@
 from datetime import date, timedelta
 from decimal import Decimal
 
+from django.apps import apps
 from django.db.models import Case, Count, F, OuterRef, Q, QuerySet, Subquery, Sum, When
+from django.template.defaultfilters import pluralize
 from django.utils import timezone
 
 from apps.administration import services as figures
@@ -199,7 +201,7 @@ def numbers_card(user) -> dict:
                 "icon": "group",
                 "colour": "warning",
                 "percent": percent(kpis["active_members"], known),
-                "meaning": f"of {known} members",
+                "meaning": f"of {known} member{pluralize(known)}",
                 "view": "admin:members_memberprofile_changelist",
             },
         ]
@@ -336,10 +338,12 @@ def latest_card(user) -> dict:
 
 def changes_card(user) -> dict:
     entries = AuditLog.objects.select_related("actor").order_by("-created_at")[:7]
+    names = {model.__name__: model._meta.verbose_name for model in apps.get_models()}
     return {
         "rows": [
             {
                 "entry": entry,
+                "what": names.get(entry.model_name, entry.model_name),
                 "lines": figures.describe_changes(entry.changes)[:2],
             }
             for entry in entries

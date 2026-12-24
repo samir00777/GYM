@@ -12,6 +12,7 @@
     <div class="card-body p-6">
       <h1 class="mb-6 text-[1.375rem] leading-tight font-semibold text-default">Sign in</h1>
       {% if messages %}<ul class="messagelist" role="status">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>{% endif %}
+      {% if is_wrong_account %}<div class="mb-5 rounded-lg bg-warning-lighter px-4 py-3 text-default" role="status"><p class="mb-0">You are logged in as <strong class="wrap-anywhere">{{ user.email }}</strong> ({{ user.get_role_display }}). This account cannot open the admin panel. Sign in here with an administrator account.</p></div>{% endif %}
       {% if form.non_field_errors %}<p class="errornote" role="alert">{% for error in form.non_field_errors %}{{ error }} {% endfor %}</p>{% endif %}
       <form method="post" class="flex flex-col" novalidate>{% csrf_token %}
         <input type="hidden" name="next" value="{{ next }}">
@@ -28,7 +29,11 @@
         <button type="submit" class="btn btn-primary w-full">Sign in</button>
       </form>
       <div class="hr-label my-3 text-muted">or</div>
+      {% if is_wrong_account %}
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'admin:login' %}"><button class="btn btn-outline-neutral w-full">Log out of this account</button></form>
+      {% else %}
       <a href="{% url 'accounts:login_code' %}?next={{ next|default:'/admin/'|urlencode }}" class="btn btn-outline-neutral w-full">{% picon "mail" 18 %}Send me a code by email</a>
+      {% endif %}
     </div>
     <div class="card-footer border-t border-default px-6 pt-4 pb-4 text-xs leading-[1.75] text-muted">Members and trainers <a href="{% url 'accounts:login' %}" class="link link-primary font-medium">log in on the website</a>. New administrators get an invitation, there is no sign-up.</div>
   </div>

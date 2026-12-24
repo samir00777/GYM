@@ -3,7 +3,9 @@
 from django.contrib import admin
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
+from apps.accounts.models import TwoFactorDevice
 from apps.core.testing import PASSWORD, make_branch, make_user
 from apps.custom_admin.menu import MENU
 
@@ -86,7 +88,33 @@ class AccessTests(TestCase):
         member = make_user()
         data = {"username": member.email, "password": PASSWORD}
         answer = self.client.post(LOGIN, data, follow=True)
-        self.assertEqual(answer.status_code, 403)
+        self.assertContains(answer, member.email, status_code=403)
+        self.assertContains(answer, "cannot open the admin panel", status_code=403)
+
+    def test_a_logged_in_member_can_change_to_the_admin_account(self):
+        self.client.force_login(make_user())
+        page = self.client.get("/admin/", follow=True)
+        self.assertContains(page, "Sign in here with an admin", status_code=403)
+        boss = make_admin()
+        page = self.client.post(LOGIN, {"username": boss.email, "password": "wrong"})
+        self.assertContains(page, "cannot open the admin panel")
+        data = {"username": boss.email, "password": PASSWORD}
+        self.assertRedirects(self.client.post(LOGIN, data), "/admin/")
+        self.assertEqual(self.client.get("/admin/").context["user"], boss)
+
+    def test_changing_to_an_admin_with_two_step_login_asks_for_the_code(self):
+        self.client.force_login(make_user())
+        boss = make_admin()
+        TwoFactorDevice.objects.create(user=boss, confirmed_at=timezone.now())
+        data = {"username": boss.email, "password": PASSWORD}
+        answer = self.client.post(LOGIN, data)
+        self.assertRedirects(answer, reverse("accounts:two_factor_verify"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_logging_out_of_the_wrong_account_leads_back_here(self):
+        self.client.force_login(make_user())
+        out = self.client.post(reverse("accounts:logout"), {"next": LOGIN})
+        self.assertRedirects(out, LOGIN)
 
     def test_logging_out_needs_a_click(self):
         self.client.force_login(make_admin())
