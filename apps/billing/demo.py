@@ -100,7 +100,9 @@ def _moment(days_ago, hour=11):
     return min(timezone.make_aware(datetime.combine(day, time(hour))), timezone.now())
 
 
-def record_sale(member, purpose, amount, gst, days_ago, *, method="UPI", **fields):
+def record_sale(
+    member, purpose, amount, gst, days_ago, *, method="UPI", gateway="", **fields
+):
     """A payment from the past with its invoice. Nobody is mailed about it."""
     paid_at = _moment(days_ago)
     is_cash = method == "CASH"
@@ -111,13 +113,13 @@ def record_sale(member, purpose, amount, gst, days_ago, *, method="UPI", **field
         amount=amount,
         gst_amount=gst,
         method=method,
-        gateway="cash" if is_cash else "dummy",
+        gateway=gateway or ("cash" if is_cash else "dummy"),
         status="PAID",
         paid_at=paid_at,
         fulfilled_at=paid_at,
         **fields,
     )
-    if not is_cash:
+    if payment.gateway == "dummy":
         payment.gateway_order_id = f"dummy_demo_{payment.pk}"
         payment.save(update_fields=["gateway_order_id"])
     invoice = Invoice.objects.create(
@@ -128,7 +130,7 @@ def record_sale(member, purpose, amount, gst, days_ago, *, method="UPI", **field
     return payment
 
 
-def _sell_plan(member, plan, days_ago, method="UPI", coupon=None):
+def sell_plan(member, plan, days_ago, method="UPI", coupon=None, gateway=""):
     start = timezone.localdate() - timedelta(days=days_ago)
     quote = quote_plan(plan, member, coupon)
     payment = record_sale(
@@ -138,6 +140,7 @@ def _sell_plan(member, plan, days_ago, method="UPI", coupon=None):
         quote.gst,
         days_ago,
         method=method,
+        gateway=gateway,
         coupon=coupon,
     )
     end = add_months(start, plan.duration_months) - timedelta(days=1)
@@ -153,7 +156,7 @@ def _sell_plan(member, plan, days_ago, method="UPI", coupon=None):
     )
 
 
-def _monthly_until(last_day, months):
+def monthly_until(last_day, months):
     """Start of each of so many monthly plans, in days ago, the last ending then."""
     first = last_day + timedelta(days=1)
     today = timezone.localdate()
@@ -172,10 +175,10 @@ def _add_memberships(members, plans, coupon):
     ]
     # One member is about to run out and one has not renewed.
     for number, last_day, months in ((2, 5, 5), (6, -9, 2)):
-        for back in _monthly_until(today + timedelta(days=last_day), months):
+        for back in monthly_until(today + timedelta(days=last_day), months):
             sales.append((back, number, "classic-monthly", "CASH", None))
     for days_ago, number, slug, method, used in sorted(sales, key=lambda row: -row[0]):
-        _sell_plan(members[number], plans[slug], days_ago, method, used)
+        sell_plan(members[number], plans[slug], days_ago, method, used)
     if coupon:
         Coupon.objects.filter(pk=coupon.pk).update(used_count=1)
 

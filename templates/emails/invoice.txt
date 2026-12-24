@@ -2,7 +2,7 @@
 
 We received {{ payment.amount|inr }} for {{ description|safe }}.
 Your invoice {{ invoice.number }} is attached to this email.
-{% if payment.gateway == "dummy" %}
+{% if payment.is_test %}
 This was a test payment. No money was taken.
 {% endif %}
 {{ SITE_NAME|safe }}

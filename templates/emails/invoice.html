@@ -5,7 +5,7 @@
     <p>Hello {{ payment.member.user.first_name|default:"there" }},</p>
     <p>We received <strong>{{ payment.amount|inr }}</strong> for {{ description }}.</p>
     <p>Your invoice {{ invoice.number }} is attached to this email.</p>
-    {% if payment.gateway == "dummy" %}<p>This was a test payment. No money was taken.</p>{% endif %}
+    {% if payment.is_test %}<p>This was a test payment. No money was taken.</p>{% endif %}
     <p>{{ SITE_NAME }}</p>
   </div>
 </body>

@@ -1,13 +1,14 @@
-{% load panel %}{% if sample_sales %}
+{% load panel %}{% if sample_sales or test_members %}
 <form method="post" action="{% url 'admin:samples' %}" class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-warning-lighter px-5 py-3">{% csrf_token %}
   {% picon "science" 22 "text-warning-darker" %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
-  {% if show_samples %}
-  <p class="mb-0 grow">The figures include {{ sample_sales }} <strong>test sale{{ sample_sales|pluralize }}</strong> (sample accounts and test payments). This is not real money.</p>
-  <button name="show" value="0" class="btn btn-outline-neutral">Only real data</button>
-  {% else %}
-  <p class="mb-0 grow">Only real data is counted. {{ sample_sales }} <strong>test sale{{ sample_sales|pluralize }}</strong> (sample accounts and test payments) {{ sample_sales|pluralize:"is,are" }} left out.</p>
-  <button name="show" value="1" class="btn btn-outline-neutral">Show sample data</button>
-  {% endif %}
+  <p class="mb-0 grow">
+    {% if test_members %}The figures count {{ test_members }} <strong>test member{{ test_members|pluralize }}</strong> and their sales. This is not real money.
+    {% elif not show_samples %}Only real data is counted.{% endif %}
+    {% if sample_sales and show_samples %}The figures include {{ sample_sales }} <strong>test sale{{ sample_sales|pluralize }}</strong> (sample accounts and test payments).{% if not test_members %} This is not real money.{% endif %}
+    {% elif sample_sales %}{{ sample_sales }} {% if test_members %}other {% endif %}<strong>test sale{{ sample_sales|pluralize }}</strong> (sample accounts and test payments) {{ sample_sales|pluralize:"is,are" }} left out.{% endif %}
+  </p>
+  {% if sample_sales and show_samples %}<button name="show" value="0" class="btn btn-outline-neutral">{% if test_members %}Hide sample data{% else %}Only real data{% endif %}</button>
+  {% elif sample_sales %}<button name="show" value="1" class="btn btn-outline-neutral">Show sample data</button>{% endif %}
 </form>
 {% endif %}

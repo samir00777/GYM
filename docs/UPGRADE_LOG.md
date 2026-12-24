@@ -463,6 +463,9 @@ working, in one app of its own called "custom-admin".
   comes from the database, through the same functions as the reports of the staff area.
 - Sales of sample accounts (`@example.com`, made by `seed_demo`) and payments of the test service, which takes no money,
   are left out of the panel's figures, and a line says how many. "Show sample data" counts them for this session. Nothing is deleted. The staff area still counts everything.
+- `clear_demo` deletes the sample people, sales and activity and keeps what describes the gym. `test_members add` makes ten
+  members a branch with different memberships (`@gainzfit.test`, a name that no real person can have), `test_members remove`
+  takes them out. The panel counts them and says that this is no real money; their invoices say it too.
 - Not taken over: the page to create an account and the Google and Facebook buttons. Everybody could make an
   administrator, or the buttons would do nothing. Colleagues are invited.
 - `/admin/login/` shows a page of its own again, with the limits, the second step and the messages of the website's

@@ -11,7 +11,6 @@ from django.utils import timezone
 from apps.core.tax import STATE_NAMES, UNION_TERRITORIES, price_from_total
 from apps.core.utils import format_inr
 
-from .gateways import DummyGateway
 from .models import CreditNote, Invoice, Payment, money
 
 
@@ -239,7 +238,7 @@ def _render(document, payment: Payment, title: str, facts: list, notes: list) ->
     notes = [f"Total in words: {amount_in_words(total)}", *notes]
     parties = Table([[text(*seller), text(*buyer)]], colWidths=[85 * mm, 85 * mm])
     parties.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
-    if payment.gateway == DummyGateway.name:
+    if payment.is_test:
         notes = [*notes, "Test payment. No money was taken."]
     story = [
         text(title, style="Title"),

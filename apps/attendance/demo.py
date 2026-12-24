@@ -49,7 +49,7 @@ def _covered_days(member, first):
     return days
 
 
-def _add_visits(member, rng, chance, per_week):
+def add_visits(member, rng, chance, per_week):
     today = timezone.localdate()
     events = _events(member)
     covered = _covered_days(member, today - timedelta(days=DAYS))
@@ -94,7 +94,7 @@ def _merge(spans):
     return merged
 
 
-def _add_snapshots(branch):
+def add_snapshots(branch):
     """What auto_checkout would have stored today, one an hour."""
     now = timezone.now()
     moment = timezone.make_aware(datetime.combine(timezone.localdate(), time.min))
@@ -118,7 +118,7 @@ def load(ctx):
         for member, chance, per_week in zip(
             ctx.members, HABITS, WORKOUTS_PER_WEEK, strict=True
         ):
-            _add_visits(member, rng, chance, per_week)
+            add_visits(member, rng, chance, per_week)
         for number, minutes in ((1, 48), (3, 25), (4, 35)):
             member = ctx.members[number]
             CheckIn.objects.create(
@@ -128,4 +128,4 @@ def load(ctx):
                 checked_in_at=timezone.now() - timedelta(minutes=minutes),
             )
     for branch in ctx.branches:
-        _add_snapshots(branch)
+        add_snapshots(branch)

@@ -8,6 +8,7 @@ from django.db.models import Case, Count, F, OuterRef, Q, QuerySet, Subquery, Su
 from django.template.defaultfilters import pluralize
 from django.utils import timezone
 
+from apps.accounts.models import User
 from apps.administration import services as figures
 from apps.administration.models import AuditLog
 from apps.billing.models import Payment, Subscription
@@ -413,6 +414,11 @@ def sample_sales() -> int:
     sample = Q(member__user__email__iendswith=figures.SAMPLE_DOMAIN)
     test = Q(gateway=figures.TEST_GATEWAY)
     return Payment.objects.filter(sample | test, paid_at__isnull=False).count()
+
+
+def test_members() -> int:
+    """How many members of "manage.py test_members" the figures count."""
+    return User.objects.filter(email__iendswith=figures.TEST_DOMAIN).count()
 
 
 # Numbers next to the menu

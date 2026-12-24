@@ -93,6 +93,11 @@ Open <http://127.0.0.1:8000/>. `seed_demo` prints the demo logins and their pass
 `python manage.py load_exercises` (muscles and exercises) and `python manage.py createsuperuser`, and add branches and
 plans at <http://127.0.0.1:8000/admin/>.
 
+To take the sample people, sales and activity out again, run `python manage.py clear_demo` (make a copy of `db.sqlite3`
+first). Branches, plans, timetable, trainers, exercises, articles and shop stay. To try the panel with members in every
+branch, run `python manage.py test_members add --logins ..\logins.csv`: ten a branch with different memberships, their
+passwords in that file only. `python manage.py test_members remove` takes them out; do that before the site goes online.
+
 After you pull a newer version, run `python manage.py migrate` and `python manage.py load_exercises`. The second one adds
 new muscles and exercises and leaves your own texts as they are.
 
@@ -106,7 +111,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-There are 1,091 tests. Every function in the apps is run by at least one of them.
+There are 1,100 tests. Every function in the apps is run by at least one of them.
 
 Twenty more tests use the site in a real browser: the ten main tasks (find a gym, free day, join and pay, log in,
 book, cancel, log a set, add food, report an injury, write to the trainer) on a phone and on a desktop. They need

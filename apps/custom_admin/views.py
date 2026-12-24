@@ -34,6 +34,7 @@ class PanelMixin(ContextMixin):
             "title": self.title,
             "show_samples": not figures.samples_left_out(),
             "sample_sales": services.sample_sales(),
+            "test_members": services.test_members(),
             **kwargs,
         }
         return super().get_context_data(**context)

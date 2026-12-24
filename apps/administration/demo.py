@@ -117,41 +117,45 @@ def _add_rules(ctx):
     )
 
 
+# Title, text, only for the first branch, audience, first and last day from today.
+ANNOUNCEMENTS = (
+    (
+        "Sauna closed on Sunday morning",
+        "We clean and check the heater from 6 to 11. The steam room stays open.",
+        True,
+        "ALL",
+        -1,
+        6,
+    ),
+    (
+        "Bring a friend this month",
+        "Your guest passes are in your account. Ask the front desk if you need "
+        "help to share one.",
+        False,
+        "MEMBERS",
+        -3,
+        25,
+    ),
+    (
+        "Team meeting on Monday",
+        "We plan the next month at 15:00 in the studio. Send your topics to your "
+        "branch manager before the weekend.",
+        False,
+        "STAFF",
+        0,
+        7,
+    ),
+)
+
+
 def _add_announcements(ctx):
     now = timezone.now()
-    for title, body, branch, audience, starts, ends in (
-        (
-            "Sauna closed on Sunday morning",
-            "We clean and check the heater from 6 to 11. The steam room stays open.",
-            ctx.branches[0],
-            "ALL",
-            -1,
-            6,
-        ),
-        (
-            "Bring a friend this month",
-            "Your guest passes are in your account. Ask the front desk if you need "
-            "help to share one.",
-            None,
-            "MEMBERS",
-            -3,
-            25,
-        ),
-        (
-            "Team meeting on Monday",
-            "We plan the next month at 15:00 in the studio. Send your topics to your "
-            "branch manager before the weekend.",
-            None,
-            "STAFF",
-            0,
-            7,
-        ),
-    ):
+    for title, body, first_branch, audience, starts, ends in ANNOUNCEMENTS:
         if not Announcement.objects.filter(title=title).exists():
             Announcement.objects.create(
                 title=title,
                 body=body,
-                branch=branch,
+                branch=ctx.branches[0] if first_branch else None,
                 audience=audience,
                 starts_at=now + timedelta(days=starts),
                 ends_at=now + timedelta(days=ends),

@@ -94,6 +94,9 @@ def branch_scope(user, branch=None) -> Scope:
 # seed_demo gives its people addresses at example.com. That name is reserved for
 # examples, so no real person can have one.
 SAMPLE_DOMAIN = "@example.com"
+# The members of "manage.py test_members". The panel counts them and says so. No real
+# address ends in .test either.
+TEST_DOMAIN = "@gainzfit.test"
 _samples_left_out: ContextVar[bool] = ContextVar("samples_left_out", default=False)
 # Where the figures of this module find the email address of the person.
 EMAIL_OF = {

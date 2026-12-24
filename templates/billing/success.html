@@ -6,7 +6,7 @@
   {% include "components/check_mark.html" %}
   <h1>{% if payment.status == "REFUNDED" %}Payment refunded{% else %}Payment received{% endif %}</h1>
   <p>{{ payment.amount|inr }} for {{ description }}</p>
-  <p class="gf-muted">Paid by {{ payment.get_method_display }} on {{ payment.paid_at|date:"j M Y, g:i A" }}.{% if payment.gateway == "dummy" %} This was a test payment, no money was taken.{% endif %}{% if at_desk and payment.member %} Member: {{ payment.member.user }}, {{ payment.member.member_code }}.{% endif %}</p>
+  <p class="gf-muted">Paid by {{ payment.get_method_display }} on {{ payment.paid_at|date:"j M Y, g:i A" }}.{% if payment.is_test %} This was a test payment, no money was taken.{% endif %}{% if at_desk and payment.member %} Member: {{ payment.member.user }}, {{ payment.member.member_code }}.{% endif %}</p>
   <div class="gf-actions justify-content-center">
     {% if at_desk %}{% if payment.purpose == "PT" and payment.pt_purchase %}<a class="btn btn-primary" href="{% url 'training:session_request' payment.pt_purchase.pk %}">Book the first session</a>{% else %}<a class="btn btn-primary" href="{% url 'billing:plans' %}">Sell something else</a>{% endif %}
     {% elif payment.purpose == "CLASS_PACK" %}<a class="btn btn-primary" href="{% url 'classes:schedule' %}">Book a class</a>

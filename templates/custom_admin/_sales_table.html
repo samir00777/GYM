@@ -8,7 +8,7 @@
         <td><a class="link link-primary" href="{% url 'admin:billing_payment_change' sale.pk %}">{{ sale.paid_at|date:"j M Y, H:i" }}</a></td>
         <td>{% if sale.member %}<a class="text-default no-underline hover:text-primary" href="{% url 'admin:members_memberprofile_change' sale.member_id %}">{{ sale.member.user }}</a>{% else %}<span class="text-muted">No account</span>{% endif %}</td>
         <td><span class="block">{{ sale.item|default:sale.get_purpose_display }}</span><span class="text-xs text-muted">{{ sale.get_purpose_display }}</span></td>
-        <td>{{ sale.get_method_display }}{% if sale.gateway == "dummy" %}<span class="block text-xs text-muted">test payment</span>{% endif %}</td>
+        <td>{{ sale.get_method_display }}{% if sale.is_test %}<span class="block text-xs text-muted">test payment</span>{% endif %}</td>
         {% if full %}<td>{{ sale.branch|default:"Online" }}</td><td>{% if sale.invoice %}<a class="link link-primary" href="{% url 'billing:invoice' sale.invoice.pk %}">{{ sale.invoice.number }}</a>{% else %}<span class="text-muted">None</span>{% endif %}</td><td class="text-end tabular-nums">{{ sale.gst_amount|inr }}</td>{% endif %}
         <td class="text-end font-semibold tabular-nums">{{ sale.amount|inr }}{% if sale.refunded_amount %}<span class="block text-xs font-normal text-muted">{{ sale.refunded_amount|inr }} paid back</span>{% endif %}</td>
         <td><span class="badge {% if sale.status == 'PAID' %}badge-success{% elif sale.status == 'DISPUTED' %}badge-danger{% else %}badge-warning{% endif %}">{{ sale.get_status_display }}</span></td>

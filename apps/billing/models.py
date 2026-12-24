@@ -303,6 +303,8 @@ class Payment(TimeStampedModel):
 
     # The money is here, and what was bought still belongs to the member.
     MONEY_IN = (Status.PAID, Status.PARTLY_REFUNDED, Status.DISPUTED)
+    # The gateway of sales made by "manage.py test_members": counted, but no money.
+    TEST_MEMBER = "test-member"
 
     member = models.ForeignKey(
         "members.MemberProfile",
@@ -364,6 +366,11 @@ class Payment(TimeStampedModel):
         return (
             f"{self.get_purpose_display()} ₹{self.amount} ({self.get_status_display()})"
         )
+
+    @property
+    def is_test(self):
+        """No money was taken: the test service, or a sale of a test member."""
+        return self.gateway in ("dummy", self.TEST_MEMBER)
 
     def mark_paid(self, gateway_payment_id=""):
         """Mark as paid once. Returns False if it was already paid."""
