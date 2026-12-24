@@ -2,14 +2,13 @@ import base64
 from functools import partial
 
 from django.conf import settings
-from django.contrib import messages
+from django.contrib import admin, messages
 from django.contrib.auth import logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import (
     LoginView,
     LogoutView,
     PasswordResetView,
-    redirect_to_login,
 )
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -316,13 +315,19 @@ class GainzLogoutView(LogoutView):
     http_method_names = ["post", "options"]
 
 
-class AdminLoginView(View):
-    """/admin/ uses the login page of the site, with the same limits."""
+class AdminLoginView(GainzLoginView):
+    """The sign-in page of the admin panel: same form, limits and second step."""
 
-    def get(self, request):
-        if request.user.is_authenticated:
-            raise PermissionDenied("Only administrators can open the data admin.")
-        return redirect_to_login(request.GET.get("next") or reverse("admin:index"))
+    template_name = "custom_admin/login.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        # A person who is logged in but may not enter would be sent in circles.
+        if request.user.is_authenticated and not admin.site.has_permission(request):
+            raise PermissionDenied("Only administrators can open the admin panel.")
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_redirect_url(self):
+        return super().get_redirect_url() or reverse("admin:index")
 
 
 class GainzPasswordResetView(RateLimitMixin, PasswordResetView):

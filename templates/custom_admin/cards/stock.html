@@ -1,0 +1,9 @@
+{% load gainz_tags %}
+<section id="card-stock" class="card md:col-span-2 xl:col-span-3">
+  <div class="card-body">
+    <div class="flex items-start justify-between"><div><h2 class="card-title mb-1.5">Low stock</h2><p class="card-subtitle mb-0">Products with {{ card.limit }} pieces or fewer</p></div>{% include "custom_admin/_card_menu.html" %}</div>
+    {% if card.rows %}
+    <ul class="mt-4 mb-0 grid list-none gap-x-8 ps-0 sm:grid-cols-2 xl:grid-cols-3">{% for product in card.rows %}<li class="flex items-center justify-between gap-3 border-b border-subtle py-2.5"><a class="text-default no-underline hover:text-primary" href="{% url 'admin:store_product_change' product.pk %}">{{ product }}</a><span class="badge {% if product.stock %}badge-warning{% else %}badge-danger{% endif %}">{% if product.stock %}{{ product.stock }} left{% else %}Sold out{% endif %}</span></li>{% endfor %}</ul>
+    {% else %}<p class="mt-4 mb-0 text-muted">Every product has enough stock.</p>{% endif %}
+  </div>
+</section>

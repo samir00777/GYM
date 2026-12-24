@@ -1,0 +1,11 @@
+{% extends "custom_admin/page.html" %}
+{% load panel %}
+{% block page %}
+<div class="mb-6"><h1>{% if search_text %}Found for “{{ search_text }}”{% else %}Search{% endif %}</h1></div>
+{% if not search_text %}<p class="text-muted">Type a name, email, phone number, invoice number, product or page in the box at the top.</p>
+{% elif not found and not pages %}<section class="card"><div class="card-body">{% include "custom_admin/_empty.html" with icon="search" text="Nothing found. Try a shorter word or a part of the email address." %}</div></section>{% endif %}
+<div class="grid items-start gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+  {% if pages %}<section class="card"><div class="card-body p-6"><h2 class="mb-3 text-lg font-semibold">Pages</h2><ul class="mb-0 list-none ps-0">{% for item in pages %}<li class="border-t border-subtle py-2 first:border-0"><a href="{{ item.url }}">{{ item.name }}</a></li>{% endfor %}</ul></div></section>{% endif %}
+  {% for table in found %}<section class="card"><div class="card-body p-6"><h2 class="mb-3 text-lg font-semibold">{{ table.name|capfirst }}</h2><ul class="mb-0 list-none ps-0">{% for name, url in table.hits %}<li class="border-t border-subtle py-2 wrap-anywhere first:border-0"><a href="{{ url }}">{{ name }}</a></li>{% endfor %}</ul>{% if table.has_more %}<p class="mt-3 mb-0"><a class="link link-primary font-medium" href="{{ table.url }}?q={{ search_text|urlencode }}">Show all</a></p>{% endif %}</div></section>{% endfor %}
+</div>
+{% endblock %}

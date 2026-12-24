@@ -1,0 +1,25 @@
+{% load panel %}
+<section id="card-tasks" class="card md:col-span-2 xl:col-span-1">
+  <div class="card-body flex flex-col">
+    <div class="flex items-start justify-between"><div><h2 class="card-title mb-1.5">Tasks</h2><p class="card-subtitle mb-0">{{ card.open }} of {{ card.tasks|length }} remaining</p></div>{% include "custom_admin/_card_menu.html" %}</div>
+    {% if card.waiting %}
+    <ul class="mt-5 mb-0 list-none ps-0">
+      {% for item in card.waiting %}<li class="mb-2 flex items-start gap-2 rounded-lg {% if item.is_late %}bg-danger-lighter{% else %}bg-info-lighter{% endif %} px-3 py-2">{% if item.is_late %}{% picon "warning" 18 "mt-0.5 text-danger" %}{% else %}{% picon "info" 18 "mt-0.5 text-info-dark" %}{% endif %}<span class="grow">{{ item.text }}<br><a class="link link-primary font-medium" href="{{ item.url }}">{{ item.action }}</a></span></li>{% endfor %}
+    </ul>
+    {% endif %}
+    <ul class="mt-4 mb-6 flex list-none flex-col gap-1 ps-0">
+      {% for task in card.tasks %}
+      <li class="group flex items-center gap-3 py-1">
+        <input class="form-check-input form-check-info size-4.5 shrink-0 cursor-pointer" type="checkbox" id="task-{{ task.pk }}"{% if task.is_done %} checked{% endif %} hx-post="{% url 'admin:task_change' task.pk %}" hx-target="#card-tasks" hx-swap="outerHTML">
+        <label for="task-{{ task.pk }}" class="grow cursor-pointer wrap-anywhere {% if task.is_done %}text-muted line-through{% else %}text-default{% endif %}">{{ task.title }}</label>
+        <button type="button" class="text-muted hover:text-danger" hx-post="{% url 'admin:task_change' task.pk %}" hx-vals='{"action": "delete"}' hx-target="#card-tasks" hx-swap="outerHTML" aria-label="Delete the task {{ task.title }}">{% picon "delete" 18 %}</button>
+      </li>
+      {% empty %}<li class="py-2 text-muted">No tasks yet. Write the first one below.</li>{% endfor %}
+    </ul>
+    {% if error %}<p class="mb-2 text-danger" role="alert">{{ error }}</p>{% endif %}
+    <form class="relative mt-auto" method="post" action="{% url 'admin:task_add' %}" hx-post="{% url 'admin:task_add' %}" hx-target="#card-tasks" hx-swap="outerHTML">{% csrf_token %}
+      <input type="text" name="title" maxlength="120" class="form-control form-control-bordered rounded-lg pe-20" placeholder="Add a task" aria-label="New task" required>
+      <button type="submit" class="btn btn-primary absolute end-0 top-0 min-w-15! rounded-lg px-4">Add</button>
+    </form>
+  </div>
+</section>

@@ -1,0 +1,5 @@
+{% load gainz_tags %}
+{% comment %}Rows with label, amount, count and percent. title is the head of the card.{% endcomment %}
+<section class="card"><div class="card-body"><h2 class="card-title mb-5">{{ title }}</h2>
+  {% for row in rows %}<div class="mb-4 last:mb-0"><div class="mb-1.5 flex justify-between gap-3"><span>{{ row.label }} <span class="text-muted">× {{ row.count }}</span></span><span class="tabular-nums">{{ row.amount|inr }} <span class="text-muted">{{ row.percent }}%</span></span></div><div class="progress h-1.5" aria-hidden="true"><div class="progress-bar bg-primary" style="width: {{ row.percent }}%"></div></div></div>{% endfor %}
+</div></section>

@@ -163,9 +163,9 @@ class AccountsViewTests(TestCase):
         self.assertEqual([letter.to for letter in mail.outbox], [[user.email]])
         self.assertIn("20 times", mail.outbox[0].body)
 
-    def test_data_admin_has_no_second_login_page(self):
+    def test_admin_panel_has_its_own_login_page_with_the_same_rules(self):
         answer = self.client.get("/admin/", follow=True)
-        self.assertEqual(answer.redirect_chain[-1][0], f"{LOGIN}?next=/admin/")
+        self.assertEqual(answer.redirect_chain[-1][0], "/admin/login/?next=/admin/")
         admin = make_user("ADMIN", is_staff=True, is_superuser=True)
         self.client.post(
             answer.redirect_chain[-1][0],

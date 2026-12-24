@@ -1,0 +1,12 @@
+{% extends "custom_admin/page.html" %}
+{% load static %}
+{% block page %}
+{% include "custom_admin/_head.html" with text="Of the members who were active when a month began, how many still were when it ended." export="retention" %}
+{% include "custom_admin/_samples.html" %}
+{% include "custom_admin/_choice.html" %}
+{% if has_data %}
+<section class="card mb-3.5"><div class="card-body"><h2 class="card-title mb-5">Members kept, percent</h2><div class="h-72"><canvas data-chart="data-kept" role="img" aria-label="Percent of members kept per month, bar chart. The numbers are in the table below."></canvas></div>{{ chart|json_script:"data-kept" }}</div></section>
+<section class="card"><div class="card-body p-0 pt-6"><h2 class="card-title mb-4 px-6">Per month</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Retention per month"><table class="plain-table"><thead><tr><th scope="col">Month</th><th scope="col" class="num">At the start</th><th scope="col" class="num">Still active</th><th scope="col" class="num">Left</th><th scope="col" class="num">Joined</th><th scope="col" class="num">Kept</th></tr></thead><tbody>{% for row in rows %}<tr><td>{{ row.label }}{% if row.is_current %} <span class="text-muted">so far</span>{% endif %}</td><td class="num">{{ row.at_start }}</td><td class="num">{{ row.kept }}</td><td class="num">{{ row.left }}</td><td class="num">{{ row.joined }}</td><td class="num">{% if row.percent is None %}<span class="text-muted">No members yet</span>{% else %}{{ row.percent }}%{% endif %}</td></tr>{% endfor %}</tbody></table></div><p class="mb-0 p-6 text-xs text-muted">Frozen memberships count as active. A cancelled membership ends on the day it was cancelled.</p></div></section>
+{% else %}<section class="card"><div class="card-body">{% include "custom_admin/_empty.html" with icon="group" text="No member was active at the start of a month yet, so there is nothing to compare." %}</div></section>{% endif %}
+{% endblock %}
+{% block extrabody %}<script src="{% static 'vendor/chart.umd.min.js' %}"></script><script src="{% static 'custom_admin/charts.js' %}"></script>{% endblock %}

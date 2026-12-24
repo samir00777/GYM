@@ -1,0 +1,23 @@
+{% load gainz_tags %}
+<section id="card-trainers" class="card md:col-span-2">
+  <div class="card-body px-4 pb-4">
+    <div class="flex items-start justify-between px-4"><div><h2 class="card-title mb-1.5">Top trainers</h2><p class="card-subtitle mb-0">Last 30 days</p></div>{% include "custom_admin/_card_menu.html" %}</div>
+    {% if card.rows %}
+    <div class="mt-4.5 overflow-x-auto" tabindex="0" role="region" aria-label="Top trainers">
+      <table class="table table-striped-odd mb-0 whitespace-nowrap">
+        <thead><tr><th scope="col" class="w-12">No</th><th scope="col">Trainer</th><th scope="col">PT sessions</th><th scope="col">Classes</th><th scope="col">Commission</th><th scope="col" class="text-end">Kept</th></tr></thead>
+        <tbody>
+          {% for row in card.rows %}
+          <tr>
+            <td>{{ forloop.counter }}.</td>
+            <td><div class="flex items-center gap-4">{% include "custom_admin/_face.html" with person=row.trainer.user size="size-10" %}<div class="leading-tight"><a href="{% url 'admin:trainers_trainerprofile_change' row.trainer.pk %}" class="block text-default no-underline hover:text-primary">{{ row.trainer }}</a><span class="text-muted">{{ row.pt_value|inr }}</span></div></div></td>
+            <td>{{ row.sessions }}</td><td>{{ row.classes }}</td><td>{{ row.total|inr }}</td>
+            <td class="text-end">{% if row.rate is None %}<span class="text-muted">No sessions</span>{% else %}<span class="inline-flex items-center gap-2" title="Sessions that took place, of all that took place or were cancelled"><svg width="18" height="18" viewBox="0 0 18 18" class="-rotate-90 {% if row.rate >= 90 %}text-primary{% else %}text-info{% endif %}" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="1.75" pathLength="100" stroke-dasharray="{{ row.rate }} 100"/></svg>{{ row.rate }}%</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}{% include "custom_admin/_empty.html" with icon="sports" text="No finished sessions or classes in the last 30 days." %}{% endif %}
+  </div>
+</section>

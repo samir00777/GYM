@@ -1,0 +1,816 @@
+/* Lists, forms and messages that Django's admin writes itself, in the look of Rhombus.
+ * Unlayered on purpose: these rules must win against the small files Django adds. */
+
+/* Django's own parts (date picker, two-box chooser, search box) read these names. */
+:root {
+  --primary: var(--color-primary);
+  --secondary: var(--color-primary);
+  --accent: var(--color-primary);
+  --primary-fg: #ffffff;
+  --body-fg: var(--text-color-default);
+  --body-bg: var(--background-color-default);
+  --body-quiet-color: var(--text-color-muted);
+  --body-medium-color: var(--text-color-muted);
+  --body-loud-color: var(--text-color-emphasis);
+  --header-color: #ffffff;
+  --header-bg: var(--color-primary);
+  --header-link-color: #ffffff;
+  --breadcrumbs-fg: #ffffff;
+  --breadcrumbs-bg: var(--color-primary);
+  --link-fg: var(--color-primary);
+  --link-hover-color: var(--color-primary-dark);
+  --link-selected-fg: var(--color-primary);
+  --hairline-color: var(--border-color-subtle);
+  --border-color: var(--border-color-default);
+  --error-fg: var(--color-danger);
+  --darkened-bg: var(--background-color-subtle);
+  --selected-bg: var(--color-primary-lighter);
+  --selected-row: var(--color-primary-lighter);
+  --button-fg: #ffffff;
+  --button-bg: var(--color-primary);
+  --button-hover-bg: var(--color-primary-dark);
+  --default-button-bg: var(--color-primary);
+  --default-button-hover-bg: var(--color-primary-dark);
+  --close-button-bg: #666666;
+  --close-button-hover-bg: #202020;
+  --delete-button-bg: var(--color-danger);
+  --delete-button-hover-bg: var(--color-danger-dark);
+  --object-tools-fg: #ffffff;
+  --object-tools-bg: var(--color-primary);
+  --object-tools-hover-bg: var(--color-primary-dark);
+}
+
+.empty-form,
+.hiddenfields,
+:is(.form-row, .flex-container, .help, .actions span, #content td, #content th).hidden {
+  display: none;
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.clear {
+  clear: both;
+}
+.quiet,
+.mini,
+.small {
+  color: var(--text-color-muted);
+  font-size: 0.75rem;
+}
+:where(.flex-container) {
+  display: flex;
+}
+#content a:not([class]),
+.breadcrumbs a {
+  color: var(--color-primary);
+}
+#content :is(th, .toplinks, .object-tools, .paginator, .list-tools, #changelist-filter, #result_list) a,
+#content :is(h2, li, td) > a:not(.link) {
+  text-decoration: none;
+}
+#content a:not([class]):hover,
+#content #result_list tbody a:hover,
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+/* Head of a page */
+.breadcrumbs {
+  margin-bottom: 0.5rem;
+  color: var(--text-color-muted);
+  font-size: 0.8125rem;
+}
+#content h1:not([class]) {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#content > h2 {
+  margin: 0.375rem 0 0;
+  color: var(--text-color-muted);
+  font-size: 1rem;
+  font-weight: 500;
+}
+#content-main {
+  margin-top: 1.5rem;
+}
+.object-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.object-tools a,
+#content input[type='submit'],
+#content .button,
+.submit-row a.closelink,
+.submit-row a.deletelink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--border-color-default);
+  border-radius: 8px;
+  background: var(--background-color-default);
+  color: var(--text-color-default);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.object-tools a:hover,
+#content input[type='submit']:hover,
+#content .button:hover,
+.submit-row a.closelink:hover {
+  background: var(--background-color-muted);
+  text-decoration: none;
+}
+.object-tools a.addlink,
+#content input[type='submit'].default,
+.delete-confirmation #content input[type='submit'],
+#content form > div > input[type='submit']:only-of-type {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #ffffff;
+}
+.object-tools a.addlink:hover,
+#content input[type='submit'].default:hover {
+  background: var(--color-primary-dark);
+}
+.object-tools a.addlink::before {
+  content: '+';
+  margin-right: 0.5rem;
+  font-size: 1.125rem;
+}
+
+/* Messages */
+.messagelist {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.messagelist li {
+  padding: 0.875rem 1.125rem;
+  border-inline-start: 4px solid var(--color-info-dark);
+  border-radius: 8px;
+  background: var(--color-info-lighter);
+}
+.messagelist li.success {
+  border-color: #2f7d4f;
+  background: #e8f5ec;
+}
+.messagelist li.warning {
+  border-color: #a97b12;
+  background: var(--color-warning-lighter);
+}
+.messagelist li.error,
+.errornote {
+  border-color: var(--color-danger);
+  background: var(--color-danger-lighter);
+}
+.errornote {
+  margin: 0 0 1rem;
+  padding: 0.875rem 1.125rem;
+  border-inline-start: 4px solid var(--color-danger);
+  border-radius: 8px;
+}
+ul.errorlist {
+  margin: 0 0 0.375rem;
+  padding: 0;
+  color: var(--color-danger);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  list-style: none;
+}
+
+/* Fields */
+#content :is(input[type='text'], input[type='email'], input[type='url'], input[type='number'], input[type='password'], input[type='search'], input[type='tel'], input[type='date'], input:not([type]), textarea, select) {
+  max-width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-color-highlight);
+  border-radius: 8px;
+  background-color: var(--background-color-default);
+  color: var(--text-color-default);
+  font-size: 0.875rem;
+}
+#content select:not([multiple]) {
+  padding-right: 2.25rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23666'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1.25rem;
+}
+#content :is(input, textarea, select):focus-visible {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 0;
+}
+#content :is(input[type='checkbox'], input[type='radio']) {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+#content :is(.errors input, .errors textarea, .errors select) {
+  border-color: var(--color-danger);
+}
+
+/* Lists */
+#changelist-form,
+#changelist .toplinks,
+#toolbar {
+  background: var(--background-color-default);
+}
+#changelist .changelist-form-container {
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--background-color-default);
+  box-shadow: var(--shadow-card);
+}
+.list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem 0.75rem;
+}
+#toolbar {
+  flex: 1 1 20rem;
+}
+#changelist-search > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+#changelist-search label img {
+  width: 1.125rem;
+  height: 1.125rem;
+  opacity: 0.6;
+}
+#toolbar #searchbar {
+  width: 10rem;
+  flex: 1 1 10rem;
+  max-width: 22rem;
+}
+.toplinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0 1.5rem 0.75rem;
+  font-size: 0.8125rem;
+}
+#changelist .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem 1.5rem;
+  border-top: 1px solid var(--border-color-subtle);
+  color: var(--text-color-muted);
+}
+#changelist .actions label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+#changelist .actions select {
+  max-width: 18rem;
+}
+.results,
+.table-scroll {
+  overflow-x: auto;
+}
+#content table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+#content :is(#result_list, #change-history table, .plain-table) :is(th, td) {
+  padding: 0.75rem 1rem;
+  text-align: start;
+  vertical-align: middle;
+}
+#content :is(#result_list, #change-history table, .plain-table) :is(th, td):first-child {
+  padding-inline-start: 1.5rem;
+}
+#content :is(#result_list, #change-history table, .plain-table) :is(th, td):last-child {
+  padding-inline-end: 1.5rem;
+}
+#content :is(#result_list, #change-history table, .plain-table) thead th {
+  border-bottom: 1px solid var(--border-color-default);
+  color: var(--text-color-muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+#content :is(#result_list, #change-history table, .plain-table) tbody th {
+  font-weight: 500;
+}
+#content :is(#result_list, #change-history table, .plain-table) tbody tr:nth-child(odd) {
+  background: var(--background-color-subtle);
+}
+#content #result_list tbody tr:hover {
+  background: var(--background-color-muted);
+}
+#content #result_list tbody tr:is(.selected, :has(.action-select:checked)) {
+  background: var(--color-primary-lighter);
+}
+#content :is(#result_list, .plain-table) :is(th, td).num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+#result_list td {
+  max-width: 24rem;
+  overflow-wrap: break-word;
+}
+#result_list :is(td, th).nowrap {
+  white-space: nowrap;
+}
+#result_list thead th a {
+  color: inherit;
+}
+#result_list thead th.sorted .text a {
+  color: var(--text-color-default);
+  font-weight: 600;
+}
+#result_list thead th .text {
+  display: inline-block;
+}
+#result_list .sortoptions {
+  float: inline-end;
+  display: flex;
+  gap: 0.25rem;
+  margin-inline-start: 0.5rem;
+}
+#result_list .sortoptions a::before {
+  content: '×';
+}
+#result_list .sortoptions a.toggle.ascending::before {
+  content: '▲';
+  font-size: 0.625rem;
+}
+#result_list .sortoptions a.toggle.descending::before {
+  content: '▼';
+  font-size: 0.625rem;
+}
+#result_list :is(td, th) input:not([type='checkbox']) {
+  width: 7rem;
+}
+.paginator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 1rem 1.5rem;
+  color: var(--text-color-muted);
+  font-size: 0.8125rem;
+}
+.paginator :is(a, .this-page) {
+  min-width: 2rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: 6px;
+  text-align: center;
+}
+.paginator a:hover {
+  background: var(--background-color-muted);
+}
+.paginator .this-page {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+.paginator input[type='submit'] {
+  margin-inline-start: auto;
+}
+
+/* Filters open from the side */
+#changelist-filter h2 {
+  display: none;
+}
+#changelist-filter h3 {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+#changelist-filter-extra-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.75rem;
+}
+#changelist-filter details {
+  border-top: 1px solid var(--border-color-subtle);
+}
+#changelist-filter summary {
+  padding: 0.75rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+#changelist-filter ul {
+  max-height: 16rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+#changelist-filter li a {
+  display: block;
+  padding: 0.4375rem 0.75rem;
+  border-radius: 8px;
+  color: var(--text-color-default);
+  overflow-wrap: anywhere;
+}
+#changelist-filter li a:hover {
+  background: var(--background-color-muted);
+}
+#changelist-filter li.selected a {
+  background: var(--color-primary-lighter);
+  color: var(--color-primary-darker);
+  font-weight: 500;
+}
+
+/* Forms */
+fieldset {
+  min-width: 0;
+}
+#content fieldset.module,
+#content .module:not(fieldset):not(#changelist),
+.inline-group > .tabular,
+.delete-confirmation #content-main {
+  margin: 0 0 1rem;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--background-color-default);
+  box-shadow: var(--shadow-card);
+}
+#content .inline-group fieldset.module {
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+}
+.fieldset-heading,
+.inline-heading {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+summary > :is(.fieldset-heading, .inline-heading) {
+  display: inline;
+}
+fieldset .description {
+  margin-bottom: 1rem;
+  color: var(--text-color-muted);
+}
+.form-row {
+  padding: 0.75rem 0;
+}
+fieldset > .form-row + .form-row,
+details > .form-row + .form-row {
+  border-top: 1px solid var(--border-color-subtle);
+}
+.form-row .flex-container {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.375rem 1rem;
+}
+.form-multiline > div {
+  flex: 1 1 16rem;
+}
+.aligned label {
+  flex: 0 0 12rem;
+  padding-top: 0.5625rem;
+  color: var(--text-color-default);
+}
+.aligned label.required {
+  font-weight: 600;
+}
+.aligned label.required::after {
+  content: ' *';
+  color: var(--color-danger);
+}
+.aligned .checkbox-row {
+  align-items: center;
+}
+.aligned .checkbox-row label,
+.aligned :is(ul, .radiolist, .related-widget-wrapper, .selector, .datetime, .file-upload, .clearable-file-input) label {
+  flex: 0 1 auto;
+  padding-top: 0;
+}
+.aligned .checkbox-row label::after {
+  content: '';
+}
+.aligned .readonly {
+  flex: 1 1 16rem;
+  padding: 0.5625rem 0;
+  overflow-wrap: anywhere;
+}
+.aligned label + div:not([class]) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.aligned .help {
+  margin: 0.375rem 0 0 13rem;
+  color: var(--text-color-muted);
+  font-size: 0.8125rem;
+}
+.aligned .checkbox-row + .help {
+  margin-inline-start: 2.125rem;
+}
+.aligned .help :is(ul, p) {
+  margin: 0;
+  padding-inline-start: 1rem;
+}
+.vTextField,
+.vURLField,
+.vUUIDField,
+.vSelectMultipleField {
+  width: 28rem;
+}
+#content .vLargeTextField {
+  width: min(48rem, 100%);
+  flex: 0 1 48rem;
+  height: 7rem;
+  min-height: 5rem;
+}
+.vDateField {
+  width: 9rem;
+}
+.vTimeField {
+  width: 7rem;
+}
+#content .datetime {
+  margin: 0;
+  color: inherit;
+  font-weight: 400;
+  line-height: 2.75rem;
+}
+#content .datetime input {
+  line-height: 1.5;
+}
+.datetimeshortcuts,
+.timezonewarning {
+  font-size: 0.8125rem;
+}
+.timezonewarning {
+  color: var(--text-color-muted);
+}
+.related-widget-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.related-widget-wrapper-link {
+  opacity: 0.35;
+}
+.related-widget-wrapper-link:link {
+  opacity: 0.8;
+}
+.related-widget-wrapper-link img {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+#content :is(.file-upload, .clearable-file-input) {
+  margin: 0;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+#content .file-upload img {
+  max-width: 12rem;
+  max-height: 9rem;
+  margin-bottom: 0.5rem;
+  border-radius: 8px;
+}
+#content input[type='file']::file-selector-button {
+  margin-inline-end: 0.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--border-color-highlight);
+  border-radius: 8px;
+  background: var(--background-color-default);
+  cursor: pointer;
+}
+.selector {
+  max-width: 52rem;
+}
+#content :is(.selector-available-title, .selector-chosen-title) {
+  border-color: var(--border-color-highlight);
+  border-radius: 8px 8px 0 0;
+  background: var(--background-color-muted);
+  color: var(--text-color-muted);
+}
+#content :is(.selector-available-title, .selector-chosen-title) label {
+  color: var(--text-color-default);
+  font-weight: 600;
+}
+#content .selector select {
+  min-height: 14rem;
+  border-radius: 0;
+}
+.submit-row {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  background: var(--background-color-default);
+  box-shadow: 0 -2px 12px rgb(0 0 0 / 0.08);
+}
+.submit-row a.deletelink {
+  margin-inline-start: auto;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+.submit-row a.deletelink:hover {
+  background: var(--color-danger);
+  color: #ffffff;
+}
+
+.flex-container > .url {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Calendar and clock that open next to a date */
+.calendarbox,
+.clockbox {
+  overflow: hidden;
+  border: 1px solid var(--border-color-default);
+  border-radius: 8px;
+  background: var(--background-color-default);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+}
+.calendar caption {
+  caption-side: top;
+}
+.calendar caption,
+.calendarbox h2,
+.clockbox h2 {
+  border: 0;
+  background: var(--background-color-default);
+  color: var(--text-color-default);
+  font-weight: 600;
+}
+.calendar td.selected a {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+.calendar-cancel {
+  background: var(--background-color-muted);
+}
+.calendar-cancel a {
+  color: var(--text-color-default);
+}
+
+/* Rows of related records */
+.inline-group {
+  margin: 0 0 1rem;
+}
+/* relative: hidden helpers inside the rows must scroll with them */
+.inline-group .tabular {
+  position: relative;
+  overflow-x: auto;
+}
+.inline-group table :is(th, td) {
+  padding: 0.5rem;
+  text-align: start;
+  vertical-align: top;
+}
+.inline-group thead th {
+  border-bottom: 1px solid var(--border-color-default);
+  color: var(--text-color-muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.inline-group :is(th, td).original {
+  width: 0;
+  padding: 0;
+}
+.inline-group td.original p {
+  display: none;
+}
+.inline-group table :is(.vTextField, .vURLField) {
+  width: 14rem;
+}
+.inline-group table .vLargeTextField {
+  width: 18rem;
+  min-height: 5rem;
+}
+.inline-group .add-row a::before {
+  content: '+ ';
+}
+.inline-group .add-row :is(td, a) {
+  font-weight: 500;
+}
+
+/* Delete and history */
+#deleted-objects,
+#deleted-objects ul {
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+.delete-confirmation #content h2 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.delete-confirmation #content form > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+.delete-confirmation #content input[type='submit'] {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+}
+.delete-confirmation #content input[type='submit']:hover {
+  background: var(--color-danger-dark);
+}
+
+/* Search box for people and records (select2) */
+.select2-container--admin-autocomplete .select2-selection--single,
+.select2-container--admin-autocomplete .select2-selection--multiple {
+  min-height: 2.5rem;
+  border: 1px solid var(--border-color-highlight);
+  border-radius: 8px;
+}
+.select2-container--admin-autocomplete .select2-selection--single .select2-selection__rendered {
+  padding-inline: 0.75rem 2rem;
+  line-height: 2.375rem;
+}
+.select2-container--admin-autocomplete .select2-selection--single .select2-selection__arrow {
+  height: 2.375rem;
+}
+.select2-container {
+  min-width: min(20rem, 100%);
+  max-width: 100%;
+}
+
+/* Small window that opens to pick or add a record */
+body.popup main {
+  padding: 1.25rem;
+}
+
+@media (max-width: 48rem) {
+  #changelist-search label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #content fieldset.module,
+  .inline-group > .tabular {
+    padding: 1.25rem 1rem;
+  }
+  .aligned label {
+    flex-basis: 100%;
+    padding-top: 0;
+  }
+  .aligned .help {
+    margin-inline-start: 0;
+  }
+  .selector {
+    flex-direction: column;
+  }
+  .submit-row {
+    position: static;
+  }
+  #content :is(.vTextField, .vURLField, .vUUIDField, .vSelectMultipleField, .select2-container) {
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 48rem) {
+  .selector ul.selector-chooser {
+    position: static;
+    align-self: center;
+    margin: 0.75rem 0;
+    transform: none;
+  }
+}

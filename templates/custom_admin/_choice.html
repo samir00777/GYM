@@ -1,0 +1,6 @@
+{% comment %}Month and branch as two lists.{% endcomment %}
+<form method="get" class="card mb-3.5"><div class="card-body flex flex-wrap items-end gap-4 p-5">
+  {% if months %}<div><label class="mb-1.5 block font-medium" for="month">Month</label><select id="month" name="month">{% for option in months %}<option value="{{ option|date:'Y-m' }}"{% if option == month %} selected{% endif %}>{{ option|date:"F Y" }}</option>{% endfor %}</select></div>{% endif %}
+  {% if branches %}<div><label class="mb-1.5 block font-medium" for="branch">Branch</label><select id="branch" name="branch"><option value="">All branches</option>{% for branch in branches %}<option value="{{ branch.pk }}"{% if branch == chosen_branch %} selected{% endif %}>{{ branch }}</option>{% endfor %}</select></div>{% endif %}
+  <button class="btn btn-primary">Show</button>
+</div></form>

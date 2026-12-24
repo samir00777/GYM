@@ -18,3 +18,7 @@ htmlcov/
 # Photos of member and staff pages from before the upgrade (they show accounts)
 docs/before/private/
 docs/phase-1/private/
+
+# Tools that build the design of the admin panel
+node_modules/
+package-lock.json

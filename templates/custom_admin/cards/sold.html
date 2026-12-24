@@ -1,0 +1,13 @@
+{% load gainz_tags %}
+<section id="card-sold" class="card">
+  <div class="card-body flex flex-col">
+    <div class="flex items-start justify-between"><div><h2 class="card-title mb-1.5">What was sold</h2><p class="card-subtitle mb-0">Last 30 days</p></div>{% include "custom_admin/_card_menu.html" %}</div>
+    {% if card.rows %}
+    <div class="mx-auto mt-4 mb-5 size-52"><canvas data-chart="data-sold" role="img" aria-label="Share of each kind of sale. The numbers are below."></canvas></div>
+    {{ card.chart|json_script:"data-sold" }}
+    <ul class="mt-auto mb-0 list-none ps-0">
+      {% for row in card.rows %}<li class="flex items-center gap-2 py-1"><span class="size-2.5 shrink-0 rounded-full" style="background: var(--series-{{ row.colour }})"></span><span class="grow">{{ row.label }} <span class="text-muted">× {{ row.count }}</span></span><span class="tabular-nums">{{ row.amount|inr }}</span><span class="w-10 text-end text-muted tabular-nums">{{ row.percent }}%</span></li>{% endfor %}
+    </ul>
+    {% else %}{% include "custom_admin/_empty.html" with icon="shopping_bag" text="No sales in the last 30 days. The first sale appears here at once." %}{% endif %}
+  </div>
+</section>

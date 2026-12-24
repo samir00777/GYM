@@ -1,0 +1,6 @@
+{% load gainz_tags %}{% if page_obj.paginator.num_pages > 1 %}
+<nav class="paginator" aria-label="Pages">
+  {% if page_obj.has_previous %}<a href="{% query_string page=page_obj.previous_page_number %}#sales">‹ Newer</a>{% endif %}
+  <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="{% query_string page=page_obj.next_page_number %}#sales">Older ›</a>{% endif %}
+</nav>{% endif %}

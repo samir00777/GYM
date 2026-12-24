@@ -1,0 +1,23 @@
+{% load gainz_tags panel %}
+<section id="card-numbers" class="md:col-span-2 xl:col-span-3" aria-label="Key numbers">
+  <div class="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+    {% for stat in card.stats %}
+    {% url stat.view as stat_url %}
+    <a href="{{ stat_url }}" class="card text-default no-underline transition-shadow hover:shadow-md">
+      <div class="card-body">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="mb-1.5 text-2xl leading-tight font-bold text-default" data-stat>{% if stat.is_money %}{{ stat.value|floatformat:0|inr }}{% else %}{{ stat.value }}{% endif %}</p>
+            <p class="mb-0 text-muted">{{ stat.label }}</p>
+          </div>
+          {% if stat.colour == "primary" %}{% picon stat.icon 26 "text-primary" %}{% elif stat.colour == "secondary" %}{% picon stat.icon 26 "text-secondary" %}{% elif stat.colour == "info" %}{% picon stat.icon 26 "text-info" %}{% else %}{% picon stat.icon 26 "text-warning" %}{% endif %}
+        </div>
+        <div class="mt-5 flex items-center gap-4">
+          <div class="progress grow" aria-hidden="true"><div class="progress-bar bg-{{ stat.colour }}" style="width: {% if stat.percent > 100 %}100{% elif stat.percent < 0 %}0{% else %}{{ stat.percent }}{% endif %}%"></div></div>
+          <span class="text-xs whitespace-nowrap text-muted">{{ stat.percent }}% {{ stat.meaning }}</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>

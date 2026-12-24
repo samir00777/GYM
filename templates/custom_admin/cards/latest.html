@@ -1,0 +1,8 @@
+{% load gainz_tags %}
+<section id="card-latest" class="card md:col-span-2">
+  <div class="card-body px-4 pb-4">
+    <div class="flex items-start justify-between px-4"><div><h2 class="card-title mb-1.5">Latest sales</h2><p class="card-subtitle mb-0">The newest payments</p></div>{% include "custom_admin/_card_menu.html" %}</div>
+    {% if card.rows %}<div class="mt-4.5">{% include "custom_admin/_sales_table.html" with rows=card.rows %}</div>
+    {% else %}{% include "custom_admin/_empty.html" with icon="receipt_long" text="No sales yet." %}{% endif %}
+  </div>
+</section>

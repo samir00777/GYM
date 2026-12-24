@@ -1,0 +1,40 @@
+{% extends "custom_admin/page.html" %}
+{% load gainz_tags static %}
+{% block page %}
+{% include "custom_admin/_head.html" with text="Every payment that arrived: memberships, coaching, classes, shop and gift cards." export="sales" %}
+{% include "custom_admin/_samples.html" %}
+{% include "custom_admin/_filter.html" %}
+{% if summary %}
+<div class="mb-3.5 grid grid-cols-2 gap-3.5 md:grid-cols-3 xl:grid-cols-6">
+  {% include "custom_admin/_figures.html" with value=summary.amount|inr label="Paid" %}
+  {% include "custom_admin/_figures.html" with value=summary.refunds|inr label="Paid back" %}
+  {% include "custom_admin/_figures.html" with value=summary.net|inr label="After refunds" %}
+  {% include "custom_admin/_figures.html" with value=summary.gst|inr label="GST in the sales" %}
+  {% include "custom_admin/_figures.html" with value=summary.count label="Number of sales" %}
+  {% include "custom_admin/_figures.html" with value=summary.average|floatformat:0|inr label="Average sale" %}
+</div>
+{% if summary.count or summary.refunds %}
+<section class="card mb-3.5"><div class="card-body"><h2 class="card-title mb-5">Money after refunds</h2>
+  <div class="h-72"><canvas data-chart="data-sales" role="img" aria-label="Money after refunds per period, bar chart. The numbers are in the table below."></canvas></div>{{ chart|json_script:"data-sales" }}
+  <details class="mt-5"><summary class="cursor-pointer font-medium text-primary">Show the numbers</summary>
+    <div class="table-scroll mt-3" tabindex="0" role="region" aria-label="Money per period"><table class="plain-table"><thead><tr><th scope="col">Period</th><th scope="col" class="num">Sales</th><th scope="col" class="num">Paid</th><th scope="col" class="num">Paid back</th><th scope="col" class="num">After refunds</th><th scope="col" class="num">GST</th></tr></thead><tbody>{% for row in rows %}<tr><td>{{ row.label }}</td><td class="num">{{ row.count }}</td><td class="num">{{ row.amount|inr }}</td><td class="num">{{ row.refunds|inr }}</td><td class="num">{{ row.net|inr }}</td><td class="num">{{ row.gst|inr }}</td></tr>{% endfor %}</tbody></table></div>
+  </details>
+</div></section>
+{% endif %}
+{% if summary.count %}
+<div class="mb-3.5 grid gap-3.5 lg:grid-cols-3">
+  {% include "custom_admin/_bars.html" with title="By kind" rows=kinds %}
+  {% include "custom_admin/_bars.html" with title="By way to pay" rows=methods %}
+  {% include "custom_admin/_bars.html" with title="By branch" rows=branches %}
+</div>
+<section class="card mb-3.5"><div class="card-body px-4 pb-4"><h2 class="card-title mb-4 px-4">What was sold</h2>
+  <div class="overflow-x-auto" tabindex="0" role="region" aria-label="What was sold"><table class="table table-striped-odd mb-0"><thead><tr><th scope="col">Item</th><th scope="col">Kind</th><th scope="col" class="text-end">Sold</th><th scope="col" class="text-end">Amount</th></tr></thead><tbody>{% for row in items %}<tr><td class="font-medium">{{ row.name }}</td><td class="text-muted">{{ row.kind }}</td><td class="text-end tabular-nums">{{ row.count }}</td><td class="text-end tabular-nums">{{ row.amount|inr }}</td></tr>{% endfor %}</tbody></table></div>
+  <p class="mt-3 mb-0 px-4 text-xs text-muted">Shop products count with their price. When a gift card paid a part, the payment is smaller than that.</p>
+</div></section>
+<section class="card" id="sales"><div class="card-body px-4 pb-4"><h2 class="card-title mb-4 px-4">All sales <span class="text-base font-normal text-muted">{{ page_obj.paginator.count }}</span></h2>
+  {% include "custom_admin/_sales_table.html" with rows=page_obj full=True %}{% include "custom_admin/_pages.html" %}
+</div></section>
+{% else %}<section class="card"><div class="card-body">{% include "custom_admin/_empty.html" with icon="receipt_long" text="No sales with this choice. Try other dates." %}</div></section>{% endif %}
+{% endif %}
+{% endblock %}
+{% block extrabody %}<script src="{% static 'vendor/chart.umd.min.js' %}"></script><script src="{% static 'custom_admin/charts.js' %}"></script>{% endblock %}

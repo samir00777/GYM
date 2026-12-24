@@ -1,0 +1,26 @@
+{% extends "custom_admin/page.html" %}
+{% load panel static %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block page %}
+<div class="mb-7 flex flex-wrap items-start justify-between gap-6">
+  <div>
+    <h1 class="mb-2.5 text-4xl leading-[1.2] font-bold text-default">Hi {{ user.first_name|default:user }}</h1>
+    <p class="mb-0 text-muted">{{ today|date:"l, j F Y" }} · What happens at {{ SITE_NAME }}</p>
+  </div>
+  <div class="flex flex-wrap gap-4 pt-1.5">
+    <a class="btn btn-outline-neutral" href="{% url 'admin:report_export' 'sales' %}">{% picon "file_download" 20 "text-muted" %}Download sales</a>
+    <div class="dropdown">
+      <button type="button" class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false">+ Add card</button>
+      <div class="dropdown-menu dropdown-menu-end">
+        {% for key, name in missing %}<form method="post" action="{% url 'admin:cards' %}">{% csrf_token %}<input type="hidden" name="card" value="{{ key }}"><input type="hidden" name="show" value="1"><button class="dropdown-item w-full text-start">{{ name }}</button></form>
+        {% empty %}<p class="mb-0 px-4 py-2 text-muted">All cards are shown. Take one away with its ⋮ button.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% include "custom_admin/_samples.html" %}
+<div class="grid items-stretch gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+  {% for card in cards %}{% include card.template %}{% endfor %}
+</div>
+{% endblock %}
+{% block extrabody %}<script src="{% static 'vendor/chart.umd.min.js' %}"></script><script src="{% static 'custom_admin/charts.js' %}"></script>{% endblock %}

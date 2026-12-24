@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% load panel static %}
+{% block title %}Sign in | {{ SITE_NAME }} admin{% endblock %}
+{% block frame %}
+<main class="mx-auto grid min-h-dvh max-w-[55.375rem] content-center items-center gap-8 px-4 py-12 lg:grid-cols-[1fr_23.5rem] lg:gap-20">
+  <div class="text-center lg:text-start">
+    <div class="flex justify-center lg:mb-12 lg:justify-start">{% include "custom_admin/_logo.html" %}</div>
+    <p class="mb-5 hidden text-[2rem] leading-[1.4] font-bold text-default lg:block">Welcome back<br>to {{ SITE_NAME }}</p>
+    <p class="mb-0 hidden max-w-77 leading-[1.65] text-muted lg:block">Sales, members, classes, the shop and every page of the website in one place. Only for administrators.</p>
+  </div>
+  <div class="card mx-auto w-full max-w-[23.5rem]">
+    <div class="card-body p-6">
+      <h1 class="mb-6 text-[1.375rem] leading-tight font-semibold text-default">Sign in</h1>
+      {% if messages %}<ul class="messagelist" role="status">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>{% endif %}
+      {% if form.non_field_errors %}<p class="errornote" role="alert">{% for error in form.non_field_errors %}{{ error }} {% endfor %}</p>{% endif %}
+      <form method="post" class="flex flex-col" novalidate>{% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <label class="mb-1.5 font-medium" for="id_username">Email address</label>
+        {% if form.username.errors %}<p class="mb-1 text-danger" id="email-error">{{ form.username.errors.0 }}</p>{% endif %}
+        <input type="email" class="form-control form-control-bordered mb-5" id="id_username" name="username" value="{{ form.username.value|default:'' }}" autocomplete="email" required autofocus{% if form.username.errors %} aria-invalid="true" aria-describedby="email-error"{% endif %}>
+        <label class="mb-1.5 font-medium" for="id_password">Password</label>
+        {% if form.password.errors %}<p class="mb-1 text-danger" id="password-error">{{ form.password.errors.0 }}</p>{% endif %}
+        <div class="input-group-icon">
+          <input type="password" class="form-control form-control-bordered pe-11" id="id_password" name="password" autocomplete="current-password" required{% if form.password.errors %} aria-invalid="true" aria-describedby="password-error"{% endif %}>
+          <button type="button" class="form-control-icon-end flex cursor-pointer text-muted hover:text-default" data-password-toggle="#id_password" aria-label="Show password">{% picon "visibility" 20 "[[data-visible]_&]:hidden" %}{% picon "visibility_off" 20 "hidden [[data-visible]_&]:block" %}</button>
+        </div>
+        <a href="{% url 'accounts:password_reset' %}" class="link link-primary link-hover mt-4 mb-6 self-start font-medium">Forgot password?</a>
+        <button type="submit" class="btn btn-primary w-full">Sign in</button>
+      </form>
+      <div class="hr-label my-3 text-muted">or</div>
+      <a href="{% url 'accounts:login_code' %}?next={{ next|default:'/admin/'|urlencode }}" class="btn btn-outline-neutral w-full">{% picon "mail" 18 %}Send me a code by email</a>
+    </div>
+    <div class="card-footer border-t border-default px-6 pt-4 pb-4 text-xs leading-[1.75] text-muted">Members and trainers <a href="{% url 'accounts:login' %}" class="link link-primary font-medium">log in on the website</a>. New administrators get an invitation, there is no sign-up.</div>
+  </div>
+</main>
+{% endblock %}

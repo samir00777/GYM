@@ -1,0 +1,25 @@
+{% load panel %}
+<aside class="offcanvas-lg offcanvas-start w-(--sidebar-width) border-default bg-default lg:sticky lg:top-0 lg:h-dvh lg:border-e" tabindex="-1" id="sidebar" aria-label="Main navigation">
+  <div class="flex h-full flex-col">
+    <div class="flex h-(--topbar-height) shrink-0 items-center gap-3 ps-6">
+      <button type="button" class="btn btn-icon size-auto p-0 text-muted lg:hidden" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close navigation">{% picon "close" %}</button>
+      {% include "custom_admin/_logo.html" %}
+    </div>
+    <nav class="grow overflow-y-auto px-3 pt-3 pb-4" aria-label="Admin panel" data-panel-menu>
+      {% url 'admin:index' as home %}
+      <a href="{{ home }}" class="panel-row {% if request.path == home %}active{% endif %}"{% if request.path == home %} aria-current="page"{% endif %}>{% picon "dashboard" %}<span class="grow">Overview</span></a>
+      {% for group in panel_menu %}
+      <details{% if group.active %} open{% endif %} name="panel-menu">
+        <summary class="panel-row">{% picon group.icon %}<span class="grow">{{ group.name }}</span>{% if group.badge %}<span class="badge badge-danger min-w-6 justify-center text-xs" title="Waiting">{{ group.badge }}<span class="sr-only"> waiting</span></span>{% endif %}{% picon "chevron_right" 20 "panel-arrow" %}</summary>
+        <ul class="mb-1 list-none ps-0">
+          {% for item in group.items %}<li><a href="{{ item.url }}" class="panel-row panel-sub {% if item.active %}active{% endif %}"{% if item.active %} aria-current="page"{% endif %}><span class="grow">{{ item.name }}</span>{% if item.on_website %}{% picon "open_in_new" 14 %}<span class="sr-only">(staff page of the website)</span>{% endif %}</a></li>{% endfor %}
+        </ul>
+      </details>
+      {% endfor %}
+    </nav>
+    <div class="border-t border-default px-6 py-4">
+      <a class="flex items-center gap-2 text-sm text-muted no-underline hover:text-primary" href="{% url 'core:home' %}">{% picon "public" 18 %}Open the website</a>
+      <a class="mt-2 flex items-center gap-2 text-sm text-muted no-underline hover:text-primary" href="{% url 'administration:dashboard' %}">{% picon "badge" 18 %}Staff area</a>
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,13 @@
+{% load gainz_tags panel %}
+<section id="card-months" class="card">
+  <div class="card-body flex flex-col">
+    <div class="flex items-start justify-between"><div><h2 class="card-title mb-1.5">Sales by month</h2><p class="card-subtitle mb-0">After refunds, 12 months</p></div>{% include "custom_admin/_card_menu.html" %}</div>
+    {% if card.has_sales %}
+    <div class="mt-6 mb-6 min-h-46 grow"><canvas data-chart="data-months" role="img" aria-label="Sales of the last twelve months, bar chart. The sales report has them as a table."></canvas></div>
+    {{ card.chart|json_script:"data-months" }}
+    {% else %}{% include "custom_admin/_empty.html" with icon="insights" text="No sales in the last twelve months." %}{% endif %}
+    <dl class="mt-auto mb-0 grid grid-cols-3 gap-4">
+      {% for item in card.comparisons %}<div><dt class="mb-1 font-normal whitespace-nowrap text-default">{{ item.label }}</dt><dd class="mb-0 flex items-center tabular-nums {% if item.change > 0 %}text-info-dark{% elif item.change < 0 %}text-secondary-dark{% endif %}" title="Before: {{ item.before|inr }}">{% if item.change > 0 %}{% picon "arrow_drop_up" 24 "-ms-1.5" %}{% elif item.change < 0 %}{% picon "arrow_drop_down" 24 "-ms-1.5" %}{% endif %}{{ item.value|floatformat:0|inr }}<span class="sr-only">, before {{ item.before|inr }}</span></dd></div>{% endfor %}
+    </dl>
+  </div>
+</section>

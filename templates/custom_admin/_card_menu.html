@@ -1,0 +1,9 @@
+{% load gainz_tags panel %}
+<div class="dropdown -me-2 -mt-1">
+  <button type="button" class="btn btn-icon size-8 min-w-0 rounded-full p-0 text-muted hover:text-default" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Options of {{ card.name }}">{% picon "more_vert" %}</button>
+  <div class="dropdown-menu dropdown-menu-end">
+    {% url card.details as details_url %}<a class="dropdown-item" href="{{ details_url }}">View details</a>
+    {% if card.export %}<a class="dropdown-item" href="{% url 'admin:report_export' card.export %}">Export</a>{% endif %}
+    <form method="post" action="{% url 'admin:cards' %}">{% csrf_token %}<input type="hidden" name="card" value="{{ card.key }}"><button class="dropdown-item w-full text-start">Remove</button></form>
+  </div>
+</div>

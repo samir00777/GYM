@@ -1,0 +1,14 @@
+{% extends "admin/change_list.html" %}
+{% load admin_list admin_urls i18n panel static %}
+{% block extrastyle %}{% if cl.formset or action_form %}<script src="{% url 'admin:jsi18n' %}"></script>{% endif %}{% if cl.formset %}<link rel="stylesheet" href="{% static 'admin/css/widgets.css' %}">{% endif %}{{ media.css }}{% endblock %}
+{% block breadcrumbs %}{% if not is_popup %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Overview</a> &rsaquo; {{ cl.opts.verbose_name_plural|capfirst }}</div>{% endif %}{% endblock %}
+{% block content_title %}<div class="flex flex-wrap items-center justify-between gap-4"><h1>{{ cl.opts.verbose_name_plural|capfirst }}</h1><ul class="object-tools">{% change_list_object_tools %}</ul></div>{% endblock %}
+{% block content_subtitle %}{% endblock %}
+{% block object-tools %}{% endblock %}
+{% block search %}<div class="list-tools">{% search_form cl %}{% if cl.has_filters %}<button type="button" class="btn btn-outline-neutral" data-bs-toggle="offcanvas" data-bs-target="#filters" aria-controls="filters">{% picon "filter_list" 20 "text-muted" %}Filter{% if cl.has_active_filters %}<span class="badge badge-primary">on</span>{% endif %}</button>{% endif %}</div>{% endblock %}
+{% block filters %}{% if cl.has_filters %}
+<div class="offcanvas offcanvas-end bg-default" tabindex="-1" id="filters" aria-labelledby="filters-title">
+  <div class="offcanvas-header flex items-center justify-between px-6 pt-6"><h2 class="mb-0 text-xl font-semibold" id="filters-title">Filter</h2><button type="button" class="btn btn-icon size-9 p-0 text-muted" data-bs-dismiss="offcanvas" aria-label="Close the filters">{% picon "close" %}</button></div>
+  <div class="offcanvas-body px-6 pb-6">{{ block.super }}</div>
+</div>
+{% endif %}{% endblock %}

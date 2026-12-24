@@ -1,6 +1,8 @@
 import csv
 from collections import defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import date, datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -89,7 +91,41 @@ def branch_scope(user, branch=None) -> Scope:
     return [user.home_branch_id] if user.home_branch_id else []
 
 
+# seed_demo gives its people addresses at example.com. That name is reserved for
+# examples, so no real person can have one.
+SAMPLE_DOMAIN = "@example.com"
+_samples_left_out: ContextVar[bool] = ContextVar("samples_left_out", default=False)
+# Where the figures of this module find the email address of the person.
+EMAIL_OF = {
+    "CheckIn": ("member__user__email", "trial_pass__enquiry__email"),
+    "Enquiry": ("email",),
+    "Payment": ("member__user__email",),
+    "Refund": ("payment__member__user__email",),
+    "StaffShift": ("staff__email",),
+    "Subscription": ("member__user__email",),
+    "TrainerProfile": ("user__email",),
+}
+
+
+@contextmanager
+def without_samples(active: bool = True) -> Iterator[None]:
+    """Inside this block the figures leave out the sample accounts."""
+    token = _samples_left_out.set(active)
+    try:
+        yield
+    finally:
+        _samples_left_out.reset(token)
+
+
+def samples_left_out() -> bool:
+    return _samples_left_out.get()
+
+
 def _within(queryset: QuerySet, scope: Scope, field: str = "branch") -> QuerySet:
+    """Every figure of this module goes through here: branches, and sample accounts."""
+    if _samples_left_out.get():
+        for email in EMAIL_OF.get(queryset.model.__name__, ()):
+            queryset = queryset.exclude(**{f"{email}__iendswith": SAMPLE_DOMAIN})
     return queryset if scope is None else queryset.filter(**{f"{field}__in": scope})
 
 
@@ -230,21 +266,22 @@ def visits(start: date, end: date, scope: Scope = None) -> QuerySet:
     return _within(_between(CheckIn.objects.all(), "checked_in_at", start, end), scope)
 
 
-def kpi_summary(scope: Scope = None, *, with_money: bool = True) -> dict:
-    """The figures at the top of the staff dashboard."""
+def leads(start: date, end: date, scope: Scope = None) -> QuerySet:
     from apps.enquiries.models import Enquiry
 
+    return _within(_between(Enquiry.objects.all(), "created_at", start, end), scope)
+
+
+def kpi_summary(scope: Scope = None, *, with_money: bool = True) -> dict:
+    """The figures at the top of the staff dashboard."""
     today = timezone.localdate()
     month_start = today.replace(day=1)
-    leads = _within(
-        _between(Enquiry.objects.all(), "created_at", month_start, today), scope
-    )
     summary = {
         "active_members": _running_subscriptions(scope)
         .values("member")
         .distinct()
         .count(),
-        "new_leads": leads.count(),
+        "new_leads": leads(month_start, today, scope).count(),
         "conversion_rate": _conversion_rate(month_start, today, scope),
         "checkins_today": visits(today, today, scope).count(),
         "at_risk": churn_risk_members(scope).count(),
@@ -411,14 +448,30 @@ def period_label(day: date, period: str) -> str:
 def revenue_by_period(
     start: date, end: date, scope: Scope = None, period: str | None = None
 ) -> list[dict]:
-    """Money per day, week or month, with zero rows for quiet periods.
+    """Money per day, week or month, with zero rows for quiet periods."""
+    return money_by_period(
+        paid_payments(start, end, scope),
+        refunds_done(start, end, scope),
+        start,
+        end,
+        period,
+    )
+
+
+def money_by_period(
+    payments: QuerySet,
+    refunds: QuerySet,
+    start: date,
+    end: date,
+    period: str | None = None,
+) -> list[dict]:
+    """The same for payments and refunds that are already chosen.
 
     amount is all that was paid, refunds what went back, and net the rest.
     """
     period = period or pick_period(start, end)
     rows = (
-        paid_payments(start, end, scope)
-        .annotate(bucket=_truncate(period, "paid_at"))
+        payments.annotate(bucket=_truncate(period, "paid_at"))
         .values("bucket")
         .annotate(amount=Sum("amount"), gst=Sum("gst_amount"), count=Count("id"))
         .order_by("bucket")
@@ -426,8 +479,7 @@ def revenue_by_period(
     found = {_as_day(row["bucket"]): row for row in rows}
     back = {
         _as_day(row["bucket"]): row["amount"]
-        for row in refunds_done(start, end, scope)
-        .annotate(bucket=_truncate(period, "done_at"))
+        for row in refunds.annotate(bucket=_truncate(period, "done_at"))
         .values("bucket")
         .annotate(amount=Sum("amount"))
         .order_by("bucket")
@@ -435,14 +487,14 @@ def revenue_by_period(
     empty = {"amount": Decimal(0), "gst": Decimal(0), "count": 0}
     result = []
     for day in _period_starts(start, end, period):
-        row, refunds = found.get(day, empty), back.get(day, Decimal(0))
+        row, returned = found.get(day, empty), back.get(day, Decimal(0))
         result.append(
             {
                 "day": day,
                 "label": period_label(day, period),
                 "amount": row["amount"],
-                "refunds": refunds,
-                "net": row["amount"] - refunds,
+                "refunds": returned,
+                "net": row["amount"] - returned,
                 "gst": row["gst"],
                 "count": row["count"],
             }

@@ -48,7 +48,7 @@ SECURE_PROXY_SSL_HEADER = None
 # Application definition
 
 DJANGO_APPS = [
-    "django.contrib.admin",
+    "apps.custom_admin.config.PanelAdminConfig",  # django.contrib.admin, our site
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -69,6 +69,7 @@ GAINZFIT_APPS = [
     "tours",
     "training",
     "administration",
+    "custom_admin",
     "exercises",
     "workouts",
     "classes",

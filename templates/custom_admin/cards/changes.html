@@ -1,0 +1,9 @@
+<section id="card-changes" class="card">
+  <div class="card-body">
+    <div class="flex items-start justify-between"><div><h2 class="card-title mb-1.5">Latest changes</h2><p class="card-subtitle mb-0">Who did what</p></div>{% include "custom_admin/_card_menu.html" %}</div>
+    <ul class="mt-5 mb-0 list-none ps-0">
+      {% for row in card.rows %}<li class="border-t border-subtle py-2.5 first:border-0"><a class="text-default no-underline hover:text-primary" href="{% url 'admin:administration_auditlog_change' row.entry.pk %}"><span class="font-medium">{{ row.entry.actor|default:"The site" }}</span>: {{ row.entry.get_action_display|lower }} {{ row.entry.model_name }}</a>{% for line in row.lines %}<span class="block truncate text-xs text-muted">{{ line }}</span>{% endfor %}<time class="block text-xs text-muted" datetime="{{ row.entry.created_at|date:'c' }}">{{ row.entry.created_at|timesince }} ago</time></li>
+      {% empty %}<li class="py-2 text-muted">Nothing was changed yet.</li>{% endfor %}
+    </ul>
+  </div>
+</section>

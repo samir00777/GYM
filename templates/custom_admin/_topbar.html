@@ -1,0 +1,39 @@
+{% load panel %}
+<header class="sticky top-0 z-10 flex h-(--topbar-height) items-center gap-4 border-b border-default bg-default px-4 sm:px-6 lg:px-8">
+  <button type="button" class="btn btn-icon size-auto p-0 text-muted lg:hidden" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open navigation">{% picon "menu" %}</button>
+  <form class="w-full max-w-75" role="search" aria-label="Whole panel" action="{% url 'admin:search' %}">
+    <div class="input-group-icon">
+      {% picon "search" 18 "form-control-icon-start start-2 text-muted" %}
+      <input type="search" name="q" value="{{ search_text }}" class="form-control h-9 py-0 ps-7.5" placeholder="Search members, sales, pages…" aria-label="Search the whole panel" data-panel-search>
+    </div>
+  </form>
+  <div class="ms-auto flex items-center gap-4 lg:-me-2">
+    <div class="dropdown">
+      <button type="button" class="relative flex text-muted hover:text-default" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications{% if unread_notifications %}, {{ unread_notifications }} new{% endif %}">
+        {% picon "notifications" %}{% if unread_notifications %}<span class="absolute end-0.5 top-0.5 size-2 rounded-full bg-secondary ring-2 ring-white"></span>{% endif %}
+      </button>
+      <div class="dropdown-menu dropdown-menu-end w-80 max-w-[90vw]">
+        <h2 class="dropdown-header">Notifications</h2>
+        {% for note in panel_notes %}
+        <a class="dropdown-item block whitespace-normal" href="{% if note.link %}{{ note.link }}{% else %}{% url 'notifications:list' %}{% endif %}"><span class="block {% if not note.is_read %}font-semibold{% endif %}">{{ note.title }}</span><small class="text-muted">{{ note.created_at|timesince }} ago</small></a>
+        {% empty %}<p class="mb-0 px-4 py-2 text-muted">Nothing new.</p>{% endfor %}
+        <hr class="dropdown-divider">
+        <a class="dropdown-item" href="{% url 'notifications:list' %}">All notifications</a>
+      </div>
+    </div>
+    <div class="dropdown ms-1">
+      <button type="button" class="flex items-center gap-2 text-start" data-bs-toggle="dropdown" aria-expanded="false"><span class="sr-only">Your account </span>
+        {% include "custom_admin/_face.html" with person=user size="size-8" %}
+        <span class="hidden leading-tight sm:block"><span class="block text-sm text-default">{{ user }}</span><span class="block text-xs text-muted">{{ user.get_role_display }}</span></span>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end">
+        <a class="dropdown-item" href="{% url 'accounts:profile' %}">Profile</a>
+        <a class="dropdown-item" href="{% url 'admin:password_change' %}">Change password</a>
+        <a class="dropdown-item" href="{% url 'accounts:two_factor_setup' %}">Two-step login</a>
+        <a class="dropdown-item" href="{% url 'admin:core_sitesetting_changelist' %}">Site settings</a>
+        <hr class="dropdown-divider">
+        <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button class="dropdown-item w-full text-start">Log out</button></form>
+      </div>
+    </div>
+  </div>
+</header>

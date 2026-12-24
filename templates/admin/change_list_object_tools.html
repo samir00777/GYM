@@ -1,0 +1,3 @@
+{% load admin_urls %}
+{% if cl.opts.label == "billing.Payment" %}<li><a href="{% url 'billing:plans' %}">Sell a membership</a></li><li><a href="{% url 'store:pos' %}">Sell at the counter</a></li>{% endif %}
+{% if has_add_permission %}<li>{% url cl.opts|admin_urlname:'add' as add_url %}<a href="{% add_preserved_filters add_url is_popup to_field %}" class="addlink">Add {{ cl.opts.verbose_name }}</a></li>{% endif %}

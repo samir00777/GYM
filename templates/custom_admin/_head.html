@@ -1,0 +1,5 @@
+{% load gainz_tags panel %}
+<div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+  <div><h1>{{ title }}</h1><p class="mt-1.5 mb-0 text-muted">{{ text }}</p></div>
+  {% if export %}<a class="btn btn-outline-neutral" href="{% url 'admin:report_export' export %}{% query_string page=None %}">{% picon "file_download" 20 "text-muted" %}Download CSV</a>{% endif %}
+</div>

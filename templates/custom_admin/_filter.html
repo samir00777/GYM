@@ -1,0 +1,7 @@
+{% comment %}A filter form that arrives by GET. action is the export, ranges are the quick buttons.{% endcomment %}
+{% load gainz_tags panel %}
+<form method="get" class="card mb-3.5" novalidate><div class="card-body flex flex-wrap items-end gap-4 p-5">
+  {% for field in form %}<div class="min-w-36"><label class="mb-1.5 block font-medium" for="{{ field.id_for_label }}">{{ field.label }}</label>{% for error in field.errors %}<p class="mb-1 max-w-60 text-danger" role="alert">{{ error }}</p>{% endfor %}{{ field }}</div>{% endfor %}
+  <button class="btn btn-primary">Show</button>
+  {% if ranges %}<div class="flex w-full flex-wrap gap-2" role="group" aria-label="Quick choice of dates">{% for range in ranges %}{% with a=range.start|date:"Y-m-d" b=range.end|date:"Y-m-d" %}<a class="rounded-full border px-3 py-1.5 text-sm no-underline {% if a == date_from|date:'Y-m-d' and b == date_to|date:'Y-m-d' %}border-primary bg-primary-lighter font-medium text-primary-darker{% else %}border-default text-default hover:bg-muted{% endif %}" href="{% query_string date_from=a date_to=b page=None %}">{{ range.label }}</a>{% endwith %}{% endfor %}</div>{% endif %}
+</div></form>

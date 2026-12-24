@@ -1,0 +1,16 @@
+{% extends "custom_admin/page.html" %}
+{% load gainz_tags %}
+{% block page %}
+{% include "custom_admin/_head.html" with text="Trainer commission and rostered hours for one month." export="payroll" %}
+{% include "custom_admin/_samples.html" %}
+{% include "custom_admin/_choice.html" %}
+<section class="card mb-3.5"><div class="card-body p-0 pt-6"><h2 class="card-title mb-4 px-6">Trainer commission</h2>
+{% if rows %}<div class="table-scroll" tabindex="0" role="region" aria-label="Trainer commission"><table class="plain-table"><thead><tr><th scope="col">Trainer</th><th scope="col" class="num">PT sessions</th><th scope="col" class="num">PT value</th><th scope="col" class="num">PT commission</th><th scope="col" class="num">Classes</th><th scope="col" class="num">Class commission</th><th scope="col" class="num">Total</th></tr></thead><tbody>
+{% for row in rows %}<tr><td><a href="{% url 'admin:trainers_trainerprofile_change' row.trainer.pk %}">{{ row.trainer }}</a><span class="block text-xs text-muted">{{ row.trainer.branch|default:"No branch" }}</span></td><td class="num">{{ row.sessions }}</td><td class="num">{{ row.pt_value|inr }}</td><td class="num">{{ row.pt_pay|inr }}<span class="block text-xs text-muted">{{ row.pt_percent|floatformat }}%</span></td><td class="num">{{ row.classes }}<span class="block text-xs text-muted">{{ row.class_hours|floatformat }} h</span></td><td class="num">{{ row.class_pay|inr }}<span class="block text-xs text-muted">{{ row.class_percent|floatformat }}%</span></td><td class="num"><strong>{{ row.total|inr }}</strong></td></tr>{% endfor %}
+<tr><th scope="row" colspan="6">All trainers</th><td class="num"><strong>{{ total|inr }}</strong></td></tr></tbody></table></div>
+<p class="mb-0 p-6 text-xs text-muted">Personal training pays a percent of the price of each finished session. Classes pay a percent of the hourly rate for the hours taught. <a href="{% url 'admin:administration_commissionrule_changelist' %}">Change the commission rules</a></p>
+{% else %}{% include "custom_admin/_empty.html" with icon="sports" text="No trainers to show." %}{% endif %}</div></section>
+<section class="card"><div class="card-body p-0 pt-6 pb-2"><h2 class="card-title mb-4 px-6">Rostered hours</h2>
+{% if shifts %}<div class="table-scroll" tabindex="0" role="region" aria-label="Rostered hours"><table class="plain-table"><thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col" class="num">Shifts</th><th scope="col" class="num">Hours</th></tr></thead><tbody>{% for row in shifts %}<tr><td>{{ row.staff }}</td><td>{{ row.staff.get_role_display }}</td><td class="num">{{ row.shifts }}</td><td class="num">{{ row.hours|floatformat }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}{% include "custom_admin/_empty.html" with icon="event" text="No shifts are planned in this month." %}{% endif %}</div></section>
+{% endblock %}

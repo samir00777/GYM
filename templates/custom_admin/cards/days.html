@@ -1,0 +1,12 @@
+{% load gainz_tags %}
+<section id="card-days" class="card md:col-span-2 xl:col-span-1">
+  <div class="card-body flex flex-col px-4 pb-4">
+    <div class="flex items-start justify-between px-4"><h2 class="card-title mb-0">Revenue</h2>{% include "custom_admin/_card_menu.html" %}</div>
+    <p class="mt-6 mb-2.5 px-4 text-[2.0625rem] leading-none font-bold text-default">{{ card.net|inr }}</p>
+    <p class="mb-0 px-4 text-muted">From {{ card.count }} sale{{ card.count|pluralize }} in 30 days, after refunds</p>
+    {% if card.count or card.net %}
+    <div class="mt-4 min-h-50 grow"><canvas data-chart="data-days" role="img" aria-label="Revenue of each of the last 30 days. The sales report has them as a table."></canvas></div>
+    {{ card.chart|json_script:"data-days" }}
+    {% else %}{% include "custom_admin/_empty.html" with icon="trending_up" text="The line starts with the first sale." %}{% endif %}
+  </div>
+</section>
