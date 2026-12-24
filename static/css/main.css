@@ -214,6 +214,11 @@ main { position: relative; isolation: isolate; overflow-x: clip; }
 .gf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; }
 .gf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1.25rem; }
 .gf-grid.is-fit { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+@media (min-width: 1400px) {
+  /* Bigger cards instead of a fifth column. Three or more cards fill the whole row. */
+  .gf-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+  .gf-grid:is(.is-fit, :has(> :nth-child(3))) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+}
 .gf-static:hover { transform: none; border-color: var(--gf-border); box-shadow: inset 0 1px 0 var(--gf-edge), var(--gf-shadow); }
 .gf-card h2, .gf-card h3 { font-size: 1.5rem; }
 .gf-card a.stretched-link { color: inherit; text-decoration: none; }

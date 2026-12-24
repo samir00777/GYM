@@ -3,13 +3,18 @@
 {% block content %}
 <div class="container gf-page">
   {% include "components/page_header.html" with title="Careers and franchise" art="dumbbells" %}
-  <h2 class="mb-3">Open jobs</h2>
-  {% if openings %}<div class="gf-grid">
+  <div class="gf-halves">
+  <section class="mb-5"><h2 class="mb-3">Open jobs</h2>
+  {% if openings %}<div class="gf-grid is-fit">
     {% for job in openings %}<article class="gf-card gf-pad gf-static"><h3>{{ job.title }}</h3><p class="gf-muted">{{ job.branch|default:"All branches" }}</p>{{ job.description|linebreaks }}<a href="{% url 'core:contact' %}">Apply by message</a></article>{% endfor %}
   </div>{% else %}{% include "components/empty_state.html" with text="There are no open jobs right now." %}{% endif %}
-  <section class="gf-section pb-0"><h2>Open a franchise</h2>
-    <p class="gf-measure">Run your own branch with our software, class formats and trainer onboarding already in place. Tell us the city and the size of the space you have in mind, and we will call you to talk through costs and next steps.</p>
-    <a class="btn btn-primary" href="{% url 'core:contact' %}?topic=franchise">Ask about a franchise</a>
   </section>
+  <section><h2 class="mb-3">Open a franchise</h2>
+    <div class="gf-card gf-pad gf-static">
+    <p>Run your own branch with our software, class formats and trainer onboarding already in place. Tell us the city and the size of the space you have in mind, and we will call you to talk through costs and next steps.</p>
+    <a class="btn btn-primary" href="{% url 'core:contact' %}?topic=franchise">Ask about a franchise</a>
+    </div>
+  </section>
+  </div>
 </div>
 {% endblock %}

@@ -399,3 +399,17 @@ Decided on my own:
 - My test script had missed the new file with the legal tests, so an earlier commit gave the wrong number 1,040 in the
   README. The right number is 1,042, plus 20 browser tests.
 - The numbers are in `docs/SCORECARD.md`, pictures of the new public pages in `docs/phase-1/`.
+
+## Wider pages (24 December 2026, asked for in the chat)
+
+Samir: at 100% zoom there is too much empty space left and right, make it half.
+
+- Every page now has half the empty space from tablet size up: 156 instead of 312 pixels on each side on a 1920 screen,
+  60 instead of 120 on a 1536 laptop, 63 instead of 125 on 1366. Phones stay as they were.
+- Longer forms (three fields or more) are wider and show two fields beside each other. Before, they were 680 pixels wide.
+- Articles and legal pages have a side column, "My data" has two columns, the community feed has up to three.
+- On screens from 1400 pixels the cards are bigger. Three or more cards fill the whole row. Jobs and franchise stand
+  side by side.
+- Small boxes stay narrow in the middle on purpose: "Page not found", one-field forms, the ticket after a booking.
+- Checked: 57 pages at six widths without anything sticking out, 14 changed pages with axe without a new finding, all
+  1,062 tests.

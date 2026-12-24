@@ -10,7 +10,7 @@
     <a class="gf-chip{% if show == 'answered' %} is-hot{% endif %}" href="{% url 'core:contact_inbox' %}?show=answered"{% if show == "answered" %} aria-current="true"{% endif %}>Answered</a>
   </nav>
   {% if contact_messages %}
-  <div class="gf-grid">
+  <div class="gf-grid is-fit">
     {% for message in contact_messages %}
     <article class="gf-card gf-pad gf-static" id="{{ message.reference|default:message.pk }}">
       <h2 class="h3">{{ message.name }}</h2>
