@@ -25,7 +25,7 @@ class FitnessAssessmentAdmin(admin.ModelAdmin):
     list_filter = ["date"]
     search_fields = MEMBER_SEARCH
     list_select_related = ["member__user", "assessor__user"]
-    raw_id_fields = ["member", "assessor"]
+    autocomplete_fields = ["member", "assessor"]
     date_hierarchy = "date"
 
 
@@ -35,7 +35,7 @@ class PostureAssessmentAdmin(admin.ModelAdmin):
     list_filter = ["method", "date"]
     search_fields = MEMBER_SEARCH
     list_select_related = ["member__user", "assessor__user"]
-    raw_id_fields = ["member", "assessor"]
+    autocomplete_fields = ["member", "assessor"]
 
 
 @admin.register(InjuryRecord)
@@ -51,13 +51,13 @@ class InjuryRecordAdmin(admin.ModelAdmin):
     list_filter = ["is_active", "muscle_group"]
     search_fields = [*MEMBER_SEARCH, "description"]
     list_select_related = ["member__user", "muscle_group", "cleared_by"]
-    raw_id_fields = ["member", "cleared_by"]
+    autocomplete_fields = ["member", "cleared_by"]
 
 
 class RehabExerciseInline(admin.TabularInline):
     model = RehabExercise
     extra = 0
-    raw_id_fields = ["exercise"]
+    autocomplete_fields = ["exercise"]
 
 
 @admin.register(RehabPlan)
@@ -73,7 +73,7 @@ class RehabPlanAdmin(admin.ModelAdmin):
     list_filter = ["start_date"]
     search_fields = MEMBER_SEARCH
     list_select_related = ["member__user", "injury__muscle_group", "created_by"]
-    raw_id_fields = ["member", "injury", "created_by"]
+    autocomplete_fields = ["member", "injury", "created_by"]
     inlines = [RehabExerciseInline]
 
 
@@ -81,13 +81,18 @@ class RehabPlanAdmin(admin.ModelAdmin):
 class RehabExerciseAdmin(admin.ModelAdmin):
     list_display = ["exercise", "plan", "sets", "reps", "times_per_week", "order"]
     list_filter = ["times_per_week"]
-    search_fields = ["exercise__name", "plan__member__user__email"]
+    search_fields = [
+        "exercise__name",
+        "plan__member__user__email",
+        "plan__member__user__first_name",
+        "plan__member__user__last_name",
+    ]
     list_select_related = [
         "exercise",
         "plan__member__user",
         "plan__injury__muscle_group",
     ]
-    raw_id_fields = ["plan", "exercise"]
+    autocomplete_fields = ["plan", "exercise"]
 
 
 @admin.register(PainCheckIn)
@@ -96,4 +101,4 @@ class PainCheckInAdmin(admin.ModelAdmin):
     list_filter = ["date", "pain_level"]
     search_fields = MEMBER_SEARCH
     list_select_related = ["member__user", "injury__muscle_group"]
-    raw_id_fields = ["member", "injury"]
+    autocomplete_fields = ["member", "injury"]

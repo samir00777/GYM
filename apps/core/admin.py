@@ -69,7 +69,7 @@ class ContactMessageAdmin(admin.ModelAdmin):
     list_display = ("reference", "name", "topic", "branch", "created_at", "is_resolved")
     list_filter = ("is_resolved", "topic", "branch")
     search_fields = ("reference", "name", "email", "message")
-    raw_id_fields = ("assigned_to",)
+    autocomplete_fields = ("assigned_to",)
 
 
 @admin.register(CareerOpening)
@@ -119,7 +119,7 @@ class ConsentRecordAdmin(admin.ModelAdmin):
     list_display = ("given_at", "user", "email", "purpose", "document", "withdrawn_at")
     list_filter = ("purpose", "source")
     list_select_related = ("user", "document")
-    search_fields = ("user__email", "email")
+    search_fields = ("user__email", "user__first_name", "user__last_name", "email")
     actions = ["withdraw"]
 
     @admin.action(description="Withdraw: the person asked for it")

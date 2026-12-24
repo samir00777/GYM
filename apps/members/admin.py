@@ -30,7 +30,7 @@ class MemberProfileAdmin(admin.ModelAdmin):
         "user__phone",
     )
     list_select_related = ("user", "branch")
-    raw_id_fields = ("user",)
+    autocomplete_fields = ("user",)
     readonly_fields = ("member_code", "referral_code")
     date_hierarchy = "joined_on"
 
@@ -47,9 +47,14 @@ class FitnessGoalAdmin(admin.ModelAdmin):
         "achieved",
     )
     list_filter = ("goal_type", "achieved")
-    search_fields = ("member__member_code", "member__user__email")
+    search_fields = (
+        "member__member_code",
+        "member__user__email",
+        "member__user__first_name",
+        "member__user__last_name",
+    )
     list_select_related = ("member__user",)
-    raw_id_fields = ("member",)
+    autocomplete_fields = ("member",)
 
 
 @admin.register(HealthDeclaration)
@@ -58,7 +63,13 @@ class HealthDeclarationAdmin(admin.ModelAdmin):
 
     list_display = ("member", "signed_name", "signed_at", "has_risk", "waiver_accepted")
     list_filter = ("has_risk", "signed_at")
-    search_fields = ("member__member_code", "member__user__email", "signed_name")
+    search_fields = (
+        "member__member_code",
+        "member__user__email",
+        "member__user__first_name",
+        "member__user__last_name",
+        "signed_name",
+    )
     list_select_related = ("member__user",)
     readonly_fields = (
         "member",
@@ -78,9 +89,15 @@ class HealthDeclarationAdmin(admin.ModelAdmin):
 class MemberNoteAdmin(admin.ModelAdmin):
     list_display = ("member", "note", "author", "created_at")
     list_filter = ("created_at",)
-    search_fields = ("note", "member__member_code", "member__user__email")
+    search_fields = (
+        "note",
+        "member__member_code",
+        "member__user__email",
+        "member__user__first_name",
+        "member__user__last_name",
+    )
     list_select_related = ("member__user", "author")
-    raw_id_fields = ("member", "author")
+    autocomplete_fields = ("member", "author")
 
 
 @admin.register(GuardianConsent)
@@ -88,5 +105,11 @@ class GuardianConsentAdmin(admin.ModelAdmin):
     list_display = ("member", "name", "relation", "phone", "signed_at", "confirmed_at")
     list_filter = ("relation",)
     list_select_related = ("member__user",)
-    search_fields = ("name", "phone", "member__user__email")
-    raw_id_fields = ("member", "confirmed_by")
+    search_fields = (
+        "name",
+        "phone",
+        "member__user__email",
+        "member__user__first_name",
+        "member__user__last_name",
+    )
+    autocomplete_fields = ("member", "confirmed_by")

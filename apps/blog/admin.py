@@ -26,10 +26,17 @@ class TagAdmin(admin.ModelAdmin):
 class ArticleAdmin(admin.ModelAdmin):
     list_display = ["title", "author", "category", "status", "published_at", "views"]
     list_filter = ["status", "category", "published_at"]
-    search_fields = ["title", "excerpt", "body", "author__email"]
+    search_fields = [
+        "title",
+        "excerpt",
+        "body",
+        "author__email",
+        "author__first_name",
+        "author__last_name",
+    ]
     list_select_related = ["author", "category"]
     autocomplete_fields = ["tags"]
-    raw_id_fields = ["author"]
+    autocomplete_fields = ["author"]
     readonly_fields = ["read_minutes", "views"]
     prepopulated_fields = {"slug": ["title"]}
     actions = ["publish", "unpublish"]
@@ -61,9 +68,15 @@ class ArticleCommentAdmin(admin.ModelAdmin):
     list_display = ["user", "article", "text", "is_approved", "created_at"]
     list_filter = ["is_approved", "created_at"]
     list_editable = ["is_approved"]
-    search_fields = ["text", "user__email", "article__title"]
+    search_fields = [
+        "text",
+        "user__email",
+        "user__first_name",
+        "user__last_name",
+        "article__title",
+    ]
     list_select_related = ["user", "article"]
-    raw_id_fields = ["user", "article"]
+    autocomplete_fields = ["user", "article"]
     actions = ["approve"]
 
     @admin.action(description="Approve selected comments")

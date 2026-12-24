@@ -11,5 +11,5 @@ class SavedCalculationAdmin(admin.ModelAdmin):
     list_filter = ["calculator", "created_at"]
     search_fields = ["user__email", "user__first_name", "user__last_name"]
     list_select_related = ["user"]
-    raw_id_fields = ["user"]
+    autocomplete_fields = ["user"]
     readonly_fields = ["inputs", "result"]

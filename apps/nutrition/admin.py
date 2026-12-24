@@ -46,7 +46,7 @@ class FoodLogAdmin(admin.ModelAdmin):
     list_filter = ["meal", "date"]
     search_fields = [*MEMBER_SEARCH, "food__name"]
     list_select_related = ["member__user", "food"]
-    raw_id_fields = ["member"]
+    autocomplete_fields = ["member"]
     autocomplete_fields = ["food"]
 
 
@@ -56,7 +56,7 @@ class NutritionTargetAdmin(admin.ModelAdmin):
     list_filter = ["updated_at"]
     search_fields = MEMBER_SEARCH
     list_select_related = ["member__user"]
-    raw_id_fields = ["member"]
+    autocomplete_fields = ["member"]
 
 
 class MealPlanItemInline(admin.TabularInline):
@@ -71,7 +71,7 @@ class MealPlanAdmin(admin.ModelAdmin):
     list_filter = ["is_published", "diet_type", "goal"]
     search_fields = ["title", "description"]
     list_select_related = ["author"]
-    raw_id_fields = ["author"]
+    autocomplete_fields = ["author"]
     prepopulated_fields = {"slug": ["title"]}
     inlines = [MealPlanItemInline]
 
@@ -99,4 +99,4 @@ class WaterLogAdmin(admin.ModelAdmin):
     list_filter = ["date"]
     search_fields = MEMBER_SEARCH
     list_select_related = ["member__user"]
-    raw_id_fields = ["member"]
+    autocomplete_fields = ["member"]

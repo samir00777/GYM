@@ -66,7 +66,11 @@ class UserAdmin(BaseUserAdmin):
 class EmailVerificationTokenAdmin(admin.ModelAdmin):
     list_display = ("user", "created_at", "used")
     list_filter = ("used",)
-    search_fields = ("user__email",)
+    search_fields = (
+        "user__email",
+        "user__first_name",
+        "user__last_name",
+    )
     exclude = ("token",)
 
 
@@ -74,7 +78,7 @@ class EmailVerificationTokenAdmin(admin.ModelAdmin):
 class LoginActivityAdmin(admin.ModelAdmin):
     list_display = ("timestamp", "user", "success", "ip_address")
     list_filter = ("success",)
-    search_fields = ("user__email", "ip_address")
+    search_fields = ("user__email", "user__first_name", "user__last_name", "ip_address")
 
 
 class LookOnlyAdmin(admin.ModelAdmin):
@@ -88,13 +92,21 @@ class LookOnlyAdmin(admin.ModelAdmin):
 @admin.register(TwoFactorDevice)
 class TwoFactorDeviceAdmin(LookOnlyAdmin):
     list_display = ("user", "confirmed_at")
-    search_fields = ("user__email",)
+    search_fields = (
+        "user__email",
+        "user__first_name",
+        "user__last_name",
+    )
 
 
 @admin.register(RecoveryCode)
 class RecoveryCodeAdmin(LookOnlyAdmin):
     list_display = ("user", "created_at", "used_at")
-    search_fields = ("user__email",)
+    search_fields = (
+        "user__email",
+        "user__first_name",
+        "user__last_name",
+    )
 
 
 @admin.register(StaffInvite)
@@ -113,4 +125,8 @@ class StaffInviteAdmin(LookOnlyAdmin):
 @admin.register(LoginCode)
 class LoginCodeAdmin(LookOnlyAdmin):
     list_display = ("user", "created_at", "expires_at", "attempts", "used_at")
-    search_fields = ("user__email",)
+    search_fields = (
+        "user__email",
+        "user__first_name",
+        "user__last_name",
+    )

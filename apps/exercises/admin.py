@@ -53,4 +53,4 @@ class ExerciseAdmin(admin.ModelAdmin):
         "stabilizers",
         "equipment",
     ]
-    raw_id_fields = ["created_by"]
+    autocomplete_fields = ["created_by"]

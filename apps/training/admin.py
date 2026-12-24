@@ -29,7 +29,12 @@ class PTPackageAdmin(admin.ModelAdmin):
         "is_active",
     )
     list_filter = ("is_active", "mode", "includes_nutrition")
-    search_fields = ("title", "trainer__user__email")
+    search_fields = (
+        "title",
+        "trainer__user__email",
+        "trainer__user__first_name",
+        "trainer__user__last_name",
+    )
     list_select_related = ("trainer__user",)
 
 
@@ -39,7 +44,7 @@ class PTPurchaseAdmin(admin.ModelAdmin):
     list_filter = ("package", "expires_on")
     search_fields = PEOPLE_SEARCH
     list_select_related = ("member__user", "package", "trainer__user")
-    raw_id_fields = ("member", "payment")
+    autocomplete_fields = ("member", "payment")
 
 
 @admin.register(PTSession)
@@ -48,7 +53,7 @@ class PTSessionAdmin(admin.ModelAdmin):
     list_filter = ("status", "mode", "branch")
     search_fields = PEOPLE_SEARCH
     list_select_related = ("member__user", "trainer__user", "branch")
-    raw_id_fields = ("purchase", "member")
+    autocomplete_fields = ("purchase", "member")
     date_hierarchy = "starts_at"
 
 
@@ -56,9 +61,14 @@ class PTSessionAdmin(admin.ModelAdmin):
 class SessionNoteAdmin(admin.ModelAdmin):
     list_display = ("session", "member_rating", "next_focus")
     list_filter = ("member_rating",)
-    search_fields = ("session__member__user__email", "summary")
+    search_fields = (
+        "session__member__user__email",
+        "session__member__user__first_name",
+        "session__member__user__last_name",
+        "summary",
+    )
     list_select_related = ("session__member__user", "session__trainer__user")
-    raw_id_fields = ("session",)
+    autocomplete_fields = ("session",)
 
 
 @admin.register(ClientAssignment)
@@ -67,7 +77,7 @@ class ClientAssignmentAdmin(admin.ModelAdmin):
     list_filter = ("is_active", "trainer__branch")
     search_fields = PEOPLE_SEARCH
     list_select_related = ("member__user", "trainer__user", "program", "meal_plan")
-    raw_id_fields = ("member", "program", "meal_plan")
+    autocomplete_fields = ("member", "program", "meal_plan")
 
 
 @admin.register(Message)
@@ -91,4 +101,4 @@ class CoachCheckInAdmin(admin.ModelAdmin):
     list_filter = ("week_start", "trainer__branch")
     search_fields = PEOPLE_SEARCH
     list_select_related = ("member__user", "trainer__user")
-    raw_id_fields = ("member",)
+    autocomplete_fields = ("member",)

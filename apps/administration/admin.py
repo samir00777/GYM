@@ -17,7 +17,13 @@ class AuditLogAdmin(admin.ModelAdmin):
 
     list_display = ["created_at", "actor", "action", "model_name", "object_id"]
     list_filter = ["action", "model_name", "created_at"]
-    search_fields = ["actor__email", "model_name", "object_id"]
+    search_fields = [
+        "actor__email",
+        "actor__first_name",
+        "actor__last_name",
+        "model_name",
+        "object_id",
+    ]
     list_select_related = ["actor"]
     date_hierarchy = "created_at"
 
@@ -53,7 +59,7 @@ class MaintenanceTicketAdmin(admin.ModelAdmin):
     list_filter = ["status", "asset__branch"]
     search_fields = ["asset__name", "asset__serial_no", "description"]
     list_select_related = ["asset__branch", "reported_by"]
-    raw_id_fields = ["asset", "reported_by"]
+    autocomplete_fields = ["asset", "reported_by"]
 
 
 @admin.register(StaffShift)
@@ -62,7 +68,7 @@ class StaffShiftAdmin(admin.ModelAdmin):
     list_filter = ["branch", "date"]
     search_fields = ["staff__email", "staff__first_name", "staff__last_name"]
     list_select_related = ["staff", "branch"]
-    raw_id_fields = ["staff"]
+    autocomplete_fields = ["staff"]
     date_hierarchy = "date"
 
 
@@ -72,13 +78,18 @@ class CommissionRuleAdmin(admin.ModelAdmin):
     list_filter = ["applies_to"]
     search_fields = ["trainer__user__first_name", "trainer__user__last_name"]
     list_select_related = ["trainer__user"]
-    raw_id_fields = ["trainer"]
+    autocomplete_fields = ["trainer"]
 
 
 @admin.register(ReportExport)
 class ReportExportAdmin(admin.ModelAdmin):
     list_display = ["report_type", "requested_by", "created_at"]
     list_filter = ["report_type", "created_at"]
-    search_fields = ["report_type", "requested_by__email"]
+    search_fields = [
+        "report_type",
+        "requested_by__email",
+        "requested_by__first_name",
+        "requested_by__last_name",
+    ]
     list_select_related = ["requested_by"]
-    raw_id_fields = ["requested_by"]
+    autocomplete_fields = ["requested_by"]

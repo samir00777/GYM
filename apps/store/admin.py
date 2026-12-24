@@ -24,16 +24,16 @@ class ProductAdmin(admin.ModelAdmin):
 class CartItemInline(admin.TabularInline):
     model = CartItem
     extra = 0
-    raw_id_fields = ["product"]
+    autocomplete_fields = ["product"]
 
 
 @admin.register(Cart)
 class CartAdmin(admin.ModelAdmin):
     list_display = ["__str__", "user", "updated_at"]
     list_filter = ["updated_at"]
-    search_fields = ["user__email"]
+    search_fields = ["user__email", "user__first_name", "user__last_name"]
     list_select_related = ["user"]
-    raw_id_fields = ["user"]
+    autocomplete_fields = ["user"]
     exclude = ["session_key"]
     inlines = [CartItemInline]
 
@@ -42,9 +42,14 @@ class CartAdmin(admin.ModelAdmin):
 class CartItemAdmin(admin.ModelAdmin):
     list_display = ["product", "quantity", "cart", "updated_at"]
     list_filter = ["product__category"]
-    search_fields = ["product__name", "cart__user__email"]
+    search_fields = [
+        "product__name",
+        "cart__user__email",
+        "cart__user__first_name",
+        "cart__user__last_name",
+    ]
     list_select_related = ["product", "cart__user"]
-    raw_id_fields = ["product", "cart"]
+    autocomplete_fields = ["product", "cart"]
 
 
 class OrderItemInline(admin.TabularInline):
@@ -61,9 +66,15 @@ class OrderItemInline(admin.TabularInline):
 class OrderAdmin(admin.ModelAdmin):
     list_display = ["number", "member", "status", "fulfilment", "total", "created_at"]
     list_filter = ["status", "fulfilment", "pickup_branch", "created_at"]
-    search_fields = ["number", "member__user__email", "member__member_code"]
+    search_fields = [
+        "number",
+        "member__user__email",
+        "member__user__first_name",
+        "member__user__last_name",
+        "member__member_code",
+    ]
     list_select_related = ["member__user"]
-    raw_id_fields = ["member", "payment", "gift_card"]
+    autocomplete_fields = ["member", "payment", "gift_card"]
     # The status only moves through the shop, which keeps stock and gift cards right.
     readonly_fields = ["number", "status", "total", "gift_card_amount"]
     date_hierarchy = "created_at"
@@ -100,13 +111,19 @@ class OrderItemAdmin(admin.ModelAdmin):
     list_filter = ["product__category"]
     search_fields = ["order__number", "product__name"]
     list_select_related = ["order", "product"]
-    raw_id_fields = ["order", "product"]
+    autocomplete_fields = ["order", "product"]
 
 
 @admin.register(GiftCard)
 class GiftCardAdmin(admin.ModelAdmin):
     list_display = ["__str__", "amount", "balance", "recipient_email", "expires_on"]
     list_filter = ["is_active", "expires_on"]
-    search_fields = ["code", "recipient_email", "purchaser__email"]
+    search_fields = [
+        "code",
+        "recipient_email",
+        "purchaser__email",
+        "purchaser__first_name",
+        "purchaser__last_name",
+    ]
     list_select_related = ["purchaser"]
-    raw_id_fields = ["purchaser", "payment"]
+    autocomplete_fields = ["purchaser", "payment"]

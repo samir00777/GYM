@@ -26,9 +26,15 @@ class ChallengeAdmin(admin.ModelAdmin):
 class ChallengeParticipantAdmin(admin.ModelAdmin):
     list_display = ["challenge", "member", "score", "created_at"]
     list_filter = ["challenge"]
-    search_fields = ["member__user__email", "member__member_code", "challenge__title"]
+    search_fields = [
+        "member__user__email",
+        "member__user__first_name",
+        "member__user__last_name",
+        "member__member_code",
+        "challenge__title",
+    ]
     list_select_related = ["challenge", "member__user"]
-    raw_id_fields = ["member"]
+    autocomplete_fields = ["member"]
     readonly_fields = ["score"]
 
 
@@ -44,51 +50,69 @@ class BadgeAdmin(admin.ModelAdmin):
 class MemberBadgeAdmin(admin.ModelAdmin):
     list_display = ["member", "badge", "awarded_at"]
     list_filter = ["badge", "awarded_at"]
-    search_fields = ["member__user__email", "member__member_code", "badge__name"]
+    search_fields = [
+        "member__user__email",
+        "member__user__first_name",
+        "member__user__last_name",
+        "member__member_code",
+        "badge__name",
+    ]
     list_select_related = ["member__user", "badge"]
-    raw_id_fields = ["member"]
+    autocomplete_fields = ["member"]
 
 
 @admin.register(Streak)
 class StreakAdmin(admin.ModelAdmin):
     list_display = ["member", "current", "longest", "last_active_date"]
     list_filter = ["last_active_date"]
-    search_fields = ["member__user__email", "member__member_code"]
+    search_fields = [
+        "member__user__email",
+        "member__user__first_name",
+        "member__user__last_name",
+        "member__member_code",
+    ]
     list_select_related = ["member__user"]
-    raw_id_fields = ["member"]
+    autocomplete_fields = ["member"]
 
 
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
     list_display = ["author", "text", "visibility", "created_at"]
     list_filter = ["visibility", "created_at"]
-    search_fields = ["author__email", "text"]
+    search_fields = ["author__email", "author__first_name", "author__last_name", "text"]
     list_select_related = ["author"]
-    raw_id_fields = ["author", "workout_session"]
+    autocomplete_fields = ["author", "workout_session"]
 
 
 @admin.register(HighFive)
 class HighFiveAdmin(admin.ModelAdmin):
     list_display = ["user", "post", "created_at"]
     list_filter = ["created_at"]
-    search_fields = ["user__email", "post__text"]
+    search_fields = ["user__email", "user__first_name", "user__last_name", "post__text"]
     list_select_related = ["user", "post__author"]
-    raw_id_fields = ["user", "post"]
+    autocomplete_fields = ["user", "post"]
 
 
 @admin.register(Comment)
 class CommentAdmin(admin.ModelAdmin):
     list_display = ["author", "text", "post", "created_at"]
     list_filter = ["created_at"]
-    search_fields = ["author__email", "text"]
+    search_fields = ["author__email", "author__first_name", "author__last_name", "text"]
     list_select_related = ["author", "post__author"]
-    raw_id_fields = ["author", "post"]
+    autocomplete_fields = ["author", "post"]
 
 
 @admin.register(BuddyRequest)
 class BuddyRequestAdmin(admin.ModelAdmin):
     list_display = ["from_member", "to_member", "status", "created_at"]
     list_filter = ["status", "created_at"]
-    search_fields = ["from_member__user__email", "to_member__user__email"]
+    search_fields = [
+        "from_member__user__email",
+        "from_member__user__first_name",
+        "from_member__user__last_name",
+        "to_member__user__email",
+        "to_member__user__first_name",
+        "to_member__user__last_name",
+    ]
     list_select_related = ["from_member__user", "to_member__user"]
-    raw_id_fields = ["from_member", "to_member"]
+    autocomplete_fields = ["from_member", "to_member"]

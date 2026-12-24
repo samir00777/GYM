@@ -15,7 +15,12 @@ from .models import (
     WaitlistEntry,
 )
 
-MEMBER_SEARCH = ("member__member_code", "member__user__email")
+MEMBER_SEARCH = (
+    "member__member_code",
+    "member__user__email",
+    "member__user__first_name",
+    "member__user__last_name",
+)
 
 
 @admin.register(ClassType)
@@ -93,7 +98,7 @@ class ClassBookingAdmin(admin.ModelAdmin):
     list_filter = ("status", "used_credit", "is_late_cancel")
     search_fields = (*MEMBER_SEARCH, "session__class_type__name")
     list_select_related = ("member__user", "session__class_type")
-    raw_id_fields = ("member", "session")
+    autocomplete_fields = ("member", "session")
 
 
 @admin.register(WaitlistEntry)
@@ -102,7 +107,7 @@ class WaitlistEntryAdmin(admin.ModelAdmin):
     list_filter = ("session__class_type",)
     search_fields = MEMBER_SEARCH
     list_select_related = ("member__user", "session__class_type")
-    raw_id_fields = ("member", "session")
+    autocomplete_fields = ("member", "session")
 
 
 @admin.register(OnDemandVideo)
@@ -143,4 +148,4 @@ class FacilityBookingAdmin(admin.ModelAdmin):
     list_filter = ("status", "slot__facility_type", "slot__branch")
     search_fields = MEMBER_SEARCH
     list_select_related = ("member__user", "slot__branch")
-    raw_id_fields = ("member", "slot")
+    autocomplete_fields = ("member", "slot")

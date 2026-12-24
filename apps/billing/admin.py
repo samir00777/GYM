@@ -17,7 +17,12 @@ from .models import (
     WebhookEvent,
 )
 
-MEMBER_SEARCH = ("member__member_code", "member__user__email")
+MEMBER_SEARCH = (
+    "member__member_code",
+    "member__user__email",
+    "member__user__first_name",
+    "member__user__last_name",
+)
 
 
 @admin.register(MembershipPlan)
@@ -44,7 +49,7 @@ class SubscriptionAdmin(admin.ModelAdmin):
     list_filter = ("status", "branch", "plan")
     search_fields = MEMBER_SEARCH
     list_select_related = ("member__user", "plan", "branch")
-    raw_id_fields = ("member", "payer", "payment")
+    autocomplete_fields = ("member", "payer", "payment")
     date_hierarchy = "end_date"
 
 
@@ -80,10 +85,14 @@ class PaymentAdmin(admin.ModelAdmin):
     list_filter = ("status", "purpose", "method", "gateway", "branch")
     search_fields = (*MEMBER_SEARCH, "gateway_order_id", "gateway_payment_id")
     list_select_related = ("member__user", "branch")
-    raw_id_fields = ("member", "coupon", "class_pack")
+    autocomplete_fields = ("member", "coupon", "class_pack")
     # A new state here would move no money. Refunds are made in /billing/refunds/.
     readonly_fields = ("status", "refunded_amount", "fulfilled_at")
     date_hierarchy = "created_at"
+
+    def has_add_permission(self, request):
+        """A sale is made at the counter or in the checkout, so it gets its invoice."""
+        return False
 
 
 @admin.register(WebhookEvent)
@@ -105,9 +114,14 @@ class WebhookEventAdmin(admin.ModelAdmin):
 class InvoiceAdmin(admin.ModelAdmin):
     list_display = ("number", "payment", "taxable_amount", "gst_amount", "created_at")
     list_filter = ("created_at", "payment__purpose")
-    search_fields = ("number", "payment__member__user__email")
+    search_fields = (
+        "number",
+        "payment__member__user__email",
+        "payment__member__user__first_name",
+        "payment__member__user__last_name",
+    )
     list_select_related = ("payment",)
-    raw_id_fields = ("payment",)
+    autocomplete_fields = ("payment",)
     readonly_fields = ("number", "pdf")
 
 
@@ -124,25 +138,37 @@ class CreditWalletAdmin(admin.ModelAdmin):
     list_filter = ("expires_on",)
     search_fields = MEMBER_SEARCH
     list_select_related = ("member__user",)
-    raw_id_fields = ("member",)
+    autocomplete_fields = ("member",)
 
 
 @admin.register(Referral)
 class ReferralAdmin(admin.ModelAdmin):
     list_display = ("referrer", "referred", "reward_given", "created_at")
     list_filter = ("reward_given",)
-    search_fields = ("referrer__user__email", "referred__user__email")
+    search_fields = (
+        "referrer__user__email",
+        "referrer__user__first_name",
+        "referrer__user__last_name",
+        "referred__user__email",
+        "referred__user__first_name",
+        "referred__user__last_name",
+    )
     list_select_related = ("referrer__user", "referred__user")
-    raw_id_fields = ("referrer", "referred")
+    autocomplete_fields = ("referrer", "referred")
 
 
 @admin.register(MembershipTransfer)
 class MembershipTransferAdmin(admin.ModelAdmin):
     list_display = ("subscription", "to_email", "fee", "status", "created_at")
     list_filter = ("status",)
-    search_fields = ("to_email", "subscription__member__user__email")
+    search_fields = (
+        "to_email",
+        "subscription__member__user__email",
+        "subscription__member__user__first_name",
+        "subscription__member__user__last_name",
+    )
     list_select_related = ("subscription__member__user", "subscription__plan")
-    raw_id_fields = ("subscription", "payment")
+    autocomplete_fields = ("subscription", "payment")
 
 
 @admin.register(Refund)
@@ -151,7 +177,12 @@ class RefundAdmin(admin.ModelAdmin):
 
     list_display = ("id", "payment", "amount", "reason", "method", "status", "done_at")
     list_filter = ("status", "reason", "method")
-    search_fields = ("payment__member__user__email", "gateway_refund_id")
+    search_fields = (
+        "payment__member__user__email",
+        "payment__member__user__first_name",
+        "payment__member__user__last_name",
+        "gateway_refund_id",
+    )
     list_select_related = ("payment",)
 
     def has_add_permission(self, request):

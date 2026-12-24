@@ -20,9 +20,15 @@ class CheckInAdmin(admin.ModelAdmin):
         "checked_out_at",
     )
     list_filter = ("method", "branch")
-    search_fields = ("member__member_code", "member__user__email", "trial_pass__code")
+    search_fields = (
+        "member__member_code",
+        "member__user__email",
+        "member__user__first_name",
+        "member__user__last_name",
+        "trial_pass__code",
+    )
     list_select_related = ("member__user", "trial_pass", "branch")
-    raw_id_fields = ("member", "trial_pass")
+    autocomplete_fields = ("member", "trial_pass")
     date_hierarchy = "checked_in_at"
 
 
@@ -32,7 +38,12 @@ class AccessPINAdmin(admin.ModelAdmin):
 
     list_display = ("member", "updated_at")
     list_filter = ("updated_at",)
-    search_fields = ("member__member_code", "member__user__email")
+    search_fields = (
+        "member__member_code",
+        "member__user__email",
+        "member__user__first_name",
+        "member__user__last_name",
+    )
     list_select_related = ("member__user",)
     fields = ("member",)
     readonly_fields = ("member",)

@@ -11,7 +11,7 @@ class TourSlotAdmin(admin.ModelAdmin):
     list_filter = ("branch", "is_active", "starts_at")
     search_fields = ("branch__name", "guide__first_name", "guide__email")
     list_select_related = ("branch", "guide")
-    raw_id_fields = ("guide",)
+    autocomplete_fields = ("guide",)
     date_hierarchy = "starts_at"
 
 
@@ -21,7 +21,7 @@ class TourBookingAdmin(admin.ModelAdmin):
     list_filter = ("status", "slot__branch", "slot__starts_at")
     search_fields = ("reference_code", "name", "phone", "email")
     list_select_related = ("slot__branch",)
-    raw_id_fields = ("slot", "enquiry")
+    autocomplete_fields = ("slot", "enquiry")
     readonly_fields = ("reference_code",)
 
 
@@ -40,4 +40,4 @@ class TourFeedbackAdmin(admin.ModelAdmin):
     list_filter = ("rating", "likely_to_join")
     search_fields = ("booking__name", "booking__reference_code", "liked", "concerns")
     list_select_related = ("booking",)
-    raw_id_fields = ("booking",)
+    autocomplete_fields = ("booking",)

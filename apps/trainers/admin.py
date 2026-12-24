@@ -33,7 +33,7 @@ class TrainerProfileAdmin(admin.ModelAdmin):
     list_filter = ("branch", "level", "is_accepting_clients", "specializations")
     search_fields = ("user__first_name", "user__last_name", "user__email", "slug")
     list_select_related = ("user", "branch")
-    raw_id_fields = ("user",)
+    autocomplete_fields = ("user",)
     filter_horizontal = ("specializations",)
     readonly_fields = ("rating_avg", "rating_count")
 
@@ -44,7 +44,7 @@ class CertificationAdmin(admin.ModelAdmin):
     list_filter = ("year", "issuer")
     search_fields = ("title", "issuer", "trainer__user__first_name")
     list_select_related = ("trainer__user",)
-    raw_id_fields = ("trainer",)
+    autocomplete_fields = ("trainer",)
 
 
 @admin.register(TrainerAvailability)
@@ -53,7 +53,7 @@ class TrainerAvailabilityAdmin(admin.ModelAdmin):
     list_filter = ("weekday", "branch")
     search_fields = ("trainer__user__first_name", "trainer__user__last_name")
     list_select_related = ("trainer__user", "branch")
-    raw_id_fields = ("trainer",)
+    autocomplete_fields = ("trainer",)
 
 
 @admin.register(TrainerReview)
@@ -65,4 +65,4 @@ class TrainerReviewAdmin(admin.ModelAdmin):
     list_editable = ("is_approved",)
     search_fields = ("comment", "trainer__user__first_name", "member__member_code")
     list_select_related = ("trainer__user", "member__user")
-    raw_id_fields = ("trainer", "member")
+    autocomplete_fields = ("trainer", "member")
