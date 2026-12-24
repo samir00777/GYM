@@ -46,6 +46,21 @@ class DemoDataTests(TestCase):
         member = User.objects.get(email="member@example.com")
         self.assertTrue(member.check_password("Strong#Pass123"))
 
+    def test_sample_trainers_have_a_photo_that_is_marked(self):
+        trainers = User.objects.filter(role=User.Role.TRAINER)
+        self.assertEqual({t.has_sample_photo() for t in trainers}, {True})
+        page = self.client.get(reverse("trainers:list"))
+        self.assertContains(page, "Example photo", count=trainers.count())
+        coach = trainers.first()
+        coach.avatar = "avatars/me.jpg"
+        coach.save()
+        self.load()
+        coach.refresh_from_db()
+        self.assertEqual(coach.avatar.name, "avatars/me.jpg")
+        page = self.client.get(coach.trainer_profile.get_absolute_url())
+        self.assertContains(page, "/avatars/me.jpg")
+        self.assertNotContains(page, "Example photo")
+
     def test_every_record_has_a_readable_name(self):
         for model in our_models():
             with self.subTest(model=model.__name__):

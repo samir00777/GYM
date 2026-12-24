@@ -346,7 +346,7 @@ input::-webkit-calendar-picker-indicator { margin-inline-start: .25rem; }
 }
 
 /* Avatars */
-.gf-avatar { display: inline-grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(145deg, color-mix(in srgb, var(--tint, var(--gf-text-muted)) 46%, #10161D), #10161D); border: 1px solid color-mix(in srgb, var(--tint, var(--gf-border)) 55%, transparent); color: #F2F5F7; font-family: var(--gf-font-head); font-size: 1.25rem; object-fit: cover; }
+.gf-avatar { display: inline-grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(145deg, color-mix(in srgb, var(--tint, var(--gf-text-muted)) 46%, #10161D), #10161D); border: 1px solid color-mix(in srgb, var(--tint, var(--gf-border)) 55%, transparent); color: #F2F5F7; font-family: var(--gf-font-head); font-size: 1.25rem; object-fit: cover; object-position: 50% 12%; }
 .gf-avatar.lg { width: 112px; height: 112px; font-size: 2.75rem; }
 
 /* Progress ring, gauge and bar */
@@ -475,9 +475,10 @@ input::-webkit-calendar-picker-indicator { margin-inline-start: .25rem; }
 .gf-trainer { overflow: hidden; }
 .gf-trainer .gf-portrait { margin: -1.5rem -1.5rem 1.125rem; border-radius: 17px 17px 0 0; }
 /* A trainer's photo, or their initials over a weight plate in their own colour */
-.gf-portrait { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: radial-gradient(circle at 50% 118%, color-mix(in srgb, var(--tint) 78%, transparent), transparent 68%), linear-gradient(160deg, #1A222C, #0A0E13); }
-.gf-portrait > img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.gf-portrait { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: 12px; background: radial-gradient(circle at 50% 118%, color-mix(in srgb, var(--tint) 78%, transparent), transparent 68%), linear-gradient(160deg, #1A222C, #0A0E13); }
+.gf-portrait > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
 .gf-card:hover .gf-portrait > img { transform: scale(1.05); }
+.gf-portrait > small { position: absolute; bottom: .5rem; left: .5rem; padding: .125rem .5rem; border-radius: 6px; background: rgba(7, 9, 12, .78); color: #F2F5F7; }
 .gf-portrait > span { position: relative; font-family: var(--gf-font-head); font-size: 5rem; line-height: 1; letter-spacing: 1px; color: #F2F5F7; }
 .gf-portrait > span::before { content: ""; position: absolute; top: 50%; left: 50%; width: 11.5rem; height: 11.5rem; transform: translate(-50%, -50%); border: 2px solid color-mix(in srgb, var(--tint) 70%, transparent); border-radius: 50%; box-shadow: 0 0 0 16px rgba(255, 255, 255, .035), 0 0 0 18px color-mix(in srgb, var(--tint) 26%, transparent); }
 .gf-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 1.5rem; align-items: stretch; }

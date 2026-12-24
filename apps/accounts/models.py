@@ -32,6 +32,10 @@ def hash_code(text: str) -> str:
     return salted_hmac("accounts.code", text, algorithm="sha256").hexdigest()
 
 
+# The sample data saves its pictures under names that start like this.
+SAMPLE_PHOTO = "avatars/sample-"
+
+
 class User(AbstractUser):
     """Logs in by email and has one role."""
 
@@ -92,6 +96,10 @@ class User(AbstractUser):
 
     def is_trainer(self):
         return self.role == self.Role.TRAINER
+
+    def has_sample_photo(self) -> bool:
+        """The picture shows nobody who exists, so pages must say that it is an example."""
+        return self.avatar.name.startswith(SAMPLE_PHOTO)
 
     def is_staff_role(self):
         return self.role in (

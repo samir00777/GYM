@@ -1,5 +1,6 @@
 """Pictures and symbols: the right one for each item, and none that is missing."""
 
+import mimetypes
 import re
 from pathlib import Path
 
@@ -125,6 +126,9 @@ class ArtTagTests(SimpleTestCase):
         page = Template('{% include "components/page_header.html" with title="Hi" %}')
         self.assertNotIn("has-art", page.render(Context()))
         self.assertIn("has-art", page.render(Context({"art": "gym"})))
+
+    def test_server_knows_the_type_of_our_pictures(self):
+        self.assertEqual(mimetypes.guess_type("coach.webp")[0], "image/webp")
 
     def test_tint_is_steady(self):
         self.assertEqual(gainz_tags.tint("Asha Verma"), gainz_tags.tint("Asha Verma"))

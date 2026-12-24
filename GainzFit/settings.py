@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import mimetypes
 import sys
 import tempfile
 from pathlib import Path
@@ -228,6 +229,8 @@ STORAGES = {
 
 # Uploaded files
 
+# Python 3.11 does not know this type, and browsers are told not to guess.
+mimetypes.add_type("image/webp", ".webp")
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 

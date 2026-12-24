@@ -1,6 +1,12 @@
 from datetime import date
+from pathlib import Path
+
+from django.core.files import File
 
 from .models import User
+
+# Pictures made by a computer for the sample trainers. They show nobody who exists.
+PHOTOS = Path(__file__).parent / "demo_photos"
 
 
 def demo_user(ctx, email, name, role, **fields):
@@ -13,6 +19,14 @@ def demo_user(ctx, email, name, role, **fields):
     user.set_password(ctx.password)
     user.save()
     return user
+
+
+def give_sample_photo(user):
+    """Never replaces a photo that somebody has uploaded."""
+    photo = PHOTOS / f"{user.first_name}-{user.last_name}.webp".lower()
+    if not user.avatar and photo.exists():
+        with photo.open("rb") as file:
+            user.avatar.save(f"sample-{photo.name}", File(file))
 
 
 def load(ctx):
@@ -80,3 +94,5 @@ def load(ctx):
         )
         for number, (email, name, gender, branch) in enumerate(coaches, 1)
     ]
+    for user in ctx.trainer_users:
+        give_sample_photo(user)
