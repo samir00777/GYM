@@ -47,6 +47,42 @@ not its branches.
 These shop goods have no photo yet: `belt`, `creatine`, `shaker`, `straps`, `tee`. A stock photo would show a
 different product than the one for sale. Upload your own product photos at `/admin/`.
 
+## Body map
+
+`static/img/muscles/map.svg` holds the front and the back of the body, one shape per muscle. The outlines come
+from [react-native-body-highlighter](https://www.npmjs.com/package/react-native-body-highlighter) 3.2.0 by
+ELABBASSI Hicham, MIT License. For GainzFit they were cut into single muscles (shoulder, chest, trapezius, biceps
+and triceps in their parts), and the side of the hip and the twelve deep muscles were drawn new.
+
+What each muscle does was checked against
+[OpenStax, Anatomy and Physiology 2e, chapter 11](https://openstax.org/books/anatomy-and-physiology-2e/pages/11-4-axial-muscles-of-the-abdominal-wall-and-thorax)
+and, where that book is unclear, a second source ([gluteus minimus](https://statpearls.com/point-of-care/22327),
+[fibularis muscles](https://en.wikipedia.org/wiki/Fibularis_muscles)). No text or drawing was copied from them.
+
+```
+MIT License
+
+Copyright (c) 2022 ELABBASSI Hicham
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Background video
 
 See `docs/BACKGROUND_VIDEO.md`.

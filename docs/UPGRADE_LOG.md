@@ -413,3 +413,27 @@ Samir: at 100% zoom there is too much empty space left and right, make it half.
 - Small boxes stay narrow in the middle on purpose: "Page not found", one-field forms, the ticket after a booking.
 - Checked: 57 pages at six widths without anything sticking out, 14 changed pages with axe without a new finding, all
   1,062 tests.
+
+## Body map with every muscle on its own (24 December 2026, asked for in the chat)
+
+Samir: abs and side muscles were one area, the shoulder has three parts, muscles are missing. Find fitting exercises for
+each muscle.
+
+- The map had 13 areas. It now has 57 single muscles, 45 outer and 12 deep ones: shoulder front, side and rear plus the
+  rotator cuff, chest in three parts, trapezius in three, biceps heads, triceps heads, upper and lower abs, outer and
+  inner obliques, deep abs, all quads, hamstrings, inner thighs, hip flexors, calves, shins, neck.
+- New model `Muscle` below `MuscleGroup`. The groups stay, because programs, swaps and injuries work with them. Four
+  groups are new: neck, hip flexors, inner thighs, shins.
+- `Exercise` has `targets` and `assists`, the exact muscles. All 82 old exercises got them, 96 exercises are new. Every
+  muscle has at least two exercises, one of them without equipment. Tests check this.
+- One drawing, `static/img/muscles/map.svg`, replaces 14 pictures. It is used on the body map, the exercise pages and
+  cards, the workout summary and the injury form. Licence and sources: `docs/IMAGE_CREDITS.md`.
+- The page takes `?muscle=` with a muscle or a group (old links still work) and `?layer=deep`. The exercise filter and
+  the search know the single muscles and their anatomical names.
+- The program generator takes the part of a muscle group that had the least work that week, and uses exercises for
+  small helper muscles only when nothing else is left.
+- Changed tests, on purpose: heat levels are now per muscle ("vastus-lateralis" instead of "quads"), the library has two
+  glute bridges, the old picture test is replaced by tests of the drawing, and the browser test finds the muscle by what
+  is under the pointer.
+- MuscleWiki and Britannica refuse automatic reading. The facts were checked with OpenStax instead.
+- After an update run `python manage.py migrate` and `python manage.py load_exercises`.
