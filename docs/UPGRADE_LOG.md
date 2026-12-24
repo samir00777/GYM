@@ -440,8 +440,10 @@ each muscle.
 
 ## Realistic trainer pictures (24 December 2026, asked for in the chat)
 
-- The six sample trainers had no photo, only letters in a circle. They now have realistic portraits, made with the picture
-  tool of Canva from descriptions of invented people. Files: `apps/accounts/demo_photos/`.
+- The six sample trainers had no photo, only letters in a circle. They now have realistic portraits, made with AI picture
+  tools from descriptions of invented people. Files: `apps/accounts/demo_photos/`, tools: `docs/IMAGE_CREDITS.md`.
+- Second version on the same day: Samir said that nobody looked like a trainer. Now all six wear one black and lime team
+  shirt with "TRAINER" on it, are athletic and stand with their equipment. `seed_demo` renews an old example picture.
 - Section 5.9 of the plan says not to show generated people as trainers. Samir asked for them in the chat, and the chat
   comes first. Every picture is marked "Example photo", like the branch pictures, and `/photo-credits/` explains it. An
   uploaded photo replaces the picture and the mark, and `seed_demo` never overwrites an uploaded photo.
