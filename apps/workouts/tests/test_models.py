@@ -191,9 +191,15 @@ class WorkoutsModelTests(TestCase):
         heatmap = muscle_volume_heatmap(session)
         self.assertEqual(heatmap["rows"][0]["name"], "Quads")
         self.assertEqual(heatmap["rows"][0]["sets"], 4)
-        self.assertEqual(heatmap["levels"], {"quads": 4, "glutes": 2, "hamstrings": 2})
+        names = {row["name"] for row in heatmap["rows"]}
+        self.assertEqual(names, {"Quads", "Glutes", "Hamstrings", "Inner thighs"})
+        levels = heatmap["levels"]
+        self.assertEqual((levels["vastus-lateralis"], levels["glute-max"]), (4, 2))
+        self.assertNotIn("glute-med", levels)
         self.assertEqual(muscle_volume_heatmap(self.member), heatmap)
-        self.assertIn("chest", muscle_volume_heatmap(self.member, days=30)["levels"])
+        self.assertIn(
+            "middle-chest", muscle_volume_heatmap(self.member, days=30)["levels"]
+        )
         self.assertEqual(muscle_volume_heatmap(make_member())["rows"], [])
 
     def test_plateau(self):

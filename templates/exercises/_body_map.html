@@ -1,35 +1,24 @@
 {% comment %}
-Front and back body map. Shapes carry data-muscle="<MuscleGroup.slug>"; a muscle seen
-from both sides has two shapes with the same slug.
-  {% include "exercises/_body_map.html" %}                          shapes are buttons to pick from
-  {% include "exercises/_body_map.html" with selected=slug %}       one muscle starts switched on
+Front and back body map. The shapes live in static/img/muscles/map.svg, one per muscle.
+  {% include "exercises/_body_map.html" %}                          shapes are buttons, one per muscle group
+  {% include "exercises/_body_map.html" with selected=slug %}       one group starts switched on
   {% include "exercises/_body_map.html" with map_target="id_muscle_group" %}
       with static/js/exercises-body-map.js loaded, a pick also fills that <select>
       (its options are matched by value or by text) and fires "gainz:muscle" with {slug, name}
-  {% include "exercises/_body_map.html" with map_mode="links" %}    shapes link to ?muscle=<slug> on the body map page
-  {% include "exercises/_body_map.html" with map_mode="heat" heat=levels %}  picture only; heat = {slug: 0 to 4} sets data-heat
-{% endcomment %}<div class="gf-body-map" data-body-map{% if map_target %} data-target="{{ map_target }}"{% endif %}>
-<svg viewBox="0 0 460 430" role="{% if map_mode == "heat" %}img{% else %}group{% endif %}" aria-label="{{ map_label|default:"Body map, front and back" }}">
-  <style>.gf-body-base{fill:var(--gf-border)}.gf-body-map text{fill:var(--gf-text-muted);font-size:14px}</style>
-  <g class="gf-body-base" aria-hidden="true"><ellipse cx="115" cy="28" rx="16" ry="21"/><path d="M114 46L125 46L126 61C133 70 147 72 159 73C174 74 182 86 182 102C185 116 186 130 185 142C192 158 195 184 194 207C200 214 200 232 192 240C183 240 177 226 177 210C169 192 163 172 162 152C158 140 158 128 157 120C156 134 151 146 152 160C153 176 160 188 164 206C169 236 166 268 159 293C161 312 158 342 149 378C148 388 154 396 152 402L129 402C127 394 129 386 129 378C124 350 122 320 127 298C122 270 119 240 119 219L114 214Z"/><path d="M116 46L105 46L104 61C97 70 83 72 71 73C56 74 48 86 48 102C45 116 44 130 45 142C38 158 35 184 36 207C30 214 30 232 38 240C47 240 53 226 53 210C61 192 67 172 68 152C72 140 72 128 73 120C74 134 79 146 78 160C77 176 70 188 66 206C61 236 64 268 71 293C69 312 72 342 81 378C82 388 76 396 78 402L101 402C103 394 101 386 101 378C106 350 108 320 103 298C108 270 111 240 111 219L116 214Z"/></g>
-  {% include "exercises/_body_shape.html" with slug="shoulders" name="Shoulders" view="front" d="M155 77C168 76 179 86 179 102C179 110 175 114 170 112C167 101 162 92 155 86ZM75 77C62 76 51 86 51 102C51 110 55 114 60 112C63 101 68 92 75 86Z" %}
-  {% include "exercises/_body_shape.html" with slug="chest" name="Chest" view="front" d="M117 84C127 78 143 78 153 87C158 97 157 108 149 114C137 120 123 119 117 113ZM113 84C103 78 87 78 77 87C72 97 73 108 81 114C93 120 107 119 113 113Z" %}
-  {% include "exercises/_body_shape.html" with slug="biceps" name="Biceps" view="front" d="M161 112C165 116 175 116 180 116C183 128 183 140 180 153C175 156 169 155 166 152C162 140 160 126 161 112ZM69 112C65 116 55 116 50 116C47 128 47 140 50 153C55 156 61 155 64 152C68 140 70 126 69 112Z" %}
-  {% include "exercises/_body_shape.html" with slug="forearms" name="Forearms" view="front" d="M167 158C173 160 179 160 183 157C189 172 191 190 190 207L180 209C174 194 169 176 167 158ZM63 158C57 160 51 160 47 157C41 172 39 190 40 207L50 209C56 194 61 176 63 158Z" %}
-  {% include "exercises/_body_shape.html" with slug="core" name="Core" view="front" d="M117 120L132 122L132 137L117 137ZM113 120L98 122L98 137L113 137ZM117 140L132 140L132 156L117 156ZM113 140L98 140L98 156L113 156ZM117 159L132 159L132 176L117 176ZM113 159L98 159L98 176L113 176ZM117 179L133 179C132 193 126 204 117 211ZM113 179L97 179C98 193 104 204 113 211ZM136 122C143 122 149 120 153 117C153 130 148 144 149 160C150 172 153 180 156 188C151 194 145 198 138 200C136 180 135 146 136 122ZM94 122C87 122 81 120 77 117C77 130 82 144 81 160C80 172 77 180 74 188C79 194 85 198 92 200C94 180 95 146 94 122Z" %}
-  {% include "exercises/_body_shape.html" with slug="quads" name="Quads" view="front" d="M157 194C165 218 165 256 156 288C151 293 144 293 140 288C130 268 123 242 122 220C135 214 148 206 157 194ZM73 194C65 218 65 256 74 288C79 293 86 293 90 288C100 268 107 242 108 220C95 214 82 206 73 194Z" %}
-  {% include "exercises/_body_shape.html" with slug="calves" name="Calves" view="front" d="M131 304C140 299 153 302 155 319C155 342 149 364 145 380L133 380C128 356 126 326 131 304ZM99 304C90 299 77 302 75 319C75 342 81 364 85 380L97 380C102 356 104 326 99 304Z" %}
-  <text x="115" y="424" text-anchor="middle" aria-hidden="true">Front</text>
-  <g class="gf-body-base" aria-hidden="true"><ellipse cx="345" cy="28" rx="16" ry="21"/><path d="M344 46L355 46L356 61C363 70 377 72 389 73C404 74 412 86 412 102C415 116 416 130 415 142C422 158 425 184 424 207C430 214 430 232 422 240C413 240 407 226 407 210C399 192 393 172 392 152C388 140 388 128 387 120C386 134 381 146 382 160C383 176 390 188 394 206C399 236 396 268 389 293C391 312 388 342 379 378C378 388 384 396 382 402L359 402C357 394 359 386 359 378C354 350 352 320 357 298C352 270 349 240 349 219L344 214Z"/><path d="M346 46L335 46L334 61C327 70 313 72 301 73C286 74 278 86 278 102C275 116 274 130 275 142C268 158 265 184 266 207C260 214 260 232 268 240C277 240 283 226 283 210C291 192 297 172 298 152C302 140 302 128 303 120C304 134 309 146 308 160C307 176 300 188 296 206C291 236 294 268 301 293C299 312 302 342 311 378C312 388 306 396 308 402L331 402C333 394 331 386 331 378C336 350 338 320 333 298C338 270 341 240 341 219L346 214Z"/></g>
-  {% include "exercises/_body_shape.html" with slug="upper-back" name="Upper back" view="back" d="M347 54L354 55C357 68 369 75 382 78C381 89 375 99 366 106C358 113 352 122 347 134ZM343 54L336 55C333 68 321 75 308 78C309 89 315 99 324 106C332 113 338 122 343 134Z" %}
-  {% include "exercises/_body_shape.html" with slug="shoulders" name="Shoulders" view="back" d="M385 77C398 76 409 86 409 102C409 110 405 114 400 112C397 101 392 92 385 86ZM305 77C292 76 281 86 281 102C281 110 285 114 290 112C293 101 298 92 305 86Z" %}
-  {% include "exercises/_body_shape.html" with slug="triceps" name="Triceps" view="back" d="M391 112C395 116 405 116 410 116C413 128 413 140 410 153C405 156 399 155 396 152C392 140 390 126 391 112ZM299 112C295 116 285 116 280 116C277 128 277 140 280 153C285 156 291 155 294 152C298 140 300 126 299 112Z" %}
-  {% include "exercises/_body_shape.html" with slug="forearms" name="Forearms" view="back" d="M397 158C403 160 409 160 413 157C419 172 421 190 420 207L410 209C404 194 399 176 397 158ZM293 158C287 160 281 160 277 157C271 172 269 190 270 207L280 209C286 194 291 176 293 158Z" %}
-  {% include "exercises/_body_shape.html" with slug="lats" name="Lats" view="back" d="M369 109C377 105 383 98 386 91C389 104 386 120 383 134C381 144 379 152 377 160C366 156 354 149 349 139C354 127 360 116 369 109ZM321 109C313 105 307 98 304 91C301 104 304 120 307 134C309 144 311 152 313 160C324 156 336 149 341 139C336 127 330 116 321 109Z" %}
-  {% include "exercises/_body_shape.html" with slug="lower-back" name="Lower back" view="back" d="M347 143C354 153 365 160 377 164C378 172 380 179 383 185C370 184 357 189 347 197ZM343 143C336 153 325 160 313 164C312 172 310 179 307 185C320 184 333 189 343 197Z" %}
-  {% include "exercises/_body_shape.html" with slug="glutes" name="Glutes" view="back" d="M347 202C357 191 373 187 386 191C395 206 396 222 391 234C378 244 358 242 347 233ZM343 202C333 191 317 187 304 191C295 206 294 222 299 234C312 244 332 242 343 233Z" %}
-  {% include "exercises/_body_shape.html" with slug="hamstrings" name="Hamstrings" view="back" d="M352 242C365 248 381 246 393 239C394 258 391 276 385 291C378 296 367 296 361 291C355 276 352 260 352 242ZM338 242C325 248 309 246 297 239C296 258 299 276 305 291C312 296 323 296 329 291C335 276 338 260 338 242Z" %}
-  {% include "exercises/_body_shape.html" with slug="calves" name="Calves" view="back" d="M359 304C369 298 384 301 386 318C386 340 380 356 374 368C367 368 361 361 359 351C356 335 356 319 359 304ZM331 304C321 298 306 301 304 318C304 340 310 356 316 368C323 368 329 361 331 351C334 335 334 319 331 304Z" %}
-  <text x="345" y="424" text-anchor="middle" aria-hidden="true">Back</text>
-</svg>
+  {% include "exercises/_body_map.html" with map_mode="links" selected=slugs map_caption=name %}
+      one link per single muscle to ?muscle=<slug> on the body map page; deep=True shows the deep layer
+  {% include "exercises/_body_map.html" with map_mode="heat" heat=levels %}
+      picture only; heat = {muscle slug: 0 to 4} sets data-heat
+{% endcomment %}{% load static body_map_tags %}{% static "img/muscles/map.svg" as map %}{% body_map_views map_mode deep selected heat as views %}<div class="gf-body-map{% if deep %} is-deep{% endif %}{% if map_mode == "heat" %} is-picture{% endif %}" data-body-map{% if map_target %} data-target="{{ map_target }}"{% endif %}>
+  <div class="gf-body-views">
+    {% for view in views %}<figure>
+      <svg viewBox="{{ view.box }}" role="{% if map_mode == "heat" %}img{% else %}group{% endif %}" aria-label="{{ map_label|default:"Body map" }}, {{ view.name }}">
+        <use class="gf-body-base" href="{{ map }}#{{ view.name }}" aria-hidden="true"/>
+        {% for shape in view.shapes %}{% if map_mode == "links" %}<a href="{% url "exercises:muscle_map" %}?muscle={{ shape.slug }}#muscle-exercises" data-muscle="{{ shape.slug }}" data-name="{{ shape.name }}" aria-label="{{ shape.name }}, {{ view.name }} view"{% if shape.on %} class="on" aria-current="true"{% endif %}>{% elif map_mode == "heat" %}<g data-muscle="{{ shape.slug }}" data-heat="{{ shape.heat }}">{% else %}<g role="button" tabindex="0" data-muscle="{{ shape.slug }}" data-name="{{ shape.name }}" aria-label="{{ shape.name }}, {{ view.name }} view" aria-pressed="{{ shape.on|yesno:"true,false" }}"{% if shape.on %} class="on"{% endif %}>{% endif %}<title>{{ shape.name }}</title>{% for id in shape.ids %}<use href="{{ map }}#{{ id }}"/>{% endfor %}{% if map_mode == "links" %}</a>{% else %}</g>{% endif %}
+        {% endfor %}
+      </svg>
+      <figcaption aria-hidden="true">{{ view.name|title }}</figcaption>
+    </figure>{% endfor %}
+  </div>
+  {% if map_mode != "heat" %}<p class="gf-map-name" data-map-name="{{ map_caption }}" aria-hidden="true"></p>{% endif %}
 </div>

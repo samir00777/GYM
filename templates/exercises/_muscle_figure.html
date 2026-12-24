@@ -1,0 +1,1 @@
+{% load static %}{% static "img/muscles/map.svg" as map %}<svg class="gf-muscle-figure" viewBox="{{ box }}" aria-hidden="true"><use href="{{ map }}#{{ view }}"/>{% for id in helpers %}<use class="is-help" href="{{ map }}#{{ id }}"/>{% endfor %}{% for id in targets %}<use class="is-main" href="{{ map }}#{{ id }}"/>{% endfor %}</svg>

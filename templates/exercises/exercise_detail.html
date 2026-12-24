@@ -29,8 +29,8 @@
         <h2>Muscles</h2>
         {% include "exercises/_body_map.html" with map_mode="heat" map_label="Muscles this exercise trains" %}
         <ul class="gf-list mt-3">
-          <li><span><i class="gf-heat-dot" data-heat="4"></i> Main muscle</span><span>{{ exercise.primary_muscle.name }}</span></li>
-          <li><span><i class="gf-heat-dot" data-heat="2"></i> Helps</span><span>{% for muscle in exercise.synergists.all %}{{ muscle.name }}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}</span></li>
+          <li><span><i class="gf-heat-dot" data-heat="4"></i> Main muscle{{ exercise.targets.all|length|pluralize }}</span><span>{% for muscle in exercise.targets.all %}<a href="{% url 'exercises:muscle_map' %}?muscle={{ muscle.slug }}#muscle-exercises">{{ muscle.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}{{ exercise.primary_muscle.name }}{% endfor %}</span></li>
+          <li><span><i class="gf-heat-dot" data-heat="2"></i> Helps</span><span>{% if exercise.targets.all %}{% for muscle in exercise.assists.all %}<a href="{% url 'exercises:muscle_map' %}?muscle={{ muscle.slug }}#muscle-exercises">{{ muscle.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}{% else %}{% for muscle in exercise.synergists.all %}{{ muscle.name }}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}{% endif %}</span></li>
           <li><span><i class="gf-heat-dot" data-heat="1"></i> Keeps you steady</span><span>{% for muscle in exercise.stabilizers.all %}{{ muscle.name }}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}</span></li>
         </ul>
       </section>

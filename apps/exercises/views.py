@@ -11,8 +11,12 @@ from .services import (
     muscle_role_levels,
     muscles_with_counts,
     new_exercise_slug,
+    trained_by,
     visible_exercises,
 )
+
+# What exercises/_exercise_card.html shows, to load it in one go.
+CARD_PARTS = ("equipment", "targets", "assists")
 
 
 class ExerciseListView(HTMXTemplateMixin, ListView):
@@ -24,7 +28,7 @@ class ExerciseListView(HTMXTemplateMixin, ListView):
     def get_queryset(self):
         self.filter_form = ExerciseFilterForm(self.request.GET)
         return self.filter_form.filter_queryset(
-            visible_exercises(self.request.user).prefetch_related("equipment")
+            visible_exercises(self.request.user).prefetch_related(*CARD_PARTS)
         )
 
     def get_context_data(self, **kwargs):
@@ -37,7 +41,7 @@ class ExerciseDetailView(DetailView):
 
     def get_queryset(self):
         return visible_exercises(self.request.user).prefetch_related(
-            "synergists", "stabilizers", "equipment"
+            "synergists", "stabilizers", "targets", "assists", "equipment"
         )
 
     def get_context_data(self, **kwargs):
@@ -64,15 +68,31 @@ class MuscleMapView(TemplateView):
     template_name = "exercises/muscle_map.html"
 
     def get_context_data(self, **kwargs):
+        """?muscle= takes a single muscle or a whole group, ?layer=deep the deep layer."""
         context = super().get_context_data(**kwargs)
-        muscles = list(muscles_with_counts())
+        groups = list(muscles_with_counts())
         slug = self.request.GET.get("muscle")
-        selected = next((muscle for muscle in muscles if muscle.slug == slug), None)
-        context.update(muscles=muscles, muscle=selected)
-        if selected:
-            visible = visible_exercises(self.request.user).prefetch_related("equipment")
-            context["exercises"] = visible.filter(primary_muscle=selected)
-            context["helpers"] = visible.filter(synergists=selected)
+        picked = group = None
+        for one in groups:
+            for muscle in [one, *one.muscles.all()]:
+                if muscle.slug == slug:
+                    picked, group = muscle, one
+        single = picked if picked != group else None
+        deep = self.request.GET.get("layer") == "deep"
+        context.update(
+            groups=groups,
+            group=group,
+            muscle=picked,
+            single=single,
+            deep=single.is_deep() if single else deep,
+        )
+        if picked:
+            shown = [single] if single else group.muscles.all()
+            context["selected"] = [muscle.slug for muscle in shown]
+            most, helps = trained_by(slug)
+            visible = visible_exercises(self.request.user).prefetch_related(*CARD_PARTS)
+            context["exercises"] = visible.filter(most).distinct()
+            context["helpers"] = visible.filter(helps).distinct()
         return context
 
 

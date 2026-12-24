@@ -10,7 +10,7 @@ from django.utils import timezone
 
 # Muscles that share a joint. An injury in one also rests the others.
 LINKED_MUSCLES = {
-    "quads": ("hamstrings", "glutes"),
+    "quads": ("hamstrings", "glutes", "hip-flexors"),
     "hamstrings": ("glutes", "lower-back"),
     "glutes": ("hamstrings", "lower-back"),
     "lower-back": ("hamstrings", "glutes"),
@@ -22,6 +22,11 @@ LINKED_MUSCLES = {
     "biceps": ("forearms", "lats"),
     "forearms": ("biceps",),
     "core": ("lower-back",),
+    "neck": ("upper-back",),
+    "hip-flexors": ("quads", "inner-thighs"),
+    "inner-thighs": ("hip-flexors", "hamstrings"),
+    "calves": ("shins",),
+    "shins": ("calves",),
 }
 FULL_BODY = "full-body"
 

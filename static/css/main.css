@@ -9,7 +9,7 @@
 }
 
 /* Headings */
-h1, h2, h3 {
+h1, h2, h3, .gf-ex h4 {
   font-family: var(--gf-font-head);
   font-weight: 400;
   letter-spacing: .5px;
@@ -220,7 +220,7 @@ main { position: relative; isolation: isolate; overflow-x: clip; }
   .gf-grid:is(.is-fit, :has(> :nth-child(3))) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 }
 .gf-static:hover { transform: none; border-color: var(--gf-border); box-shadow: inset 0 1px 0 var(--gf-edge), var(--gf-shadow); }
-.gf-card h2, .gf-card h3 { font-size: 1.5rem; }
+.gf-card h2, .gf-card h3, .gf-ex h4 { font-size: 1.5rem; }
 .gf-card a.stretched-link { color: inherit; text-decoration: none; }
 .gf-card-img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--gf-surface-2); }
 .gf-card-img:not(.gf-media > *) { border-radius: 17px; }
@@ -247,7 +247,7 @@ main { position: relative; isolation: isolate; overflow-x: clip; }
 /* Exercise: words on the left, the trained muscle lit up on the right */
 .gf-ex { display: grid; grid-template-columns: minmax(0, 1fr) 92px; overflow: hidden; }
 .gf-ex > div { padding: 1.25rem .75rem 1.25rem 1.25rem; }
-.gf-ex > img { align-self: stretch; width: 92px; height: 100%; min-height: 176px; padding: .75rem; object-fit: contain; background: radial-gradient(circle at 50% 40%, #243040, #0D1218); }
+.gf-ex > svg { align-self: stretch; width: 100%; height: 100%; min-height: 176px; padding: .625rem .375rem; background: radial-gradient(circle at 50% 40%, #243040, #0D1218); }
 /* Facts in one line, each behind its symbol */
 .gf-meta { display: flex; flex-wrap: wrap; gap: .375rem 1.125rem; margin: 0; padding: 0; list-style: none; color: var(--gf-text-muted); font-size: .9375rem; }
 .gf-meta li { display: inline-flex; align-items: center; gap: .4375rem; }
@@ -403,9 +403,35 @@ input::-webkit-calendar-picker-indicator { margin-inline-start: .25rem; }
 .gf-tabs a.active { background: var(--gf-primary); color: var(--gf-on-primary); }
 
 /* Body map */
-.gf-body-map svg { width: 100%; max-width: 460px; height: auto; }
-.gf-body-map [data-muscle] { fill: var(--gf-surface-2); stroke: var(--gf-text-muted); cursor: pointer; transition: fill .2s; }
-.gf-body-map [data-muscle]:is(:hover, :focus, .on) { fill: var(--gf-primary); }
+.gf-body-map { --gf-body: color-mix(in srgb, var(--gf-text-muted) 26%, var(--gf-surface)); --gf-muscle: color-mix(in srgb, var(--gf-text-muted) 55%, var(--gf-surface)); }
+.gf-body-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; max-width: 720px; margin-inline: auto; }
+.gf-body-views figure { margin: 0; text-align: center; }
+.gf-body-views figcaption { color: var(--gf-text-muted); font-size: .875rem; }
+.gf-body-map svg { width: 100%; height: auto; }
+.gf-body-base { fill: var(--gf-body); }
+.gf-body-map [data-muscle] { fill: var(--gf-muscle); cursor: pointer; transition: fill .15s; }
+.gf-body-map.is-deep [data-muscle] { fill: color-mix(in srgb, var(--gf-secondary) 60%, var(--gf-surface)); }
+.gf-body-map [data-muscle]:is(:hover, :focus) { fill: color-mix(in srgb, var(--gf-primary) 60%, var(--gf-muscle)); }
+.gf-body-map [data-muscle]:is(.on, .is-lit) { fill: var(--gf-primary); }
+.gf-body-map [data-muscle]:focus-visible { outline: none; stroke: var(--gf-text); stroke-width: 5; }
+.gf-map-name { min-height: 1.75rem; margin: .5rem 0 0; font-weight: 600; text-align: center; }
+[data-bs-theme="light"] .gf-body-map [data-muscle].on { stroke: var(--gf-text); stroke-width: 3; }
+/* On a phone the two figures are bigger than the screen: swipe from front to back. */
+@media (max-width: 575.98px) {
+  .gf-body-map:not(.is-picture) .gf-body-views { grid-template-columns: repeat(2, 84%); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .gf-body-map:not(.is-picture) figure { scroll-snap-align: center; }
+}
+@media (min-width: 992px) { .gf-map-card { position: sticky; top: 6rem; } }
+.gf-map-card .gf-body-views { max-width: min(720px, calc((100vh - 17rem) * 1.03)); }
+.gf-muscle-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 1rem; }
+.gf-muscle-list a { color: var(--gf-text); text-decoration: none; }
+.gf-muscle-list a:hover { text-decoration: underline; }
+.gf-muscle-list ul { margin: 0; padding: 0; list-style: none; }
+.gf-muscle-list li { display: flex; gap: .5rem; padding: .3125rem 0; }
+.gf-muscle-list li > :last-child { margin-left: auto; font-variant-numeric: tabular-nums; }
+.gf-muscle-figure { fill: #4D5C6E; }
+.gf-muscle-figure .is-help { fill: color-mix(in srgb, #C6FF00 42%, #4D5C6E); }
+.gf-muscle-figure .is-main { fill: #C6FF00; }
 
 /* Reveal on scroll and HTMX swaps */
 .js .gf-reveal:not(.is-seen) { opacity: 0; transform: translateY(24px); }

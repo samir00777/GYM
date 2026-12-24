@@ -1,6 +1,6 @@
 /* Body map levels, shared by the exercise pages and the workout summary */
 .gf-body-map [data-heat] { cursor: default; }
-.gf-body-map [data-heat="0"]:hover { fill: var(--gf-surface-2); }
+.gf-body-map [data-heat="0"], .gf-body-map [data-heat="0"]:hover { fill: var(--gf-muscle); }
 .gf-body-map [data-heat="1"], .gf-body-map [data-heat="1"]:hover { fill: color-mix(in srgb, var(--gf-secondary) 25%, var(--gf-surface-2)); }
 .gf-body-map [data-heat="2"], .gf-body-map [data-heat="2"]:hover { fill: color-mix(in srgb, var(--gf-secondary) 50%, var(--gf-surface-2)); }
 .gf-body-map [data-heat="3"], .gf-body-map [data-heat="3"]:hover { fill: color-mix(in srgb, var(--gf-secondary) 75%, var(--gf-surface-2)); }

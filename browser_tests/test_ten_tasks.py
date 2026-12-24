@@ -42,13 +42,14 @@ WAIT = 10_000  # milliseconds
 # A muscle is drawn as two halves with a gap, so its middle is empty. This finds a spot
 # on the muscle itself, measured from the top left corner of its box on the screen.
 SPOT_ON_SHAPE = """shape => {
-  const box = shape.getBBox(), screen = shape.getBoundingClientRect();
+  shape.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+  const box = shape.getBoundingClientRect();
   for (const down of [0.5, 0.4, 0.6, 0.3, 0.7])
     for (let across = 0.02; across < 1; across += 0.02) {
       const [x, y] = [box.x + box.width * across, box.y + box.height * down];
-      const inside = dx => shape.isPointInFill(new DOMPoint(x + dx, y));
-      if (inside(-2) && inside(0) && inside(2))
-        return { x: screen.width * across, y: screen.height * down };
+      const hit = dx => document.elementFromPoint(x + dx, y)?.closest("[data-muscle]");
+      if (hit(-1) === shape && hit(0) === shape && hit(1) === shape)
+        return { x: box.width * across, y: box.height * down };
     }
 }"""
 
@@ -283,6 +284,7 @@ class TenTasks:
         self.log_in()
         self.open("/assessments/injuries/new/")
         muscle = self.main.get_by_role("button", name="Calves, back view")
+        expect(muscle).to_be_visible()
         muscle.click(position=muscle.evaluate(SPOT_ON_SHAPE))
         expect(self.main.get_by_label("Where does it hurt")).to_have_value(
             re.compile(".")

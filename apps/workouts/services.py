@@ -339,10 +339,12 @@ def muscle_volume_heatmap(member_or_session, days: int = 7) -> dict:
     """Sets per muscle in one workout, or in a member's last days.
 
     A set counts fully for the main muscle and half for each helper. Returns
-    {"levels": {slug: 1 to 4}, "rows": [{"name", "slug", "sets", "level", "percent"}]}
-    with the most trained muscle first; levels feeds exercises/_body_map.html as heat.
+    {"levels": {muscle slug: 1 to 4}, "rows": [{"name", "slug", "sets", "level",
+    "percent"}]}. The rows are muscle groups with the most trained one first; levels
+    holds the single muscles and feeds exercises/_body_map.html as heat.
     """
     from apps.exercises.models import Exercise
+    from apps.exercises.services import muscles_by_group, muscles_worked
 
     sets = SetLog.objects.exclude(set_type=SetLog.SetType.WARM_UP)
     if isinstance(member_or_session, WorkoutSession):
@@ -356,10 +358,15 @@ def muscle_volume_heatmap(member_or_session, days: int = 7) -> dict:
     exercises = (
         Exercise.objects.filter(pk__in=counts)
         .select_related("primary_muscle")
-        .prefetch_related("synergists")
+        .prefetch_related("synergists", "targets", "assists")
     )
+    by_group = muscles_by_group()
+    single: dict[str, Decimal] = {}
     totals: dict[tuple[str, str], Decimal] = {}
     for exercise in exercises:
+        for slug, level in muscles_worked(exercise, by_group).items():
+            share = Decimal(level) / 4 * counts[exercise.pk]
+            single[slug] = single.get(slug, Decimal(0)) + share
         shares = [(exercise.primary_muscle, Decimal(1))]
         shares += [(muscle, Decimal("0.5")) for muscle in exercise.synergists.all()]
         for muscle, share in shares:
@@ -378,7 +385,9 @@ def muscle_volume_heatmap(member_or_session, days: int = 7) -> dict:
             totals.items(), key=lambda entry: (-entry[1], entry[0])
         )
     ]
-    return {"levels": {row["slug"]: row["level"] for row in rows}, "rows": rows}
+    peak = max(single.values(), default=Decimal(1))
+    levels = {slug: ceil(total * 4 / peak) for slug, total in single.items()}
+    return {"levels": levels, "rows": rows}
 
 
 def _best_by_session(member, exercise=None, since: date | None = None) -> dict:

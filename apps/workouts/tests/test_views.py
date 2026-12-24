@@ -245,7 +245,7 @@ class WorkoutsViewTests(TestCase):
         add_set(session, Exercise.objects.get(slug="plank"), 0, 3)
         response = self.client.get(self.url("summary", session.pk))
         self.assertContains(response, "Next time: 66.5 kg")
-        self.assertContains(response, 'data-muscle="chest" data-heat="4"')
+        self.assertContains(response, 'data-muscle="middle-chest" data-heat="4"')
         self.assertContains(response, "Record")
         empty = make_session(self.member)
         self.assertContains(

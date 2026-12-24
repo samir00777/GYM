@@ -10,10 +10,6 @@ from apps.core.utils import format_inr, whatsapp_link
 register = template.Library()
 
 TINTS = ("strength", "cardio", "yoga", "recovery", "dance", "boxing")
-MUSCLES = {
-    "biceps", "calves", "chest", "core", "forearms", "glutes", "hamstrings", "lats",
-    "lower-back", "quads", "shoulders", "triceps", "upper-back",
-}  # fmt: skip
 
 
 @register.simple_tag
@@ -27,12 +23,6 @@ def art_url(item):
 def card_art(item, photo=None, alt=""):
     """The uploaded photo of an item, or else the stand-in picture that fits it."""
     return {"url": photo.url if photo else art_url(item), "alt": alt if photo else ""}
-
-
-@register.simple_tag
-def muscle_url(slug):
-    """Small body figure with one muscle lit up."""
-    return static(f"img/muscles/{slug if slug in MUSCLES else 'body'}.svg")
 
 
 @register.simple_tag

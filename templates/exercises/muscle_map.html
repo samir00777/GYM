@@ -1,32 +1,50 @@
 {% extends "base.html" %}
-{% block title %}Body map · {{ SITE_NAME }}{% endblock %}
-{% block meta_description %}Pick a muscle on the body map to see the exercises that train it.{% endblock %}
+{% load static %}
+{% block title %}{% if muscle %}{{ muscle.name }} exercises{% else %}Body map{% endif %} · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{% if single %}{{ single.name }} ({{ single.latin }}): what the muscle does and the exercises that train it.{% else %}Pick a muscle on the body map to see the exercises that train it.{% endif %}{% endblock %}
 {% block content %}
 <div class="container gf-page">
-  {% include "components/page_header.html" with title="Body map" text="Pick a muscle to see the exercises that train it." %}
+  {% include "components/page_header.html" with title="Body map" text="Every muscle on its own. Pick one to see what it does and which exercises train it." %}
   {% include "exercises/_tabs.html" %}
   <div class="row g-4">
     <div class="col-lg-5">
-      <div class="gf-card gf-pad gf-static">
-        {% include "exercises/_body_map.html" with map_mode="links" selected=muscle.slug %}
-        <nav class="gf-chips mt-3" aria-label="Muscles">
-          {% for item in muscles %}<a class="gf-chip{% if item == muscle %} is-active{% endif %}" href="?muscle={{ item.slug }}#muscle-exercises"{% if item == muscle %} aria-current="true"{% endif %}>{{ item.name }} <span>{{ item.exercise_count }}</span></a>{% endfor %}
+      <div class="gf-card gf-pad gf-static gf-map-card">
+        <nav class="gf-chips mb-3" aria-label="Layer of the drawing">
+          <a class="gf-chip{% if not deep %} is-active{% endif %}" href="{% url 'exercises:muscle_map' %}"{% if not deep %} aria-current="true"{% endif %}>Outer muscles</a>
+          <a class="gf-chip{% if deep %} is-active{% endif %}" href="{% url 'exercises:muscle_map' %}?layer=deep"{% if deep %} aria-current="true"{% endif %}>Deep muscles</a>
         </nav>
+        {% include "exercises/_body_map.html" with map_mode="links" map_caption=muscle.name %}
+        {% if deep %}<p class="gf-help mb-0">These muscles lie under the others. You cannot see them, but you can train them.</p>{% endif %}
       </div>
     </div>
     <div class="col-lg-7" id="muscle-exercises">
       {% if muscle %}
-      <h2 class="mb-3">{{ muscle.name }}</h2>
-      {% if exercises %}<div class="gf-grid">{% for exercise in exercises %}{% include "exercises/_exercise_card.html" %}{% endfor %}</div>
+      <p class="mb-2"><a href="{% url 'exercises:muscle_map' %}{% if deep %}?layer=deep{% endif %}">All muscles</a></p>
+      <h2 class="mb-1">{{ muscle.name }}</h2>
+      {% if single %}<p class="gf-muted mb-2">{% if single.latin != single.name %}{{ single.latin }}. {% endif %}{{ single.get_layer_display }}.</p>
+      <p class="gf-measure">{{ single.action }}</p>{% endif %}
+      <nav class="gf-chips mb-4" aria-label="Parts of {{ group.name|lower }}">
+        <a class="gf-chip{% if not single %} is-active{% endif %}" href="?muscle={{ group.slug }}#muscle-exercises"{% if not single %} aria-current="true"{% endif %}>{{ group.name }}, all</a>
+        {% for item in group.muscles.all %}<a class="gf-chip{% if item == single %} is-active{% endif %}" href="?muscle={{ item.slug }}#muscle-exercises"{% if item == single %} aria-current="true"{% endif %}>{{ item.name }}</a>{% endfor %}
+      </nav>
+      <h3 class="mb-3">{{ exercises|length }} exercise{{ exercises|length|pluralize }} that train{{ exercises|length|pluralize:"s," }} it most</h3>
+      {% if exercises %}<div class="gf-grid">{% for exercise in exercises %}{% include "exercises/_exercise_card.html" with level="h4" %}{% endfor %}</div>
       {% else %}{% include "components/empty_state.html" with text="No exercise in the library has this as its main muscle yet." %}{% endif %}
       {% if helpers %}
-      <h3 class="mt-4 mb-3">Also helped by</h3>
+      <h3 class="mt-4 mb-3">It also helps in</h3>
       <div class="gf-chips">{% for exercise in helpers %}<a class="gf-chip" href="{{ exercise.get_absolute_url }}">{{ exercise.name }}</a>{% endfor %}</div>
       {% endif %}
       {% else %}
-      {% include "components/empty_state.html" with text="No muscle picked yet. Choose one on the drawing or from the list." %}
+      <h2 class="mb-3">All muscles</h2>
+      <div class="gf-muscle-list">
+        {% for item in groups %}<section class="gf-card gf-pad gf-static">
+          <h3 class="h5"><a href="?muscle={{ item.slug }}#muscle-exercises" data-lights="{% for one in item.muscles.all %}{{ one.slug }} {% endfor %}">{{ item.name }}</a></h3>
+          <ul>{% for one in item.muscles.all %}<li><a href="?muscle={{ one.slug }}#muscle-exercises" data-lights="{{ one.slug }}">{{ one.name }}</a>{% if one.is_deep %} <span class="gf-muted">deep</span>{% endif %} <span class="gf-muted" aria-label="{{ one.exercise_count }} exercise{{ one.exercise_count|pluralize }}">{{ one.exercise_count }}</span></li>{% endfor %}</ul>
+        </section>{% endfor %}
+      </div>
       {% endif %}
     </div>
   </div>
 </div>
 {% endblock %}
+{% block extra_js %}<script src="{% static 'js/exercises-body-map.js' %}"></script>{% endblock %}

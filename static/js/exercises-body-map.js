@@ -3,6 +3,21 @@
   "use strict";
 
   document.querySelectorAll("[data-body-map]").forEach((map) => {
+    // The name of the muscle under the pointer, below the drawing.
+    const label = map.querySelector("[data-map-name]");
+    const show = (event) => {
+      const shape = event.target.closest("[data-muscle]");
+      if (label) label.textContent = shape ? shape.dataset.name : label.dataset.mapName;
+    };
+    map.addEventListener("pointerover", show);
+    map.addEventListener("focusin", show);
+    show({ target: map });
+
+    // On a phone the figures lie side by side: start with the one that shows the muscle.
+    const views = map.querySelector(".gf-body-views");
+    const figure = map.querySelector(".on")?.closest("figure");
+    if (figure) views.scrollLeft = figure.offsetLeft - views.offsetLeft;
+
     const shapes = [...map.querySelectorAll("[data-muscle][role=button]")];
     if (!shapes.length) return;
     const select = map.dataset.target ? document.getElementById(map.dataset.target) : null;
@@ -49,5 +64,14 @@
       select.addEventListener("change", syncFromSelect);
       syncFromSelect();
     }
+  });
+
+  // A name in the list lights up its muscle on the drawing.
+  document.querySelectorAll("[data-lights]").forEach((link) => {
+    const light = (on) => link.dataset.lights.split(" ").filter(Boolean).forEach((slug) => {
+      document.querySelectorAll(`[data-body-map] [data-muscle="${slug}"]`).forEach((shape) => shape.classList.toggle("is-lit", on));
+    });
+    ["pointerenter", "focus"].forEach((name) => link.addEventListener(name, () => light(true)));
+    ["pointerleave", "blur"].forEach((name) => link.addEventListener(name, () => light(false)));
   });
 })();

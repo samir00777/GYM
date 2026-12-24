@@ -5,7 +5,8 @@ from django.db.models import Q
 
 from apps.core.forms import ListField
 
-from .models import Equipment, Exercise, MuscleGroup
+from .models import Equipment, Exercise, Muscle
+from .services import muscle_choices, trained_by
 
 
 class ExerciseFilterForm(forms.Form):
@@ -14,12 +15,7 @@ class ExerciseFilterForm(forms.Form):
         max_length=60,
         widget=forms.SearchInput(attrs={"placeholder": "Squat, curl, plank"}),
     )
-    muscle = forms.ModelChoiceField(
-        MuscleGroup.objects.all(),
-        required=False,
-        to_field_name="slug",
-        empty_label="Any muscle",
-    )
+    muscle = forms.ChoiceField(choices=muscle_choices, required=False)
     equipment = forms.ModelChoiceField(
         Equipment.objects.all(),
         required=False,
@@ -37,12 +33,18 @@ class ExerciseFilterForm(forms.Form):
         self.is_valid()
         data = self.cleaned_data
         if text := data.get("search"):
+            muscles = Muscle.objects.filter(
+                Q(name__icontains=text) | Q(latin__icontains=text)
+            )
             queryset = queryset.filter(
-                Q(name__icontains=text) | Q(primary_muscle__name__icontains=text)
+                Q(name__icontains=text)
+                | Q(primary_muscle__name__icontains=text)
+                | Q(pk__in=Exercise.objects.filter(targets__in=muscles).values("pk"))
             )
         if muscle := data.get("muscle"):
+            most, helps = trained_by(muscle)
             queryset = queryset.filter(
-                Q(primary_muscle=muscle) | Q(pk__in=muscle.helped_by.values("pk"))
+                pk__in=Exercise.objects.filter(most | helps).values("pk")
             )
         if equipment := data.get("equipment"):
             queryset = queryset.filter(equipment=equipment)

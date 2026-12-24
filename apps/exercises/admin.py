@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 
-from .models import Equipment, Exercise, MuscleGroup
+from .models import Equipment, Exercise, Muscle, MuscleGroup
 
 
 @admin.register(MuscleGroup)
@@ -10,6 +10,15 @@ class MuscleGroupAdmin(admin.ModelAdmin):
     list_display = ["name", "body_region", "svg_id"]
     list_filter = ["body_region"]
     search_fields = ["name"]
+    prepopulated_fields = {"slug": ["name"]}
+
+
+@admin.register(Muscle)
+class MuscleAdmin(admin.ModelAdmin):
+    list_display = ["name", "latin", "group", "layer", "order"]
+    list_filter = ["layer", "group"]
+    list_select_related = ["group"]
+    search_fields = ["name", "latin"]
     prepopulated_fields = {"slug": ["name"]}
 
 
@@ -36,5 +45,12 @@ class ExerciseAdmin(admin.ModelAdmin):
     list_select_related = ["primary_muscle", "created_by"]
     search_fields = ["name", "instructions"]
     prepopulated_fields = {"slug": ["name"]}
-    autocomplete_fields = ["primary_muscle", "synergists", "stabilizers", "equipment"]
+    autocomplete_fields = [
+        "primary_muscle",
+        "targets",
+        "assists",
+        "synergists",
+        "stabilizers",
+        "equipment",
+    ]
     raw_id_fields = ["created_by"]

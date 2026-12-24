@@ -64,6 +64,484 @@
       "name": "Calves",
       "slug": "calves",
       "body_region": "LOWER"
+    },
+    {
+      "name": "Neck",
+      "slug": "neck",
+      "body_region": "UPPER"
+    },
+    {
+      "name": "Hip flexors",
+      "slug": "hip-flexors",
+      "body_region": "LOWER"
+    },
+    {
+      "name": "Inner thighs",
+      "slug": "inner-thighs",
+      "body_region": "LOWER"
+    },
+    {
+      "name": "Shins",
+      "slug": "shins",
+      "body_region": "LOWER"
+    }
+  ],
+  "parts": [
+    {
+      "slug": "neck-front",
+      "name": "Front of the neck",
+      "latin": "Sternocleidomastoid and neck flexors",
+      "group": "neck",
+      "layer": "OUTER",
+      "action": "Bends your head forward and turns it to the side."
+    },
+    {
+      "slug": "neck-back",
+      "name": "Back of the neck",
+      "latin": "Splenius and semispinalis",
+      "group": "neck",
+      "layer": "OUTER",
+      "action": "Lifts your head and holds it up all day."
+    },
+    {
+      "slug": "front-delts",
+      "name": "Front shoulder",
+      "latin": "Anterior deltoid",
+      "group": "shoulders",
+      "layer": "OUTER",
+      "action": "Lifts your arm forward and helps with every press."
+    },
+    {
+      "slug": "side-delts",
+      "name": "Side shoulder",
+      "latin": "Lateral deltoid",
+      "group": "shoulders",
+      "layer": "OUTER",
+      "action": "Lifts your arm out to the side."
+    },
+    {
+      "slug": "rear-delts",
+      "name": "Rear shoulder",
+      "latin": "Posterior deltoid",
+      "group": "shoulders",
+      "layer": "OUTER",
+      "action": "Pulls your arm back, as in a row or a reverse fly."
+    },
+    {
+      "slug": "infraspinatus",
+      "name": "Outer rotator cuff",
+      "latin": "Infraspinatus and teres minor",
+      "group": "shoulders",
+      "layer": "OUTER",
+      "action": "Turns your arm outward and holds the shoulder joint in place."
+    },
+    {
+      "slug": "supraspinatus",
+      "name": "Top rotator cuff",
+      "latin": "Supraspinatus",
+      "group": "shoulders",
+      "layer": "DEEP",
+      "action": "Starts the lift of your arm to the side. It runs under the bone on top of the shoulder."
+    },
+    {
+      "slug": "subscapularis",
+      "name": "Inner rotator cuff",
+      "latin": "Subscapularis",
+      "group": "shoulders",
+      "layer": "DEEP",
+      "action": "Turns your arm inward. It lies on the front of the shoulder blade, against the ribs."
+    },
+    {
+      "slug": "upper-chest",
+      "name": "Upper chest",
+      "latin": "Pectoralis major, upper part",
+      "group": "chest",
+      "layer": "OUTER",
+      "action": "Lifts your arm forward and up, as in an incline press."
+    },
+    {
+      "slug": "middle-chest",
+      "name": "Middle chest",
+      "latin": "Pectoralis major, middle part",
+      "group": "chest",
+      "layer": "OUTER",
+      "action": "Brings your arms together in front of your body."
+    },
+    {
+      "slug": "lower-chest",
+      "name": "Lower chest",
+      "latin": "Pectoralis major, lower part",
+      "group": "chest",
+      "layer": "OUTER",
+      "action": "Pushes your arms down and forward, as in a dip."
+    },
+    {
+      "slug": "pec-minor",
+      "name": "Small chest muscle",
+      "latin": "Pectoralis minor",
+      "group": "chest",
+      "layer": "DEEP",
+      "action": "Pulls your shoulder blade forward and down. It lies under the big chest muscle."
+    },
+    {
+      "slug": "serratus",
+      "name": "Serratus",
+      "latin": "Serratus anterior",
+      "group": "chest",
+      "layer": "OUTER",
+      "action": "Pulls your shoulder blade around the ribs when you punch or reach."
+    },
+    {
+      "slug": "upper-traps",
+      "name": "Upper traps",
+      "latin": "Trapezius, upper part",
+      "group": "upper-back",
+      "layer": "OUTER",
+      "action": "Lifts your shoulders, as in a shrug."
+    },
+    {
+      "slug": "middle-traps",
+      "name": "Middle traps",
+      "latin": "Trapezius, middle part",
+      "group": "upper-back",
+      "layer": "OUTER",
+      "action": "Pulls your shoulder blades together."
+    },
+    {
+      "slug": "lower-traps",
+      "name": "Lower traps",
+      "latin": "Trapezius, lower part",
+      "group": "upper-back",
+      "layer": "OUTER",
+      "action": "Pulls your shoulder blades down."
+    },
+    {
+      "slug": "rhomboids",
+      "name": "Rhomboids",
+      "latin": "Rhomboid major and minor",
+      "group": "upper-back",
+      "layer": "DEEP",
+      "action": "Pull your shoulder blades together. They lie under the trapezius."
+    },
+    {
+      "slug": "latissimus",
+      "name": "Lats",
+      "latin": "Latissimus dorsi",
+      "group": "lats",
+      "layer": "OUTER",
+      "action": "Pulls your arms down and back. It makes the back wide."
+    },
+    {
+      "slug": "teres-major",
+      "name": "Teres major",
+      "latin": "Teres major",
+      "group": "lats",
+      "layer": "OUTER",
+      "action": "Helps the lats to pull your arm down and turns it inward."
+    },
+    {
+      "slug": "biceps-long",
+      "name": "Biceps, outer head",
+      "latin": "Biceps brachii, long head",
+      "group": "biceps",
+      "layer": "OUTER",
+      "action": "Bends your elbow and turns your palm up. It works most when your elbow is behind your body."
+    },
+    {
+      "slug": "biceps-short",
+      "name": "Biceps, inner head",
+      "latin": "Biceps brachii, short head",
+      "group": "biceps",
+      "layer": "OUTER",
+      "action": "Bends your elbow and turns your palm up. It works most when your elbow is in front of your body."
+    },
+    {
+      "slug": "brachialis",
+      "name": "Brachialis",
+      "latin": "Brachialis",
+      "group": "biceps",
+      "layer": "DEEP",
+      "action": "Bends your elbow in every grip. It lies under the biceps and pushes it up."
+    },
+    {
+      "slug": "triceps-long",
+      "name": "Triceps, long head",
+      "latin": "Triceps brachii, long head",
+      "group": "triceps",
+      "layer": "OUTER",
+      "action": "Straightens your elbow and pulls your arm back. It works most with your arms overhead."
+    },
+    {
+      "slug": "triceps-lateral",
+      "name": "Triceps, outer head",
+      "latin": "Triceps brachii, lateral head",
+      "group": "triceps",
+      "layer": "OUTER",
+      "action": "Straightens your elbow, most of all against a heavy weight."
+    },
+    {
+      "slug": "triceps-medial",
+      "name": "Triceps, inner head",
+      "latin": "Triceps brachii, medial head",
+      "group": "triceps",
+      "layer": "OUTER",
+      "action": "Straightens your elbow in every position. You see it just above the elbow."
+    },
+    {
+      "slug": "brachioradialis",
+      "name": "Top of the forearm",
+      "latin": "Brachioradialis",
+      "group": "forearms",
+      "layer": "OUTER",
+      "action": "Bends your elbow, most of all with the thumb up."
+    },
+    {
+      "slug": "wrist-flexors",
+      "name": "Inner forearm",
+      "latin": "Wrist and finger flexors",
+      "group": "forearms",
+      "layer": "OUTER",
+      "action": "Bends your wrist and closes your hand."
+    },
+    {
+      "slug": "wrist-extensors",
+      "name": "Outer forearm",
+      "latin": "Wrist and finger extensors",
+      "group": "forearms",
+      "layer": "OUTER",
+      "action": "Lifts the back of your hand and opens your fingers."
+    },
+    {
+      "slug": "upper-abs",
+      "name": "Upper abs",
+      "latin": "Rectus abdominis, upper part",
+      "group": "core",
+      "layer": "OUTER",
+      "action": "Bends your chest towards your hips. Upper and lower abs are one long muscle, but you can stress one end more."
+    },
+    {
+      "slug": "lower-abs",
+      "name": "Lower abs",
+      "latin": "Rectus abdominis, lower part",
+      "group": "core",
+      "layer": "OUTER",
+      "action": "Tilts your hips towards your chest. Upper and lower abs are one long muscle, but you can stress one end more."
+    },
+    {
+      "slug": "outer-obliques",
+      "name": "Outer obliques",
+      "latin": "External oblique",
+      "group": "core",
+      "layer": "OUTER",
+      "action": "Bends your body to the side and turns it. A muscle of its own, next to the abs."
+    },
+    {
+      "slug": "inner-obliques",
+      "name": "Inner obliques",
+      "latin": "Internal oblique",
+      "group": "core",
+      "layer": "DEEP",
+      "action": "Turns and bends your body together with the outer oblique, which lies on top of it."
+    },
+    {
+      "slug": "deep-abs",
+      "name": "Deep abs",
+      "latin": "Transversus abdominis",
+      "group": "core",
+      "layer": "DEEP",
+      "action": "Pulls your belly in like a belt and keeps your middle steady."
+    },
+    {
+      "slug": "erectors",
+      "name": "Spinal erectors",
+      "latin": "Erector spinae",
+      "group": "lower-back",
+      "layer": "OUTER",
+      "action": "Straighten your back and keep it straight when you lift."
+    },
+    {
+      "slug": "multifidus",
+      "name": "Multifidus",
+      "latin": "Multifidus",
+      "group": "lower-back",
+      "layer": "DEEP",
+      "action": "Steadies your spine, bone by bone."
+    },
+    {
+      "slug": "quadratus-lumborum",
+      "name": "Side of the lower back",
+      "latin": "Quadratus lumborum",
+      "group": "lower-back",
+      "layer": "DEEP",
+      "action": "Bends you to the side and keeps your hips level when you carry something."
+    },
+    {
+      "slug": "glute-max",
+      "name": "Big glute",
+      "latin": "Gluteus maximus",
+      "group": "glutes",
+      "layer": "OUTER",
+      "action": "Pushes your thigh back, as when you stand up, climb or sprint."
+    },
+    {
+      "slug": "glute-med",
+      "name": "Side glute",
+      "latin": "Gluteus medius",
+      "group": "glutes",
+      "layer": "OUTER",
+      "action": "Lifts your leg to the side and keeps your hips level when you walk."
+    },
+    {
+      "slug": "glute-min",
+      "name": "Small glute",
+      "latin": "Gluteus minimus",
+      "group": "glutes",
+      "layer": "DEEP",
+      "action": "Helps the side glute. It lies right under it."
+    },
+    {
+      "slug": "iliopsoas",
+      "name": "Deep hip flexor",
+      "latin": "Psoas major and iliacus",
+      "group": "hip-flexors",
+      "layer": "DEEP",
+      "action": "Lifts your thigh. It gets short when you sit a lot."
+    },
+    {
+      "slug": "sartorius",
+      "name": "Sartorius",
+      "latin": "Sartorius",
+      "group": "hip-flexors",
+      "layer": "OUTER",
+      "action": "Bends your hip and knee and turns your thigh outward, as when you sit cross-legged."
+    },
+    {
+      "slug": "tfl",
+      "name": "Side of the hip",
+      "latin": "Tensor fasciae latae",
+      "group": "hip-flexors",
+      "layer": "OUTER",
+      "action": "Lifts your thigh forward and to the side."
+    },
+    {
+      "slug": "adductor-longus",
+      "name": "Upper inner thigh",
+      "latin": "Adductor longus and pectineus",
+      "group": "inner-thighs",
+      "layer": "OUTER",
+      "action": "Pulls your thigh inward and helps to lift it."
+    },
+    {
+      "slug": "gracilis",
+      "name": "Long inner thigh",
+      "latin": "Gracilis",
+      "group": "inner-thighs",
+      "layer": "OUTER",
+      "action": "Pulls your thigh inward and helps to bend your knee."
+    },
+    {
+      "slug": "adductor-magnus",
+      "name": "Big inner thigh",
+      "latin": "Adductor magnus",
+      "group": "inner-thighs",
+      "layer": "OUTER",
+      "action": "Pulls your thigh inward and back. It works hard at the bottom of a squat."
+    },
+    {
+      "slug": "rectus-femoris",
+      "name": "Middle of the thigh",
+      "latin": "Rectus femoris",
+      "group": "quads",
+      "layer": "OUTER",
+      "action": "Straightens your knee and lifts your thigh."
+    },
+    {
+      "slug": "vastus-lateralis",
+      "name": "Outer thigh",
+      "latin": "Vastus lateralis",
+      "group": "quads",
+      "layer": "OUTER",
+      "action": "Straightens your knee. It is the biggest of the four quads."
+    },
+    {
+      "slug": "vastus-medialis",
+      "name": "Teardrop above the knee",
+      "latin": "Vastus medialis",
+      "group": "quads",
+      "layer": "OUTER",
+      "action": "Straightens your knee and helps to guide the kneecap."
+    },
+    {
+      "slug": "vastus-intermedius",
+      "name": "Deep quad",
+      "latin": "Vastus intermedius",
+      "group": "quads",
+      "layer": "DEEP",
+      "action": "Straightens your knee. It lies under the middle of the thigh."
+    },
+    {
+      "slug": "biceps-femoris",
+      "name": "Outer hamstring",
+      "latin": "Biceps femoris",
+      "group": "hamstrings",
+      "layer": "OUTER",
+      "action": "Bends your knee and pushes your thigh back."
+    },
+    {
+      "slug": "semitendinosus",
+      "name": "Inner hamstring",
+      "latin": "Semitendinosus",
+      "group": "hamstrings",
+      "layer": "OUTER",
+      "action": "Bends your knee and pushes your thigh back."
+    },
+    {
+      "slug": "semimembranosus",
+      "name": "Innermost hamstring",
+      "latin": "Semimembranosus",
+      "group": "hamstrings",
+      "layer": "OUTER",
+      "action": "Bends your knee and pushes your thigh back. It works most in a deep hip hinge."
+    },
+    {
+      "slug": "calf-outer",
+      "name": "Outer calf",
+      "latin": "Gastrocnemius, lateral head",
+      "group": "calves",
+      "layer": "OUTER",
+      "action": "Lifts your heel when your knee is straight."
+    },
+    {
+      "slug": "calf-inner",
+      "name": "Inner calf",
+      "latin": "Gastrocnemius, medial head",
+      "group": "calves",
+      "layer": "OUTER",
+      "action": "Lifts your heel when your knee is straight."
+    },
+    {
+      "slug": "soleus",
+      "name": "Lower calf",
+      "latin": "Soleus",
+      "group": "calves",
+      "layer": "OUTER",
+      "action": "Lifts your heel, most of all when your knee is bent. It works with every step."
+    },
+    {
+      "slug": "shin",
+      "name": "Shin",
+      "latin": "Tibialis anterior",
+      "group": "shins",
+      "layer": "OUTER",
+      "action": "Lifts your foot and slows it down when your heel lands."
+    },
+    {
+      "slug": "peroneals",
+      "name": "Outer lower leg",
+      "latin": "Fibularis longus and brevis",
+      "group": "shins",
+      "layer": "OUTER",
+      "action": "Turns the sole of your foot outward and protects your ankle from rolling over."
     }
   ],
   "equipment": [
@@ -110,6 +588,10 @@
     {
       "name": "Back extension bench",
       "slug": "back-extension-bench"
+    },
+    {
+      "name": "Parallel bars",
+      "slug": "parallel-bars"
     }
   ],
   "exercises": [
@@ -117,6 +599,16 @@
       "name": "Barbell bench press",
       "slug": "barbell-bench-press",
       "primary": "chest",
+      "targets": [
+        "middle-chest"
+      ],
+      "assists": [
+        "upper-chest",
+        "lower-chest",
+        "front-delts",
+        "triceps-lateral",
+        "triceps-medial"
+      ],
       "synergists": [
         "shoulders",
         "triceps"
@@ -155,6 +647,14 @@
       "name": "Incline dumbbell press",
       "slug": "incline-dumbbell-press",
       "primary": "chest",
+      "targets": [
+        "upper-chest"
+      ],
+      "assists": [
+        "middle-chest",
+        "front-delts",
+        "triceps-lateral"
+      ],
       "synergists": [
         "shoulders",
         "triceps"
@@ -189,6 +689,14 @@
       "name": "Dumbbell floor press",
       "slug": "dumbbell-floor-press",
       "primary": "chest",
+      "targets": [
+        "middle-chest"
+      ],
+      "assists": [
+        "triceps-lateral",
+        "triceps-medial",
+        "front-delts"
+      ],
       "synergists": [
         "triceps",
         "shoulders"
@@ -221,6 +729,13 @@
       "name": "Machine chest press",
       "slug": "machine-chest-press",
       "primary": "chest",
+      "targets": [
+        "middle-chest"
+      ],
+      "assists": [
+        "front-delts",
+        "triceps-lateral"
+      ],
       "synergists": [
         "shoulders",
         "triceps"
@@ -252,6 +767,13 @@
       "name": "Cable fly",
       "slug": "cable-fly",
       "primary": "chest",
+      "targets": [
+        "middle-chest"
+      ],
+      "assists": [
+        "lower-chest",
+        "front-delts"
+      ],
       "synergists": [
         "shoulders"
       ],
@@ -283,6 +805,16 @@
       "name": "Push-up",
       "slug": "push-up",
       "primary": "chest",
+      "targets": [
+        "middle-chest"
+      ],
+      "assists": [
+        "lower-chest",
+        "serratus",
+        "front-delts",
+        "triceps-lateral",
+        "triceps-medial"
+      ],
       "synergists": [
         "shoulders",
         "triceps"
@@ -315,6 +847,14 @@
       "name": "Incline push-up",
       "slug": "incline-push-up",
       "primary": "chest",
+      "targets": [
+        "lower-chest"
+      ],
+      "assists": [
+        "middle-chest",
+        "triceps-lateral",
+        "front-delts"
+      ],
       "synergists": [
         "triceps",
         "shoulders"
@@ -346,6 +886,17 @@
       "name": "Barbell row",
       "slug": "barbell-row",
       "primary": "upper-back",
+      "targets": [
+        "middle-traps",
+        "rhomboids"
+      ],
+      "assists": [
+        "lower-traps",
+        "latissimus",
+        "teres-major",
+        "biceps-long",
+        "biceps-short"
+      ],
       "synergists": [
         "lats",
         "biceps"
@@ -380,6 +931,15 @@
       "name": "Chest-supported dumbbell row",
       "slug": "chest-supported-dumbbell-row",
       "primary": "upper-back",
+      "targets": [
+        "middle-traps",
+        "rhomboids"
+      ],
+      "assists": [
+        "lower-traps",
+        "latissimus",
+        "brachialis"
+      ],
       "synergists": [
         "lats",
         "biceps"
@@ -411,6 +971,17 @@
       "name": "Seated cable row",
       "slug": "seated-cable-row",
       "primary": "upper-back",
+      "targets": [
+        "middle-traps",
+        "rhomboids"
+      ],
+      "assists": [
+        "lower-traps",
+        "latissimus",
+        "teres-major",
+        "biceps-long",
+        "biceps-short"
+      ],
       "synergists": [
         "lats",
         "biceps"
@@ -444,6 +1015,13 @@
       "name": "Band pull-apart",
       "slug": "band-pull-apart",
       "primary": "upper-back",
+      "targets": [
+        "rhomboids",
+        "middle-traps"
+      ],
+      "assists": [
+        "lower-traps"
+      ],
       "synergists": [],
       "stabilizers": [
         "core"
@@ -472,6 +1050,15 @@
       "name": "Face pull",
       "slug": "face-pull",
       "primary": "upper-back",
+      "targets": [
+        "middle-traps",
+        "rear-delts"
+      ],
+      "assists": [
+        "rhomboids",
+        "lower-traps",
+        "infraspinatus"
+      ],
       "synergists": [
         "shoulders"
       ],
@@ -503,6 +1090,13 @@
       "name": "Dumbbell reverse fly",
       "slug": "dumbbell-reverse-fly",
       "primary": "upper-back",
+      "targets": [
+        "rhomboids",
+        "rear-delts"
+      ],
+      "assists": [
+        "middle-traps"
+      ],
       "synergists": [
         "shoulders"
       ],
@@ -534,6 +1128,12 @@
       "name": "Prone Y raise",
       "slug": "prone-y-raise",
       "primary": "upper-back",
+      "targets": [
+        "lower-traps"
+      ],
+      "assists": [
+        "middle-traps"
+      ],
       "synergists": [],
       "stabilizers": [
         "lower-back"
@@ -560,7 +1160,11 @@
     {
       "name": "Chin tuck",
       "slug": "chin-tuck",
-      "primary": "upper-back",
+      "primary": "neck",
+      "targets": [
+        "neck-front"
+      ],
+      "assists": [],
       "synergists": [],
       "stabilizers": [
         "core"
@@ -589,6 +1193,16 @@
       "name": "Lat pulldown",
       "slug": "lat-pulldown",
       "primary": "lats",
+      "targets": [
+        "latissimus"
+      ],
+      "assists": [
+        "teres-major",
+        "lower-traps",
+        "rhomboids",
+        "biceps-long",
+        "biceps-short"
+      ],
       "synergists": [
         "biceps",
         "upper-back"
@@ -621,6 +1235,16 @@
       "name": "Pull-up",
       "slug": "pull-up",
       "primary": "lats",
+      "targets": [
+        "latissimus"
+      ],
+      "assists": [
+        "teres-major",
+        "lower-traps",
+        "middle-traps",
+        "biceps-long",
+        "brachialis"
+      ],
       "synergists": [
         "biceps",
         "upper-back"
@@ -653,6 +1277,16 @@
       "name": "Weighted pull-up",
       "slug": "weighted-pull-up",
       "primary": "lats",
+      "targets": [
+        "latissimus"
+      ],
+      "assists": [
+        "teres-major",
+        "lower-traps",
+        "middle-traps",
+        "biceps-long",
+        "brachialis"
+      ],
       "synergists": [
         "biceps",
         "upper-back"
@@ -686,6 +1320,16 @@
       "name": "One-arm dumbbell row",
       "slug": "one-arm-dumbbell-row",
       "primary": "lats",
+      "targets": [
+        "latissimus"
+      ],
+      "assists": [
+        "teres-major",
+        "middle-traps",
+        "rhomboids",
+        "biceps-long",
+        "brachialis"
+      ],
       "synergists": [
         "upper-back",
         "biceps"
@@ -718,6 +1362,14 @@
       "name": "Dumbbell pullover",
       "slug": "dumbbell-pullover",
       "primary": "lats",
+      "targets": [
+        "latissimus"
+      ],
+      "assists": [
+        "teres-major",
+        "lower-chest",
+        "triceps-long"
+      ],
       "synergists": [
         "chest",
         "triceps"
@@ -750,6 +1402,14 @@
       "name": "Band lat pulldown",
       "slug": "band-lat-pulldown",
       "primary": "lats",
+      "targets": [
+        "latissimus"
+      ],
+      "assists": [
+        "teres-major",
+        "biceps-long",
+        "biceps-short"
+      ],
       "synergists": [
         "biceps"
       ],
@@ -781,6 +1441,11 @@
       "name": "Prone lat pull",
       "slug": "prone-lat-pull",
       "primary": "lats",
+      "targets": [
+        "latissimus",
+        "teres-major"
+      ],
+      "assists": [],
       "synergists": [],
       "stabilizers": [
         "lower-back",
@@ -810,6 +1475,15 @@
       "name": "Overhead press",
       "slug": "overhead-press",
       "primary": "shoulders",
+      "targets": [
+        "front-delts"
+      ],
+      "assists": [
+        "side-delts",
+        "triceps-lateral",
+        "triceps-long",
+        "upper-chest"
+      ],
       "synergists": [
         "triceps",
         "chest"
@@ -845,6 +1519,14 @@
       "name": "Seated dumbbell press",
       "slug": "seated-dumbbell-press",
       "primary": "shoulders",
+      "targets": [
+        "front-delts"
+      ],
+      "assists": [
+        "side-delts",
+        "triceps-lateral",
+        "triceps-medial"
+      ],
       "synergists": [
         "triceps"
       ],
@@ -877,6 +1559,14 @@
       "name": "Standing dumbbell press",
       "slug": "standing-dumbbell-press",
       "primary": "shoulders",
+      "targets": [
+        "front-delts"
+      ],
+      "assists": [
+        "side-delts",
+        "triceps-lateral",
+        "triceps-medial"
+      ],
       "synergists": [
         "triceps"
       ],
@@ -908,6 +1598,13 @@
       "name": "Dumbbell lateral raise",
       "slug": "dumbbell-lateral-raise",
       "primary": "shoulders",
+      "targets": [
+        "side-delts"
+      ],
+      "assists": [
+        "supraspinatus",
+        "front-delts"
+      ],
       "synergists": [],
       "stabilizers": [
         "upper-back",
@@ -937,6 +1634,14 @@
       "name": "Pike push-up",
       "slug": "pike-push-up",
       "primary": "shoulders",
+      "targets": [
+        "front-delts"
+      ],
+      "assists": [
+        "side-delts",
+        "triceps-lateral",
+        "triceps-medial"
+      ],
       "synergists": [
         "triceps"
       ],
@@ -967,6 +1672,13 @@
       "name": "Wall slide",
       "slug": "wall-slide",
       "primary": "shoulders",
+      "targets": [
+        "supraspinatus",
+        "infraspinatus"
+      ],
+      "assists": [
+        "side-delts"
+      ],
       "synergists": [],
       "stabilizers": [
         "upper-back",
@@ -995,6 +1707,12 @@
       "name": "Band external rotation",
       "slug": "band-external-rotation",
       "primary": "shoulders",
+      "targets": [
+        "infraspinatus"
+      ],
+      "assists": [
+        "rear-delts"
+      ],
       "synergists": [],
       "stabilizers": [
         "upper-back"
@@ -1022,6 +1740,14 @@
       "name": "Barbell curl",
       "slug": "barbell-curl",
       "primary": "biceps",
+      "targets": [
+        "biceps-long",
+        "biceps-short"
+      ],
+      "assists": [
+        "brachialis",
+        "brachioradialis"
+      ],
       "synergists": [
         "forearms"
       ],
@@ -1053,6 +1779,14 @@
       "name": "Dumbbell curl",
       "slug": "dumbbell-curl",
       "primary": "biceps",
+      "targets": [
+        "biceps-long",
+        "biceps-short"
+      ],
+      "assists": [
+        "brachialis",
+        "brachioradialis"
+      ],
       "synergists": [
         "forearms"
       ],
@@ -1082,6 +1816,13 @@
       "name": "Hammer curl",
       "slug": "hammer-curl",
       "primary": "biceps",
+      "targets": [
+        "brachialis",
+        "brachioradialis"
+      ],
+      "assists": [
+        "biceps-long"
+      ],
       "synergists": [
         "forearms"
       ],
@@ -1112,6 +1853,12 @@
       "name": "Towel curl",
       "slug": "towel-curl",
       "primary": "biceps",
+      "targets": [
+        "biceps-long",
+        "biceps-short",
+        "brachialis"
+      ],
+      "assists": [],
       "synergists": [],
       "stabilizers": [
         "core"
@@ -1140,6 +1887,15 @@
       "name": "Close-grip bench press",
       "slug": "close-grip-bench-press",
       "primary": "triceps",
+      "targets": [
+        "triceps-lateral",
+        "triceps-medial"
+      ],
+      "assists": [
+        "triceps-long",
+        "middle-chest",
+        "front-delts"
+      ],
       "synergists": [
         "chest",
         "shoulders"
@@ -1174,6 +1930,13 @@
       "name": "Cable triceps pushdown",
       "slug": "cable-triceps-pushdown",
       "primary": "triceps",
+      "targets": [
+        "triceps-lateral",
+        "triceps-medial"
+      ],
+      "assists": [
+        "triceps-long"
+      ],
       "synergists": [],
       "stabilizers": [
         "core",
@@ -1202,6 +1965,13 @@
       "name": "Dumbbell overhead triceps extension",
       "slug": "dumbbell-overhead-triceps-extension",
       "primary": "triceps",
+      "targets": [
+        "triceps-long"
+      ],
+      "assists": [
+        "triceps-lateral",
+        "triceps-medial"
+      ],
       "synergists": [],
       "stabilizers": [
         "core",
@@ -1230,6 +2000,14 @@
       "name": "Close-grip push-up",
       "slug": "close-grip-push-up",
       "primary": "triceps",
+      "targets": [
+        "triceps-lateral",
+        "triceps-medial"
+      ],
+      "assists": [
+        "middle-chest",
+        "front-delts"
+      ],
       "synergists": [
         "chest",
         "shoulders"
@@ -1260,6 +2038,13 @@
       "name": "Wall triceps extension",
       "slug": "wall-triceps-extension",
       "primary": "triceps",
+      "targets": [
+        "triceps-long"
+      ],
+      "assists": [
+        "triceps-lateral",
+        "triceps-medial"
+      ],
       "synergists": [],
       "stabilizers": [
         "core"
@@ -1288,6 +2073,12 @@
       "name": "Farmer carry",
       "slug": "farmer-carry",
       "primary": "forearms",
+      "targets": [
+        "wrist-flexors"
+      ],
+      "assists": [
+        "upper-traps"
+      ],
       "synergists": [
         "upper-back"
       ],
@@ -1320,6 +2111,10 @@
       "name": "Dumbbell wrist curl",
       "slug": "dumbbell-wrist-curl",
       "primary": "forearms",
+      "targets": [
+        "wrist-flexors"
+      ],
+      "assists": [],
       "synergists": [],
       "stabilizers": [],
       "equipment": [
@@ -1345,6 +2140,12 @@
       "name": "Dead hang",
       "slug": "dead-hang",
       "primary": "forearms",
+      "targets": [
+        "wrist-flexors"
+      ],
+      "assists": [
+        "latissimus"
+      ],
       "synergists": [
         "lats"
       ],
@@ -1375,6 +2176,12 @@
       "name": "Wrist rocks",
       "slug": "wrist-rocks",
       "primary": "forearms",
+      "targets": [
+        "wrist-flexors"
+      ],
+      "assists": [
+        "wrist-extensors"
+      ],
       "synergists": [],
       "stabilizers": [
         "shoulders"
@@ -1402,6 +2209,15 @@
       "name": "Plank",
       "slug": "plank",
       "primary": "core",
+      "targets": [
+        "deep-abs"
+      ],
+      "assists": [
+        "upper-abs",
+        "lower-abs",
+        "inner-obliques",
+        "outer-obliques"
+      ],
       "synergists": [],
       "stabilizers": [
         "shoulders",
@@ -1431,6 +2247,13 @@
       "name": "Side plank",
       "slug": "side-plank",
       "primary": "core",
+      "targets": [
+        "outer-obliques",
+        "inner-obliques"
+      ],
+      "assists": [
+        "deep-abs"
+      ],
       "synergists": [],
       "stabilizers": [
         "shoulders",
@@ -1460,6 +2283,13 @@
       "name": "Dead bug",
       "slug": "dead-bug",
       "primary": "core",
+      "targets": [
+        "deep-abs"
+      ],
+      "assists": [
+        "lower-abs",
+        "inner-obliques"
+      ],
       "synergists": [],
       "stabilizers": [],
       "equipment": [
@@ -1486,6 +2316,15 @@
       "name": "Mountain climber",
       "slug": "mountain-climber",
       "primary": "core",
+      "targets": [
+        "lower-abs"
+      ],
+      "assists": [
+        "outer-obliques",
+        "deep-abs",
+        "front-delts",
+        "rectus-femoris"
+      ],
       "synergists": [
         "shoulders",
         "quads"
@@ -1518,6 +2357,14 @@
       "name": "Bicycle crunch",
       "slug": "bicycle-crunch",
       "primary": "core",
+      "targets": [
+        "outer-obliques",
+        "upper-abs"
+      ],
+      "assists": [
+        "inner-obliques",
+        "lower-abs"
+      ],
       "synergists": [],
       "stabilizers": [
         "quads"
@@ -1546,6 +2393,13 @@
       "name": "Pallof press",
       "slug": "pallof-press",
       "primary": "core",
+      "targets": [
+        "inner-obliques",
+        "deep-abs"
+      ],
+      "assists": [
+        "outer-obliques"
+      ],
       "synergists": [],
       "stabilizers": [
         "shoulders",
@@ -1574,7 +2428,16 @@
       "name": "Hanging knee raise",
       "slug": "hanging-knee-raise",
       "primary": "core",
+      "targets": [
+        "lower-abs"
+      ],
+      "assists": [
+        "outer-obliques",
+        "iliopsoas",
+        "wrist-flexors"
+      ],
       "synergists": [
+        "hip-flexors",
         "forearms"
       ],
       "stabilizers": [
@@ -1604,6 +2467,13 @@
       "name": "Cable crunch",
       "slug": "cable-crunch",
       "primary": "core",
+      "targets": [
+        "upper-abs"
+      ],
+      "assists": [
+        "lower-abs",
+        "outer-obliques"
+      ],
       "synergists": [],
       "stabilizers": [
         "lats",
@@ -1632,6 +2502,16 @@
       "name": "Conventional deadlift",
       "slug": "conventional-deadlift",
       "primary": "lower-back",
+      "targets": [
+        "erectors",
+        "glute-max"
+      ],
+      "assists": [
+        "multifidus",
+        "biceps-femoris",
+        "semimembranosus",
+        "vastus-lateralis"
+      ],
       "synergists": [
         "glutes",
         "hamstrings",
@@ -1670,6 +2550,15 @@
       "name": "Good morning",
       "slug": "good-morning",
       "primary": "lower-back",
+      "targets": [
+        "erectors"
+      ],
+      "assists": [
+        "multifidus",
+        "biceps-femoris",
+        "semimembranosus",
+        "glute-max"
+      ],
       "synergists": [
         "hamstrings",
         "glutes"
@@ -1703,6 +2592,14 @@
       "name": "Back extension",
       "slug": "back-extension",
       "primary": "lower-back",
+      "targets": [
+        "erectors"
+      ],
+      "assists": [
+        "multifidus",
+        "glute-max",
+        "biceps-femoris"
+      ],
       "synergists": [
         "glutes",
         "hamstrings"
@@ -1733,6 +2630,12 @@
       "name": "Bird dog",
       "slug": "bird-dog",
       "primary": "lower-back",
+      "targets": [
+        "multifidus"
+      ],
+      "assists": [
+        "erectors"
+      ],
       "synergists": [],
       "stabilizers": [
         "core",
@@ -1763,6 +2666,11 @@
       "name": "Prone back extension",
       "slug": "prone-back-extension",
       "primary": "lower-back",
+      "targets": [
+        "erectors",
+        "multifidus"
+      ],
+      "assists": [],
       "synergists": [],
       "stabilizers": [
         "glutes",
@@ -1792,6 +2700,15 @@
       "name": "Hip thrust",
       "slug": "hip-thrust",
       "primary": "glutes",
+      "targets": [
+        "glute-max"
+      ],
+      "assists": [
+        "glute-med",
+        "biceps-femoris",
+        "semitendinosus",
+        "vastus-lateralis"
+      ],
       "synergists": [
         "hamstrings",
         "quads"
@@ -1824,6 +2741,14 @@
       "name": "Glute bridge",
       "slug": "glute-bridge",
       "primary": "glutes",
+      "targets": [
+        "glute-max"
+      ],
+      "assists": [
+        "glute-med",
+        "biceps-femoris",
+        "semitendinosus"
+      ],
       "synergists": [
         "hamstrings"
       ],
@@ -1854,6 +2779,12 @@
       "name": "Clamshell",
       "slug": "clamshell",
       "primary": "glutes",
+      "targets": [
+        "glute-med"
+      ],
+      "assists": [
+        "glute-min"
+      ],
       "synergists": [],
       "stabilizers": [
         "core"
@@ -1881,7 +2812,16 @@
       "name": "Banded lateral walk",
       "slug": "banded-lateral-walk",
       "primary": "glutes",
-      "synergists": [],
+      "targets": [
+        "glute-med",
+        "glute-min"
+      ],
+      "assists": [
+        "tfl"
+      ],
+      "synergists": [
+        "hip-flexors"
+      ],
       "stabilizers": [
         "quads",
         "core"
@@ -1910,6 +2850,15 @@
       "name": "Kettlebell swing",
       "slug": "kettlebell-swing",
       "primary": "glutes",
+      "targets": [
+        "glute-max"
+      ],
+      "assists": [
+        "biceps-femoris",
+        "semitendinosus",
+        "semimembranosus",
+        "erectors"
+      ],
       "synergists": [
         "hamstrings",
         "lower-back"
@@ -1943,6 +2892,15 @@
       "name": "Dumbbell step-up",
       "slug": "dumbbell-step-up",
       "primary": "glutes",
+      "targets": [
+        "glute-max"
+      ],
+      "assists": [
+        "glute-med",
+        "vastus-lateralis",
+        "vastus-medialis",
+        "biceps-femoris"
+      ],
       "synergists": [
         "quads",
         "hamstrings"
@@ -1976,8 +2934,20 @@
       "name": "Back squat",
       "slug": "back-squat",
       "primary": "quads",
+      "targets": [
+        "vastus-lateralis",
+        "vastus-medialis"
+      ],
+      "assists": [
+        "vastus-intermedius",
+        "rectus-femoris",
+        "glute-max",
+        "adductor-magnus",
+        "semimembranosus"
+      ],
       "synergists": [
         "glutes",
+        "inner-thighs",
         "hamstrings"
       ],
       "stabilizers": [
@@ -2013,6 +2983,15 @@
       "name": "Front squat",
       "slug": "front-squat",
       "primary": "quads",
+      "targets": [
+        "vastus-lateralis",
+        "vastus-medialis"
+      ],
+      "assists": [
+        "vastus-intermedius",
+        "rectus-femoris",
+        "glute-max"
+      ],
       "synergists": [
         "glutes"
       ],
@@ -2045,6 +3024,15 @@
       "name": "Goblet squat",
       "slug": "goblet-squat",
       "primary": "quads",
+      "targets": [
+        "vastus-lateralis",
+        "vastus-medialis"
+      ],
+      "assists": [
+        "vastus-intermedius",
+        "rectus-femoris",
+        "glute-max"
+      ],
       "synergists": [
         "glutes"
       ],
@@ -2077,6 +3065,16 @@
       "name": "Leg press",
       "slug": "leg-press",
       "primary": "quads",
+      "targets": [
+        "vastus-lateralis",
+        "vastus-medialis"
+      ],
+      "assists": [
+        "vastus-intermedius",
+        "rectus-femoris",
+        "glute-max",
+        "semimembranosus"
+      ],
       "synergists": [
         "glutes",
         "hamstrings"
@@ -2108,6 +3106,14 @@
       "name": "Leg extension",
       "slug": "leg-extension",
       "primary": "quads",
+      "targets": [
+        "rectus-femoris",
+        "vastus-intermedius"
+      ],
+      "assists": [
+        "vastus-lateralis",
+        "vastus-medialis"
+      ],
       "synergists": [],
       "stabilizers": [],
       "equipment": [
@@ -2134,6 +3140,15 @@
       "name": "Walking lunge",
       "slug": "walking-lunge",
       "primary": "quads",
+      "targets": [
+        "vastus-lateralis",
+        "vastus-medialis"
+      ],
+      "assists": [
+        "rectus-femoris",
+        "glute-max",
+        "biceps-femoris"
+      ],
       "synergists": [
         "glutes",
         "hamstrings"
@@ -2166,6 +3181,16 @@
       "name": "Bulgarian split squat",
       "slug": "bulgarian-split-squat",
       "primary": "quads",
+      "targets": [
+        "vastus-lateralis",
+        "vastus-medialis"
+      ],
+      "assists": [
+        "rectus-femoris",
+        "glute-max",
+        "glute-med",
+        "biceps-femoris"
+      ],
       "synergists": [
         "glutes",
         "hamstrings"
@@ -2199,6 +3224,15 @@
       "name": "Bodyweight squat",
       "slug": "bodyweight-squat",
       "primary": "quads",
+      "targets": [
+        "vastus-lateralis",
+        "vastus-medialis"
+      ],
+      "assists": [
+        "vastus-intermedius",
+        "rectus-femoris",
+        "glute-max"
+      ],
       "synergists": [
         "glutes"
       ],
@@ -2229,6 +3263,13 @@
       "name": "Sit to stand",
       "slug": "sit-to-stand",
       "primary": "quads",
+      "targets": [
+        "vastus-lateralis",
+        "vastus-medialis"
+      ],
+      "assists": [
+        "vastus-intermedius"
+      ],
       "synergists": [],
       "stabilizers": [
         "glutes",
@@ -2258,6 +3299,14 @@
       "name": "Wall sit",
       "slug": "wall-sit",
       "primary": "quads",
+      "targets": [
+        "vastus-lateralis",
+        "vastus-intermedius"
+      ],
+      "assists": [
+        "vastus-medialis",
+        "rectus-femoris"
+      ],
       "synergists": [],
       "stabilizers": [
         "glutes",
@@ -2287,6 +3336,17 @@
       "name": "Thruster",
       "slug": "thruster",
       "primary": "quads",
+      "targets": [
+        "vastus-lateralis",
+        "vastus-medialis"
+      ],
+      "assists": [
+        "rectus-femoris",
+        "front-delts",
+        "side-delts",
+        "glute-max",
+        "triceps-lateral"
+      ],
       "synergists": [
         "shoulders",
         "glutes",
@@ -2319,8 +3379,16 @@
     {
       "name": "Half-kneeling hip flexor stretch",
       "slug": "half-kneeling-hip-flexor-stretch",
-      "primary": "quads",
-      "synergists": [],
+      "primary": "hip-flexors",
+      "targets": [
+        "iliopsoas"
+      ],
+      "assists": [
+        "rectus-femoris"
+      ],
+      "synergists": [
+        "quads"
+      ],
       "stabilizers": [
         "core",
         "glutes"
@@ -2348,6 +3416,14 @@
       "name": "Burpee",
       "slug": "burpee",
       "primary": "quads",
+      "targets": [
+        "vastus-lateralis",
+        "vastus-medialis"
+      ],
+      "assists": [
+        "middle-chest",
+        "front-delts"
+      ],
       "synergists": [
         "chest",
         "shoulders"
@@ -2380,6 +3456,15 @@
       "name": "Romanian deadlift",
       "slug": "romanian-deadlift",
       "primary": "hamstrings",
+      "targets": [
+        "biceps-femoris",
+        "semimembranosus"
+      ],
+      "assists": [
+        "semitendinosus",
+        "glute-max",
+        "erectors"
+      ],
       "synergists": [
         "glutes",
         "lower-back"
@@ -2415,6 +3500,15 @@
       "name": "Dumbbell Romanian deadlift",
       "slug": "dumbbell-romanian-deadlift",
       "primary": "hamstrings",
+      "targets": [
+        "biceps-femoris",
+        "semimembranosus"
+      ],
+      "assists": [
+        "semitendinosus",
+        "glute-max",
+        "erectors"
+      ],
       "synergists": [
         "glutes",
         "lower-back"
@@ -2448,6 +3542,13 @@
       "name": "Lying leg curl",
       "slug": "lying-leg-curl",
       "primary": "hamstrings",
+      "targets": [
+        "semitendinosus",
+        "biceps-femoris"
+      ],
+      "assists": [
+        "semimembranosus"
+      ],
       "synergists": [],
       "stabilizers": [
         "calves"
@@ -2475,6 +3576,14 @@
       "name": "Hamstring walkout",
       "slug": "hamstring-walkout",
       "primary": "hamstrings",
+      "targets": [
+        "biceps-femoris",
+        "semitendinosus"
+      ],
+      "assists": [
+        "semimembranosus",
+        "glute-max"
+      ],
       "synergists": [
         "glutes"
       ],
@@ -2505,6 +3614,13 @@
       "name": "Heel dig",
       "slug": "heel-dig",
       "primary": "hamstrings",
+      "targets": [
+        "semitendinosus",
+        "semimembranosus"
+      ],
+      "assists": [
+        "biceps-femoris"
+      ],
       "synergists": [],
       "stabilizers": [
         "core"
@@ -2533,6 +3649,13 @@
       "name": "Standing calf raise",
       "slug": "standing-calf-raise",
       "primary": "calves",
+      "targets": [
+        "calf-outer",
+        "calf-inner"
+      ],
+      "assists": [
+        "soleus"
+      ],
       "synergists": [],
       "stabilizers": [
         "core"
@@ -2561,6 +3684,13 @@
       "name": "Dumbbell calf raise",
       "slug": "dumbbell-calf-raise",
       "primary": "calves",
+      "targets": [
+        "calf-outer",
+        "calf-inner"
+      ],
+      "assists": [
+        "soleus"
+      ],
       "synergists": [],
       "stabilizers": [
         "core",
@@ -2590,6 +3720,13 @@
       "name": "Seated calf raise",
       "slug": "seated-calf-raise",
       "primary": "calves",
+      "targets": [
+        "soleus"
+      ],
+      "assists": [
+        "calf-outer",
+        "calf-inner"
+      ],
       "synergists": [],
       "stabilizers": [],
       "equipment": [
@@ -2609,6 +3746,3490 @@
       ],
       "common_mistakes": [
         "Using the arms to pull the pad up."
+      ]
+    },
+    {
+      "name": "Lying neck curl",
+      "slug": "lying-neck-curl",
+      "primary": "neck",
+      "targets": [
+        "neck-front"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "upper-back",
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your back with your knees bent and your arms by your sides.",
+        "Tuck your chin a little, as if you hold a peach under it.",
+        "Lift your head two to three centimetres and curl it towards your chest.",
+        "Lower it slowly until it just touches the floor."
+      ],
+      "tips": [
+        "Start with two sets of eight. The neck gets tired fast."
+      ],
+      "common_mistakes": [
+        "Pushing the chin forward instead of tucking it.",
+        "Lifting with a jerk."
+      ]
+    },
+    {
+      "name": "Side neck hold",
+      "slug": "side-neck-hold",
+      "primary": "neck",
+      "targets": [
+        "neck-front",
+        "neck-back"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "upper-back"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit tall and put one palm flat on the side of your head, above the ear.",
+        "Push your head gently into your hand while your hand pushes back. Nothing moves.",
+        "Hold for ten seconds and keep breathing.",
+        "Change sides."
+      ],
+      "tips": [
+        "Use about half of your strength, not more."
+      ],
+      "common_mistakes": [
+        "Letting the head tip to the side.",
+        "Lifting the shoulder towards the ear."
+      ]
+    },
+    {
+      "name": "Head press into the wall",
+      "slug": "head-press-into-the-wall",
+      "primary": "neck",
+      "targets": [
+        "neck-back"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "upper-back"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand with your back to a wall and a folded towel behind your head.",
+        "Look straight ahead and tuck your chin a little.",
+        "Press the back of your head into the towel for ten seconds.",
+        "Relax for a moment and repeat."
+      ],
+      "tips": [
+        "Build the pressure up slowly and let it go slowly."
+      ],
+      "common_mistakes": [
+        "Looking up at the ceiling while you press.",
+        "Holding your breath."
+      ]
+    },
+    {
+      "name": "Prone head lift",
+      "slug": "prone-head-lift",
+      "primary": "neck",
+      "targets": [
+        "neck-back"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "upper-back"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie face down on a bed or bench with your head over the edge.",
+        "Let your head hang down a little.",
+        "Lift it until it is in line with your back, no higher.",
+        "Hold for two seconds and lower it slowly."
+      ],
+      "tips": [
+        "Stop if you feel dizzy or if pain runs into your arm, and ask a doctor."
+      ],
+      "common_mistakes": [
+        "Bending the neck far back at the top.",
+        "Moving fast."
+      ]
+    },
+    {
+      "name": "Dumbbell front raise",
+      "slug": "dumbbell-front-raise",
+      "primary": "shoulders",
+      "targets": [
+        "front-delts"
+      ],
+      "assists": [
+        "side-delts",
+        "upper-chest"
+      ],
+      "synergists": [
+        "chest"
+      ],
+      "stabilizers": [
+        "core",
+        "upper-back"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand with a dumbbell in each hand in front of your thighs, palms facing you.",
+        "Lift one or both arms forward with a slight bend in the elbows.",
+        "Stop at shoulder height.",
+        "Lower for two to three seconds."
+      ],
+      "tips": [
+        "Pick a light weight that you can lift without swinging."
+      ],
+      "common_mistakes": [
+        "Leaning back to lift the weight.",
+        "Lifting much higher than the shoulders."
+      ]
+    },
+    {
+      "name": "Seated Arnold press",
+      "slug": "seated-arnold-press",
+      "primary": "shoulders",
+      "targets": [
+        "front-delts"
+      ],
+      "assists": [
+        "side-delts",
+        "triceps-lateral",
+        "triceps-medial"
+      ],
+      "synergists": [
+        "triceps"
+      ],
+      "stabilizers": [
+        "core",
+        "upper-back"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Sit on a bench with two dumbbells in front of your shoulders, palms facing you.",
+        "Press up and turn your palms to the front on the way.",
+        "Finish with straight arms above your shoulders.",
+        "Turn the palms back towards you as you lower."
+      ],
+      "tips": [
+        "Make the turn slow and even over the whole way."
+      ],
+      "common_mistakes": [
+        "Arching the lower back at the top.",
+        "Turning the hands only at the end."
+      ]
+    },
+    {
+      "name": "Cable lateral raise",
+      "slug": "cable-lateral-raise",
+      "primary": "shoulders",
+      "targets": [
+        "side-delts"
+      ],
+      "assists": [
+        "supraspinatus"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "upper-back"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Set the pulley at the bottom and stand sideways to it.",
+        "Take the handle with the hand that is farther away, the cable runs in front of you.",
+        "Lift your arm out to the side until it is at shoulder height.",
+        "Lower it slowly without letting the plates touch."
+      ],
+      "tips": [
+        "Lead with the elbow, not with the hand."
+      ],
+      "common_mistakes": [
+        "Shrugging the shoulder up.",
+        "Turning the body to help."
+      ]
+    },
+    {
+      "name": "Band lateral raise",
+      "slug": "band-lateral-raise",
+      "primary": "shoulders",
+      "targets": [
+        "side-delts"
+      ],
+      "assists": [
+        "supraspinatus"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "upper-back"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand on the middle of the band and hold one end in each hand.",
+        "Keep a slight bend in your elbows.",
+        "Lift both arms out to the sides up to shoulder height.",
+        "Lower them slowly against the pull of the band."
+      ],
+      "tips": [
+        "Stand with your feet wider apart to make it harder."
+      ],
+      "common_mistakes": [
+        "Letting the band snap your arms down.",
+        "Lifting the shoulders towards the ears."
+      ]
+    },
+    {
+      "name": "Doorway side raise hold",
+      "slug": "doorway-side-raise-hold",
+      "primary": "shoulders",
+      "targets": [
+        "side-delts",
+        "supraspinatus"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "upper-back"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand in a doorway with your arms hanging down.",
+        "Press the backs of both hands outward against the frame.",
+        "Hold for 10 to 20 seconds while you breathe.",
+        "Step out and let your arms float up by themselves."
+      ],
+      "tips": [
+        "Keep your shoulders low, away from your ears."
+      ],
+      "common_mistakes": [
+        "Pressing with a jerk.",
+        "Holding your breath."
+      ]
+    },
+    {
+      "name": "Reverse fly machine",
+      "slug": "reverse-fly-machine",
+      "primary": "shoulders",
+      "targets": [
+        "rear-delts"
+      ],
+      "assists": [
+        "middle-traps",
+        "rhomboids"
+      ],
+      "synergists": [
+        "upper-back"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "weight-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit facing the pad with the handles at shoulder height.",
+        "Hold the handles with a slight bend in your elbows.",
+        "Open your arms out to the sides until they are in line with your body.",
+        "Come back slowly without letting the plates touch."
+      ],
+      "tips": [
+        "Think of moving your elbows apart, not your hands."
+      ],
+      "common_mistakes": [
+        "Pulling the shoulder blades hard together before the arms move.",
+        "Leaning away from the pad."
+      ]
+    },
+    {
+      "name": "Cable rear fly",
+      "slug": "cable-rear-fly",
+      "primary": "shoulders",
+      "targets": [
+        "rear-delts"
+      ],
+      "assists": [
+        "middle-traps",
+        "infraspinatus"
+      ],
+      "synergists": [
+        "upper-back"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Set both pulleys at shoulder height and take the left cable in the right hand and the right cable in the left.",
+        "Step back until the cables are tight, arms in front of you.",
+        "Open your arms out to the sides with nearly straight elbows.",
+        "Return slowly until your hands cross."
+      ],
+      "tips": [
+        "Use a light weight. The rear shoulder is a small muscle."
+      ],
+      "common_mistakes": [
+        "Bending the elbows and turning it into a row.",
+        "Leaning back."
+      ]
+    },
+    {
+      "name": "Side-lying external rotation",
+      "slug": "side-lying-external-rotation",
+      "primary": "shoulders",
+      "targets": [
+        "infraspinatus"
+      ],
+      "assists": [
+        "rear-delts"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "upper-back"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your side with a rolled towel between your upper elbow and your waist.",
+        "Hold a light dumbbell in the upper hand, elbow bent to 90 degrees, forearm in front of your belly.",
+        "Turn your forearm up towards the ceiling. The elbow stays on the towel.",
+        "Lower for three seconds."
+      ],
+      "tips": [
+        "One or two kilos are enough for most people."
+      ],
+      "common_mistakes": [
+        "Rolling the body back to lift the weight.",
+        "Lifting the elbow off the towel."
+      ]
+    },
+    {
+      "name": "Wall rotation hold",
+      "slug": "wall-rotation-hold",
+      "primary": "shoulders",
+      "targets": [
+        "infraspinatus"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "upper-back"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand sideways to a wall with the near elbow bent to 90 degrees and close to your side.",
+        "Put the back of that hand against the wall.",
+        "Press the hand into the wall as if you turn your arm outward.",
+        "Hold for ten seconds, then change sides."
+      ],
+      "tips": [
+        "Put a folded towel between elbow and body to keep the elbow still."
+      ],
+      "common_mistakes": [
+        "Pushing with the whole body.",
+        "Letting the elbow move away from your side."
+      ]
+    },
+    {
+      "name": "Scaption raise",
+      "slug": "scaption-raise",
+      "primary": "shoulders",
+      "targets": [
+        "supraspinatus",
+        "side-delts"
+      ],
+      "assists": [
+        "front-delts"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "upper-back",
+        "core"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand with light dumbbells, thumbs pointing up.",
+        "Lift your arms between front and side, about 30 degrees in front of your body.",
+        "Stop at shoulder height.",
+        "Lower slowly."
+      ],
+      "tips": [
+        "Keep your thumbs up all the time. That gives the tendon more room."
+      ],
+      "common_mistakes": [
+        "Turning the thumbs down.",
+        "Using a weight that makes you shrug."
+      ]
+    },
+    {
+      "name": "Band internal rotation",
+      "slug": "band-internal-rotation",
+      "primary": "shoulders",
+      "targets": [
+        "subscapularis"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "upper-back"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Fix the band at elbow height and stand sideways, the working arm next to the anchor.",
+        "Bend that elbow to 90 degrees and hold it against your side.",
+        "Pull the band across your belly by turning your arm inward.",
+        "Let it go back slowly."
+      ],
+      "tips": [
+        "A rolled towel between elbow and side keeps the movement clean."
+      ],
+      "common_mistakes": [
+        "Turning the whole body.",
+        "Letting the elbow drift away from the side."
+      ]
+    },
+    {
+      "name": "Belly press hold",
+      "slug": "belly-press-hold",
+      "primary": "shoulders",
+      "targets": [
+        "subscapularis"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "upper-back"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand tall and put one palm flat on your belly.",
+        "Bring your elbow a little forward, in line with your hand.",
+        "Press your palm into your belly for ten seconds.",
+        "Relax and repeat, then change sides."
+      ],
+      "tips": [
+        "Keep the wrist straight, then the shoulder does the work."
+      ],
+      "common_mistakes": [
+        "Letting the elbow drop back behind the body.",
+        "Bending the wrist."
+      ]
+    },
+    {
+      "name": "Dumbbell bench press",
+      "slug": "dumbbell-bench-press",
+      "primary": "chest",
+      "targets": [
+        "middle-chest"
+      ],
+      "assists": [
+        "upper-chest",
+        "lower-chest",
+        "front-delts",
+        "triceps-lateral",
+        "triceps-medial"
+      ],
+      "synergists": [
+        "shoulders",
+        "triceps"
+      ],
+      "stabilizers": [
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on a flat bench with a dumbbell in each hand over your chest.",
+        "Lower the dumbbells to the sides of your chest, forearms upright.",
+        "Press them up until your arms are straight.",
+        "Keep your feet flat on the floor."
+      ],
+      "tips": [
+        "Rest the dumbbells on your thighs first and let your knees help you to lie back."
+      ],
+      "common_mistakes": [
+        "Letting the dumbbells drift towards the face.",
+        "Lifting the hips off the bench."
+      ]
+    },
+    {
+      "name": "Incline barbell press",
+      "slug": "incline-barbell-press",
+      "primary": "chest",
+      "targets": [
+        "upper-chest"
+      ],
+      "assists": [
+        "middle-chest",
+        "front-delts",
+        "triceps-lateral",
+        "triceps-medial"
+      ],
+      "synergists": [
+        "shoulders",
+        "triceps"
+      ],
+      "stabilizers": [
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "barbell",
+        "bench",
+        "squat-rack"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Set the bench to 30 degrees and lie with your eyes under the bar.",
+        "Grip the bar a little wider than your shoulders and lift it out.",
+        "Lower it to the top of your chest, just below the collarbones.",
+        "Press it up until your arms are straight."
+      ],
+      "tips": [
+        "Do not set the bench steeper than 45 degrees, or the shoulders take over."
+      ],
+      "common_mistakes": [
+        "Bouncing the bar off the chest.",
+        "Lowering the bar to the belly."
+      ]
+    },
+    {
+      "name": "Low-to-high cable fly",
+      "slug": "low-to-high-cable-fly",
+      "primary": "chest",
+      "targets": [
+        "upper-chest"
+      ],
+      "assists": [
+        "middle-chest",
+        "front-delts"
+      ],
+      "synergists": [
+        "shoulders"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Set both pulleys at the bottom and stand between them with one foot forward.",
+        "Hold the handles beside your hips, palms facing forward.",
+        "Bring your hands up and together in front of your chin.",
+        "Lower slowly until you feel a light stretch."
+      ],
+      "tips": [
+        "Keep the same small bend in your elbows from start to end."
+      ],
+      "common_mistakes": [
+        "Bending the elbows and pressing the weight.",
+        "Leaning far forward."
+      ]
+    },
+    {
+      "name": "Decline push-up",
+      "slug": "decline-push-up",
+      "primary": "chest",
+      "targets": [
+        "upper-chest"
+      ],
+      "assists": [
+        "middle-chest",
+        "serratus",
+        "front-delts",
+        "triceps-lateral",
+        "triceps-medial"
+      ],
+      "synergists": [
+        "shoulders",
+        "triceps"
+      ],
+      "stabilizers": [
+        "core",
+        "glutes"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Put your feet on a step or a sturdy chair and your hands on the floor.",
+        "Make one straight line from head to heels.",
+        "Lower your chest until it is just above the floor.",
+        "Push up until your arms are straight."
+      ],
+      "tips": [
+        "A higher step makes it harder."
+      ],
+      "common_mistakes": [
+        "Letting the hips hang down.",
+        "Letting the head reach the floor first."
+      ]
+    },
+    {
+      "name": "Chest dip",
+      "slug": "chest-dip",
+      "primary": "chest",
+      "targets": [
+        "lower-chest"
+      ],
+      "assists": [
+        "triceps-lateral",
+        "triceps-medial",
+        "front-delts"
+      ],
+      "synergists": [
+        "triceps",
+        "shoulders"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "parallel-bars"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "ADVANCED",
+      "instructions": [
+        "Hold yourself up on parallel bars with straight arms.",
+        "Lean your chest forward and bend your knees.",
+        "Lower until your upper arms are level with the floor.",
+        "Press up again and keep leaning forward."
+      ],
+      "tips": [
+        "Stop higher if you feel a pull at the front of the shoulder."
+      ],
+      "common_mistakes": [
+        "Going lower than your shoulders can take.",
+        "Dropping fast into the bottom."
+      ]
+    },
+    {
+      "name": "High-to-low cable fly",
+      "slug": "high-to-low-cable-fly",
+      "primary": "chest",
+      "targets": [
+        "lower-chest"
+      ],
+      "assists": [
+        "middle-chest"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Set both pulleys above your head and stand between them with one foot forward.",
+        "Hold the handles out to the sides with a small bend in your elbows.",
+        "Bring your hands down and together in front of your hips.",
+        "Open slowly until your hands are at shoulder height."
+      ],
+      "tips": [
+        "Press your hands together for one second at the bottom."
+      ],
+      "common_mistakes": [
+        "Pushing with straight wrists and bent elbows like a press.",
+        "Rounding the shoulders forward."
+      ]
+    },
+    {
+      "name": "Shoulder-blade dip",
+      "slug": "shoulder-blade-dip",
+      "primary": "chest",
+      "targets": [
+        "pec-minor"
+      ],
+      "assists": [
+        "lower-traps"
+      ],
+      "synergists": [
+        "upper-back"
+      ],
+      "stabilizers": [
+        "core",
+        "triceps"
+      ],
+      "equipment": [
+        "parallel-bars"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Hold yourself up on parallel bars with straight arms.",
+        "Let your body sink between your shoulders. Your elbows stay straight.",
+        "Push the bars down until your neck is long and your shoulders are low.",
+        "Hold for two seconds and repeat."
+      ],
+      "tips": [
+        "The way is only a few centimetres. Your feet may stay on the floor to help."
+      ],
+      "common_mistakes": [
+        "Bending the elbows.",
+        "Swinging the legs."
+      ]
+    },
+    {
+      "name": "Doorway chest stretch",
+      "slug": "doorway-chest-stretch",
+      "primary": "chest",
+      "targets": [
+        "pec-minor"
+      ],
+      "assists": [
+        "front-delts"
+      ],
+      "synergists": [
+        "shoulders"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand in a doorway and put one forearm on the frame, elbow at shoulder height.",
+        "Step forward with the foot on the same side.",
+        "Turn your chest gently away until you feel a stretch at the front of your shoulder.",
+        "Hold for 30 seconds and change sides."
+      ],
+      "tips": [
+        "Put the elbow a little higher to reach the small chest muscle better."
+      ],
+      "common_mistakes": [
+        "Forcing the stretch until it hurts.",
+        "Arching the lower back."
+      ]
+    },
+    {
+      "name": "Push-up plus",
+      "slug": "push-up-plus",
+      "primary": "chest",
+      "targets": [
+        "serratus"
+      ],
+      "assists": [
+        "middle-chest",
+        "triceps-lateral"
+      ],
+      "synergists": [
+        "triceps"
+      ],
+      "stabilizers": [
+        "core",
+        "glutes"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Start at the top of a push-up with straight arms. Your knees may be on the floor.",
+        "Let your chest sink a little between your shoulder blades. The elbows stay straight.",
+        "Push the floor away until your upper back is slightly round.",
+        "Hold for one second and repeat."
+      ],
+      "tips": [
+        "Do it against a wall if the floor is too hard."
+      ],
+      "common_mistakes": [
+        "Bending the elbows.",
+        "Letting the lower back hang."
+      ]
+    },
+    {
+      "name": "Dumbbell serratus punch",
+      "slug": "dumbbell-serratus-punch",
+      "primary": "chest",
+      "targets": [
+        "serratus"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your back with a dumbbell in each hand, arms straight above your chest.",
+        "Reach up as if you want to touch the ceiling. Your shoulder blades leave the bench.",
+        "Hold for one second.",
+        "Let the shoulder blades sink back. The elbows stay straight."
+      ],
+      "tips": [
+        "The way is short. Feel the muscle on the side of your ribs."
+      ],
+      "common_mistakes": [
+        "Bending the elbows to press.",
+        "Lifting the head."
+      ]
+    },
+    {
+      "name": "Band punch",
+      "slug": "band-punch",
+      "primary": "chest",
+      "targets": [
+        "serratus"
+      ],
+      "assists": [
+        "front-delts",
+        "triceps-lateral"
+      ],
+      "synergists": [
+        "shoulders",
+        "triceps"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Put the band around your upper back and hold one end in each hand.",
+        "Stand with one foot in front and your fists at your chest.",
+        "Punch one arm forward and reach a little further at the end.",
+        "Come back slowly and change arms."
+      ],
+      "tips": [
+        "Let the shoulder blade slide forward with the punch."
+      ],
+      "common_mistakes": [
+        "Stopping when the arm is straight. The reach at the end is the point.",
+        "Lifting the shoulder."
+      ]
+    },
+    {
+      "name": "Dumbbell shrug",
+      "slug": "dumbbell-shrug",
+      "primary": "upper-back",
+      "targets": [
+        "upper-traps"
+      ],
+      "assists": [
+        "wrist-flexors"
+      ],
+      "synergists": [
+        "forearms"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand tall with a dumbbell in each hand by your sides.",
+        "Lift your shoulders straight up towards your ears.",
+        "Hold for one second at the top.",
+        "Lower them slowly as far as they go."
+      ],
+      "tips": [
+        "Think of carrying two heavy bags upstairs with long arms."
+      ],
+      "common_mistakes": [
+        "Rolling the shoulders in circles.",
+        "Bending the elbows."
+      ]
+    },
+    {
+      "name": "Overhead shrug",
+      "slug": "overhead-shrug",
+      "primary": "upper-back",
+      "targets": [
+        "upper-traps"
+      ],
+      "assists": [
+        "lower-traps"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "shoulders"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand facing a wall with your forearms on it, hands above your head.",
+        "Slide your arms up until they are nearly straight.",
+        "At the top, lift your shoulders towards your ears.",
+        "Hold for two seconds, lower your shoulders, then slide down."
+      ],
+      "tips": [
+        "Go slowly, the shrug is the part that counts."
+      ],
+      "common_mistakes": [
+        "Pushing the belly towards the wall.",
+        "Tensing the jaw."
+      ]
+    },
+    {
+      "name": "Prone T raise",
+      "slug": "prone-t-raise",
+      "primary": "upper-back",
+      "targets": [
+        "middle-traps",
+        "rear-delts"
+      ],
+      "assists": [
+        "rhomboids"
+      ],
+      "synergists": [
+        "shoulders"
+      ],
+      "stabilizers": [
+        "lower-back"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie face down with your arms out to the sides, like the letter T.",
+        "Turn your thumbs up to the ceiling.",
+        "Lift both arms and squeeze your shoulder blades together.",
+        "Hold for two seconds and lower."
+      ],
+      "tips": [
+        "Keep your forehead on a folded towel so your neck stays long."
+      ],
+      "common_mistakes": [
+        "Lifting the chest high off the floor.",
+        "Pulling the shoulders up to the ears."
+      ]
+    },
+    {
+      "name": "Shoulder-blade squeeze",
+      "slug": "shoulder-blade-squeeze",
+      "primary": "upper-back",
+      "targets": [
+        "rhomboids",
+        "middle-traps"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit or stand tall with your arms by your sides.",
+        "Pull your shoulder blades back and together, as if you hold a pencil between them.",
+        "Hold for five seconds.",
+        "Let go completely and repeat ten times."
+      ],
+      "tips": [
+        "Do it once an hour if you work at a desk."
+      ],
+      "common_mistakes": [
+        "Lifting the shoulders at the same time.",
+        "Pushing the ribs out."
+      ]
+    },
+    {
+      "name": "Scapular pull-up",
+      "slug": "scapular-pull-up",
+      "primary": "upper-back",
+      "targets": [
+        "lower-traps"
+      ],
+      "assists": [
+        "latissimus",
+        "wrist-flexors"
+      ],
+      "synergists": [
+        "lats",
+        "forearms"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "pull-up-bar"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Hang from a bar with straight arms, hands a little wider than your shoulders.",
+        "Pull your shoulders down, away from your ears. The elbows stay straight.",
+        "Hold for two seconds. Your body rises a few centimetres.",
+        "Sink back into the hang."
+      ],
+      "tips": [
+        "Keep one foot on a box if the full hang is too hard."
+      ],
+      "common_mistakes": [
+        "Bending the elbows.",
+        "Swinging."
+      ]
+    },
+    {
+      "name": "Chin-up",
+      "slug": "chin-up",
+      "primary": "lats",
+      "targets": [
+        "latissimus"
+      ],
+      "assists": [
+        "teres-major",
+        "lower-traps",
+        "biceps-short",
+        "biceps-long",
+        "brachialis"
+      ],
+      "synergists": [
+        "upper-back",
+        "biceps"
+      ],
+      "stabilizers": [
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "pull-up-bar"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Hang from the bar with your palms facing you, hands as wide as your shoulders.",
+        "Pull your shoulders down first.",
+        "Pull until your chin is over the bar.",
+        "Lower yourself until your arms are straight."
+      ],
+      "tips": [
+        "Step up on a box and only lower yourself slowly if you cannot pull up yet."
+      ],
+      "common_mistakes": [
+        "Kicking with the legs.",
+        "Stopping halfway down."
+      ]
+    },
+    {
+      "name": "Straight-arm pulldown",
+      "slug": "straight-arm-pulldown",
+      "primary": "lats",
+      "targets": [
+        "latissimus",
+        "teres-major"
+      ],
+      "assists": [
+        "triceps-long"
+      ],
+      "synergists": [
+        "triceps"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand facing a high pulley and hold the bar with straight arms at eye height.",
+        "Lean forward a little from the hips.",
+        "Pull the bar down in an arc until it touches your thighs.",
+        "Let it come up slowly until you feel a stretch under your arms."
+      ],
+      "tips": [
+        "Keep your elbows nearly straight, then your arms cannot take over."
+      ],
+      "common_mistakes": [
+        "Bending the elbows and pushing down.",
+        "Standing up with every rep."
+      ]
+    },
+    {
+      "name": "Band straight-arm pulldown",
+      "slug": "band-straight-arm-pulldown",
+      "primary": "lats",
+      "targets": [
+        "latissimus",
+        "teres-major"
+      ],
+      "assists": [
+        "triceps-long"
+      ],
+      "synergists": [
+        "triceps"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Fix the band above your head, for example over a closed door.",
+        "Hold it with straight arms in front of you at eye height.",
+        "Pull your hands down to your thighs in an arc.",
+        "Go back up slowly."
+      ],
+      "tips": [
+        "Pull the band on the side of the door that closes, so it cannot come open."
+      ],
+      "common_mistakes": [
+        "Bending the elbows.",
+        "Leaning back."
+      ]
+    },
+    {
+      "name": "Incline dumbbell curl",
+      "slug": "incline-dumbbell-curl",
+      "primary": "biceps",
+      "targets": [
+        "biceps-long"
+      ],
+      "assists": [
+        "biceps-short",
+        "brachialis"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Set a bench to about 60 degrees and lean back with a dumbbell in each hand.",
+        "Let your arms hang straight down behind your body.",
+        "Curl the weights up without moving your elbows forward.",
+        "Lower until your arms are straight again."
+      ],
+      "tips": [
+        "Take less weight than for a standing curl. The stretch makes it harder."
+      ],
+      "common_mistakes": [
+        "Bringing the elbows forward to help.",
+        "Cutting the lowest part short."
+      ]
+    },
+    {
+      "name": "Behind-the-back cable curl",
+      "slug": "behind-the-back-cable-curl",
+      "primary": "biceps",
+      "targets": [
+        "biceps-long"
+      ],
+      "assists": [
+        "biceps-short",
+        "brachialis"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Set the pulley at the bottom and stand with your back to it.",
+        "Hold the handle with one arm slightly behind your body.",
+        "Curl your hand up towards your shoulder.",
+        "Lower slowly until the arm is straight behind you."
+      ],
+      "tips": [
+        "Stand with one foot forward to keep your balance."
+      ],
+      "common_mistakes": [
+        "Letting the elbow travel forward.",
+        "Leaning forward to pull."
+      ]
+    },
+    {
+      "name": "Concentration curl",
+      "slug": "concentration-curl",
+      "primary": "biceps",
+      "targets": [
+        "biceps-short"
+      ],
+      "assists": [
+        "biceps-long",
+        "brachialis"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit with your legs apart and rest one elbow against the inside of your thigh.",
+        "Let the dumbbell hang with a straight arm.",
+        "Curl it up towards your shoulder and turn your little finger up at the top.",
+        "Lower it slowly."
+      ],
+      "tips": [
+        "Look at the muscle while it works. It helps you to keep the rest still."
+      ],
+      "common_mistakes": [
+        "Swinging the upper body.",
+        "Pushing the arm up with the leg."
+      ]
+    },
+    {
+      "name": "Spider curl",
+      "slug": "spider-curl",
+      "primary": "biceps",
+      "targets": [
+        "biceps-short"
+      ],
+      "assists": [
+        "biceps-long",
+        "brachialis"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "forearms",
+        "core"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Lie with your chest on a bench set to 45 degrees.",
+        "Let your arms hang straight down in front of the bench, palms forward.",
+        "Curl the weights up without moving your upper arms.",
+        "Lower for three seconds."
+      ],
+      "tips": [
+        "Squeeze for one second at the top, where this curl is hardest."
+      ],
+      "common_mistakes": [
+        "Swinging the elbows back.",
+        "Lifting the chest off the bench."
+      ]
+    },
+    {
+      "name": "Cross-body hammer curl",
+      "slug": "cross-body-hammer-curl",
+      "primary": "biceps",
+      "targets": [
+        "brachialis"
+      ],
+      "assists": [
+        "brachioradialis",
+        "biceps-long"
+      ],
+      "synergists": [
+        "forearms"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand with a dumbbell in each hand, palms facing your body.",
+        "Curl one dumbbell across your body towards the other shoulder.",
+        "Keep your thumb on top all the time.",
+        "Lower slowly and change arms."
+      ],
+      "tips": [
+        "Keep the elbow close to your ribs."
+      ],
+      "common_mistakes": [
+        "Turning the palm up on the way.",
+        "Rocking from side to side."
+      ]
+    },
+    {
+      "name": "Lying triceps extension",
+      "slug": "lying-triceps-extension",
+      "primary": "triceps",
+      "targets": [
+        "triceps-long"
+      ],
+      "assists": [
+        "triceps-lateral",
+        "triceps-medial"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "shoulders"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Lie on a bench with a dumbbell in each hand, arms straight above your shoulders.",
+        "Tip your arms slightly back towards your head.",
+        "Bend your elbows and lower the weights beside your ears.",
+        "Straighten your arms without moving the elbows."
+      ],
+      "tips": [
+        "Lower the weights a little behind your head to stretch the long head more."
+      ],
+      "common_mistakes": [
+        "Letting the elbows fall out to the sides.",
+        "Turning it into a press."
+      ]
+    },
+    {
+      "name": "Cable overhead triceps extension",
+      "slug": "cable-overhead-triceps-extension",
+      "primary": "triceps",
+      "targets": [
+        "triceps-long"
+      ],
+      "assists": [
+        "triceps-lateral",
+        "triceps-medial"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "shoulders"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Fix a rope at hip height or lower and stand with your back to the machine.",
+        "Hold the rope behind your head with bent elbows, one foot in front.",
+        "Straighten your arms up and forward.",
+        "Bend slowly until you feel a stretch."
+      ],
+      "tips": [
+        "Keep your upper arms close to your ears."
+      ],
+      "common_mistakes": [
+        "Arching the back.",
+        "Moving the upper arms with every rep."
+      ]
+    },
+    {
+      "name": "Upright dip",
+      "slug": "upright-dip",
+      "primary": "triceps",
+      "targets": [
+        "triceps-lateral",
+        "triceps-medial"
+      ],
+      "assists": [
+        "triceps-long",
+        "lower-chest",
+        "front-delts"
+      ],
+      "synergists": [
+        "chest",
+        "shoulders"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "parallel-bars"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Hold yourself up on parallel bars with straight arms, body upright.",
+        "Bend your elbows straight back.",
+        "Lower until your upper arms are level with the floor.",
+        "Press up until your arms are straight."
+      ],
+      "tips": [
+        "Use a band or an assisted machine until you can do five clean ones."
+      ],
+      "common_mistakes": [
+        "Leaning forward, which moves the work to the chest.",
+        "Sinking lower than the shoulders can take."
+      ]
+    },
+    {
+      "name": "Dumbbell kickback",
+      "slug": "dumbbell-kickback",
+      "primary": "triceps",
+      "targets": [
+        "triceps-lateral",
+        "triceps-long"
+      ],
+      "assists": [
+        "triceps-medial"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "lower-back"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lean forward with one hand on a bench or on your thigh.",
+        "Hold your upper arm level with the floor, elbow bent to 90 degrees.",
+        "Straighten the elbow until the whole arm is level.",
+        "Hold for one second and bend again."
+      ],
+      "tips": [
+        "A light weight with a full stretch of the elbow beats a heavy one."
+      ],
+      "common_mistakes": [
+        "Swinging the whole arm.",
+        "Dropping the elbow."
+      ]
+    },
+    {
+      "name": "Reverse-grip pushdown",
+      "slug": "reverse-grip-pushdown",
+      "primary": "triceps",
+      "targets": [
+        "triceps-medial"
+      ],
+      "assists": [
+        "triceps-lateral",
+        "triceps-long"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Stand at a high pulley and hold a straight bar with your palms facing up.",
+        "Keep your elbows at your sides.",
+        "Push the bar down until your arms are straight.",
+        "Come up slowly until your forearms are just above level."
+      ],
+      "tips": [
+        "Take less weight than with the normal grip. Your wrists set the limit."
+      ],
+      "common_mistakes": [
+        "Bending the wrists back.",
+        "Moving the elbows forward."
+      ]
+    },
+    {
+      "name": "Reverse curl",
+      "slug": "reverse-curl",
+      "primary": "forearms",
+      "targets": [
+        "brachioradialis"
+      ],
+      "assists": [
+        "brachialis",
+        "wrist-extensors"
+      ],
+      "synergists": [
+        "biceps"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand with a light bar, palms facing down, hands as wide as your shoulders.",
+        "Keep your elbows at your sides and your wrists straight.",
+        "Curl the bar up to chest height.",
+        "Lower it slowly."
+      ],
+      "tips": [
+        "Start with the empty bar or a light fixed bar."
+      ],
+      "common_mistakes": [
+        "Letting the wrists drop.",
+        "Swinging the hips."
+      ]
+    },
+    {
+      "name": "Table lift hold",
+      "slug": "table-lift-hold",
+      "primary": "forearms",
+      "targets": [
+        "brachioradialis"
+      ],
+      "assists": [
+        "brachialis"
+      ],
+      "synergists": [
+        "biceps"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit at a heavy table with one forearm under it, thumb side up.",
+        "Bend your elbow to 90 degrees.",
+        "Push the thumb side of your forearm up against the table, as if you want to lift it.",
+        "Hold for ten seconds and change arms."
+      ],
+      "tips": [
+        "Put a folded towel between arm and table."
+      ],
+      "common_mistakes": [
+        "Using a light table that can tip.",
+        "Lifting the shoulder."
+      ]
+    },
+    {
+      "name": "Reverse wrist curl",
+      "slug": "reverse-wrist-curl",
+      "primary": "forearms",
+      "targets": [
+        "wrist-extensors"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "biceps"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit and rest your forearms on your thighs, palms down, wrists over the knees.",
+        "Hold a light dumbbell in each hand.",
+        "Lift the backs of your hands as high as you can.",
+        "Lower for three seconds."
+      ],
+      "tips": [
+        "Use about half the weight of a normal wrist curl."
+      ],
+      "common_mistakes": [
+        "Lifting the forearms off the thighs.",
+        "Gripping with a loose hand."
+      ]
+    },
+    {
+      "name": "Finger spread",
+      "slug": "finger-spread",
+      "primary": "forearms",
+      "targets": [
+        "wrist-extensors"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "biceps"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Hold one hand in front of you and bring all fingertips together.",
+        "Put the fingers of the other hand around them as a light brake.",
+        "Open your fingers against that brake as wide as you can.",
+        "Close them slowly. Do 15 on each side."
+      ],
+      "tips": [
+        "A thick rubber band around the fingers does the same job."
+      ],
+      "common_mistakes": [
+        "Bending the wrist.",
+        "Pressing so hard that nothing moves."
+      ]
+    },
+    {
+      "name": "Crunch",
+      "slug": "crunch",
+      "primary": "core",
+      "targets": [
+        "upper-abs"
+      ],
+      "assists": [
+        "lower-abs",
+        "outer-obliques"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "neck"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your back with your knees bent and your fingertips beside your ears.",
+        "Breathe out and roll your shoulder blades off the floor.",
+        "Hold for one second. Your lower back stays down.",
+        "Roll back slowly."
+      ],
+      "tips": [
+        "Look at the ceiling and leave a fist of space under your chin."
+      ],
+      "common_mistakes": [
+        "Pulling on the head.",
+        "Sitting all the way up with a swing."
+      ]
+    },
+    {
+      "name": "Reverse crunch",
+      "slug": "reverse-crunch",
+      "primary": "core",
+      "targets": [
+        "lower-abs"
+      ],
+      "assists": [
+        "upper-abs",
+        "outer-obliques"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "shoulders"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your back with your hips and knees bent to 90 degrees.",
+        "Press your lower back into the floor.",
+        "Roll your hips up towards your chest until your tailbone leaves the floor.",
+        "Lower slowly without swinging your legs."
+      ],
+      "tips": [
+        "The hips have to roll. Moving only the legs trains the hip flexors."
+      ],
+      "common_mistakes": [
+        "Kicking the legs to get up.",
+        "Dropping the hips down."
+      ]
+    },
+    {
+      "name": "Lying leg raise",
+      "slug": "lying-leg-raise",
+      "primary": "core",
+      "targets": [
+        "lower-abs"
+      ],
+      "assists": [
+        "iliopsoas",
+        "rectus-femoris",
+        "outer-obliques"
+      ],
+      "synergists": [
+        "hip-flexors",
+        "quads"
+      ],
+      "stabilizers": [
+        "shoulders"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Lie on your back with straight legs and your hands beside your hips.",
+        "Press your lower back into the floor and keep it there.",
+        "Lift your legs until they point to the ceiling.",
+        "Lower them only as far as your back stays down."
+      ],
+      "tips": [
+        "Bend your knees to make it easier."
+      ],
+      "common_mistakes": [
+        "Letting the lower back arch.",
+        "Letting the legs fall."
+      ]
+    },
+    {
+      "name": "Cable wood chop",
+      "slug": "cable-wood-chop",
+      "primary": "core",
+      "targets": [
+        "outer-obliques"
+      ],
+      "assists": [
+        "inner-obliques",
+        "deep-abs"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "shoulders",
+        "glutes"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Set the pulley above your head and stand sideways to it.",
+        "Hold the handle with both hands and straight arms.",
+        "Pull it down and across to the other hip, and turn your trunk and your back foot.",
+        "Go back slowly."
+      ],
+      "tips": [
+        "The turn comes from your trunk. Your arms only hold the handle."
+      ],
+      "common_mistakes": [
+        "Pulling with bent arms.",
+        "Turning only the shoulders and twisting the knees."
+      ]
+    },
+    {
+      "name": "Russian twist",
+      "slug": "russian-twist",
+      "primary": "core",
+      "targets": [
+        "outer-obliques"
+      ],
+      "assists": [
+        "inner-obliques",
+        "upper-abs"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "hip-flexors"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Sit with bent knees and lean back until your belly gets tight.",
+        "Hold your hands together in front of your chest.",
+        "Turn your chest to one side, then to the other.",
+        "Keep your back long and your knees still."
+      ],
+      "tips": [
+        "Put your heels on the floor first. Lift them when that gets easy."
+      ],
+      "common_mistakes": [
+        "Moving only the arms.",
+        "Rounding the lower back."
+      ]
+    },
+    {
+      "name": "Dumbbell side bend",
+      "slug": "dumbbell-side-bend",
+      "primary": "core",
+      "targets": [
+        "outer-obliques"
+      ],
+      "assists": [
+        "inner-obliques",
+        "quadratus-lumborum"
+      ],
+      "synergists": [
+        "lower-back"
+      ],
+      "stabilizers": [
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand tall with a dumbbell in one hand.",
+        "Bend slowly to the side of the weight.",
+        "Come up and a little past the middle, using the other side.",
+        "Finish all reps, then change hands."
+      ],
+      "tips": [
+        "One dumbbell only. Two of them cancel each other out."
+      ],
+      "common_mistakes": [
+        "Leaning forward or back.",
+        "Using a swing."
+      ]
+    },
+    {
+      "name": "Suitcase carry",
+      "slug": "suitcase-carry",
+      "primary": "core",
+      "targets": [
+        "inner-obliques",
+        "outer-obliques"
+      ],
+      "assists": [
+        "quadratus-lumborum",
+        "wrist-flexors"
+      ],
+      "synergists": [
+        "lower-back",
+        "forearms"
+      ],
+      "stabilizers": [
+        "upper-back",
+        "glutes"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Pick up one heavy dumbbell like a suitcase.",
+        "Stand tall with level shoulders.",
+        "Walk 20 to 30 metres with small steps and do not lean.",
+        "Turn around, change hands and walk back."
+      ],
+      "tips": [
+        "Imagine the same weight in your empty hand."
+      ],
+      "common_mistakes": [
+        "Leaning away from the weight.",
+        "Hurrying."
+      ]
+    },
+    {
+      "name": "Stomach vacuum",
+      "slug": "stomach-vacuum",
+      "primary": "core",
+      "targets": [
+        "deep-abs"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "lower-back"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your back with bent knees, or stand with your hands on your thighs.",
+        "Breathe out all the way.",
+        "Pull your navel in towards your spine.",
+        "Hold for 10 to 15 seconds with small breaths, then relax."
+      ],
+      "tips": [
+        "Easiest on an empty stomach."
+      ],
+      "common_mistakes": [
+        "Tilting the hips or rounding the back.",
+        "Holding your breath until you feel dizzy."
+      ]
+    },
+    {
+      "name": "Hollow hold",
+      "slug": "hollow-hold",
+      "primary": "core",
+      "targets": [
+        "deep-abs",
+        "lower-abs"
+      ],
+      "assists": [
+        "upper-abs",
+        "iliopsoas"
+      ],
+      "synergists": [
+        "hip-flexors"
+      ],
+      "stabilizers": [
+        "quads"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Lie on your back with your arms stretched overhead.",
+        "Press your lower back into the floor.",
+        "Lift your legs, arms and shoulder blades a little.",
+        "Hold as long as your lower back stays down."
+      ],
+      "tips": [
+        "Bend your knees or bring your arms forward to make it easier."
+      ],
+      "common_mistakes": [
+        "Letting the lower back lift off.",
+        "Holding your breath."
+      ]
+    },
+    {
+      "name": "Side plank hip lift",
+      "slug": "side-plank-hip-lift",
+      "primary": "core",
+      "targets": [
+        "quadratus-lumborum",
+        "outer-obliques"
+      ],
+      "assists": [
+        "inner-obliques",
+        "glute-med"
+      ],
+      "synergists": [
+        "lower-back",
+        "glutes"
+      ],
+      "stabilizers": [
+        "shoulders"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Lie on your side on your forearm with your legs straight.",
+        "Lift your hips until your body is one line.",
+        "Lower your hips until they almost touch the floor.",
+        "Lift again. Finish all reps, then change sides."
+      ],
+      "tips": [
+        "Keep your knees bent on the floor to make it easier."
+      ],
+      "common_mistakes": [
+        "Letting the upper shoulder roll forward.",
+        "Dropping the hips."
+      ]
+    },
+    {
+      "name": "Back extension hold",
+      "slug": "back-extension-hold",
+      "primary": "lower-back",
+      "targets": [
+        "multifidus",
+        "erectors"
+      ],
+      "assists": [
+        "glute-max"
+      ],
+      "synergists": [
+        "glutes"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "back-extension-bench"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Set the pad just below your hip bones and hook your heels in.",
+        "Cross your arms in front of your chest.",
+        "Lift your body until it is in one line with your legs.",
+        "Hold for 20 to 40 seconds and breathe."
+      ],
+      "tips": [
+        "Look at the floor so that your neck stays long."
+      ],
+      "common_mistakes": [
+        "Leaning back further than a straight line.",
+        "Letting the back round while you hold."
+      ]
+    },
+    {
+      "name": "Hip hike",
+      "slug": "hip-hike",
+      "primary": "lower-back",
+      "targets": [
+        "quadratus-lumborum"
+      ],
+      "assists": [
+        "glute-med"
+      ],
+      "synergists": [
+        "glutes"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand sideways on a step with one leg hanging free. Hold on to a wall.",
+        "Keep both knees straight.",
+        "Let the hip of the hanging leg sink down.",
+        "Pull that hip up as high as you can."
+      ],
+      "tips": [
+        "Think of making the hanging leg shorter."
+      ],
+      "common_mistakes": [
+        "Bending the knee of the standing leg.",
+        "Leaning the upper body to the side."
+      ]
+    },
+    {
+      "name": "Single-leg glute bridge",
+      "slug": "single-leg-glute-bridge",
+      "primary": "glutes",
+      "targets": [
+        "glute-max",
+        "glute-med"
+      ],
+      "assists": [
+        "biceps-femoris",
+        "semitendinosus"
+      ],
+      "synergists": [
+        "hamstrings"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Lie on your back with one foot flat on the floor and the other leg straight.",
+        "Press through your heel and lift your hips.",
+        "Stop when knee, hip and shoulder make one line.",
+        "Lower slowly. Finish all reps, then change legs."
+      ],
+      "tips": [
+        "Keep both hip bones at the same height."
+      ],
+      "common_mistakes": [
+        "Letting one hip drop.",
+        "Arching the lower back at the top."
+      ]
+    },
+    {
+      "name": "Cable kickback",
+      "slug": "cable-kickback",
+      "primary": "glutes",
+      "targets": [
+        "glute-max"
+      ],
+      "assists": [
+        "semimembranosus"
+      ],
+      "synergists": [
+        "hamstrings"
+      ],
+      "stabilizers": [
+        "core",
+        "lower-back"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Fix the strap around your ankle at the low pulley and face the machine.",
+        "Hold on and lean forward a little.",
+        "Push your leg back until it is in line with your body.",
+        "Bring it forward slowly."
+      ],
+      "tips": [
+        "Stop when your hip is straight. More height only comes from the back."
+      ],
+      "common_mistakes": [
+        "Arching the lower back.",
+        "Swinging the leg."
+      ]
+    },
+    {
+      "name": "Side-lying leg raise",
+      "slug": "side-lying-leg-raise",
+      "primary": "glutes",
+      "targets": [
+        "glute-med",
+        "glute-min"
+      ],
+      "assists": [
+        "tfl"
+      ],
+      "synergists": [
+        "hip-flexors"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your side, lower knee bent, upper leg straight and in line with your body.",
+        "Point your toes forward, not up.",
+        "Lift the upper leg to about hip width.",
+        "Lower it slowly."
+      ],
+      "tips": [
+        "Imagine a wall behind you. Your heel, hip and shoulder touch it all the time."
+      ],
+      "common_mistakes": [
+        "Letting the leg drift forward.",
+        "Rolling the hips back."
+      ]
+    },
+    {
+      "name": "Hip abduction machine",
+      "slug": "hip-abduction-machine",
+      "primary": "glutes",
+      "targets": [
+        "glute-med",
+        "glute-min"
+      ],
+      "assists": [
+        "glute-max",
+        "tfl"
+      ],
+      "synergists": [
+        "hip-flexors"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "weight-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit with your back on the pad and the pads on the outside of your knees.",
+        "Push your knees apart as far as you can control.",
+        "Hold for one second.",
+        "Come back slowly without letting the plates touch."
+      ],
+      "tips": [
+        "Lean forward a little to use more of the big glute."
+      ],
+      "common_mistakes": [
+        "Bouncing at the end.",
+        "Letting the weight pull the knees together."
+      ]
+    },
+    {
+      "name": "Sumo deadlift",
+      "slug": "sumo-deadlift",
+      "primary": "glutes",
+      "targets": [
+        "glute-max",
+        "adductor-magnus"
+      ],
+      "assists": [
+        "erectors",
+        "vastus-lateralis",
+        "vastus-medialis",
+        "semimembranosus"
+      ],
+      "synergists": [
+        "inner-thighs",
+        "lower-back",
+        "quads",
+        "hamstrings"
+      ],
+      "stabilizers": [
+        "upper-back",
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PULL",
+      "difficulty": "ADVANCED",
+      "instructions": [
+        "Stand wide with your toes turned out and the bar over the middle of your feet.",
+        "Hold the bar with straight arms between your knees.",
+        "Push your knees out, lift your chest and take the slack out of the bar.",
+        "Push the floor away until you stand tall."
+      ],
+      "tips": [
+        "Your knees should point the same way as your toes."
+      ],
+      "common_mistakes": [
+        "Letting the knees fall in.",
+        "Lifting the hips first."
+      ]
+    },
+    {
+      "name": "Standing knee raise hold",
+      "slug": "standing-knee-raise-hold",
+      "primary": "hip-flexors",
+      "targets": [
+        "iliopsoas"
+      ],
+      "assists": [
+        "rectus-femoris"
+      ],
+      "synergists": [
+        "quads"
+      ],
+      "stabilizers": [
+        "core",
+        "glutes"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand tall next to a wall or chair for balance.",
+        "Lift one knee as high as you can, higher than your hip.",
+        "Let go with your hands and hold for ten seconds.",
+        "Lower slowly and change legs."
+      ],
+      "tips": [
+        "Above hip height the deep hip flexor has to do most of the work."
+      ],
+      "common_mistakes": [
+        "Leaning back.",
+        "Bending the standing knee."
+      ]
+    },
+    {
+      "name": "Band march",
+      "slug": "band-march",
+      "primary": "hip-flexors",
+      "targets": [
+        "iliopsoas"
+      ],
+      "assists": [
+        "rectus-femoris",
+        "tfl"
+      ],
+      "synergists": [
+        "quads"
+      ],
+      "stabilizers": [
+        "core",
+        "glutes"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Put a small band around both feet and stand tall, or lie on your back.",
+        "Pull one knee up towards your chest against the band.",
+        "Hold for one second.",
+        "Lower slowly and change legs."
+      ],
+      "tips": [
+        "Keep your lower back still. Only the leg moves."
+      ],
+      "common_mistakes": [
+        "Leaning back to lift the knee.",
+        "Letting the band pull the foot down fast."
+      ]
+    },
+    {
+      "name": "Heel-to-knee slide",
+      "slug": "heel-to-knee-slide",
+      "primary": "hip-flexors",
+      "targets": [
+        "sartorius"
+      ],
+      "assists": [
+        "iliopsoas"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your back or sit on the front of a chair with straight legs.",
+        "Put one heel on the other shin, just above the ankle.",
+        "Slide the heel up to the knee and let your knee point outward.",
+        "Slide back down slowly."
+      ],
+      "tips": [
+        "Press the heel lightly into the shin to make it harder."
+      ],
+      "common_mistakes": [
+        "Rolling the hips to the side.",
+        "Doing it with speed."
+      ]
+    },
+    {
+      "name": "Turned-out knee raise",
+      "slug": "turned-out-knee-raise",
+      "primary": "hip-flexors",
+      "targets": [
+        "sartorius"
+      ],
+      "assists": [
+        "iliopsoas",
+        "tfl"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "glutes"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Stand on one end of the band and loop the other end around one foot.",
+        "Turn that knee outward.",
+        "Lift the knee up and out, as if you want to put your ankle on the other knee.",
+        "Lower slowly."
+      ],
+      "tips": [
+        "Hold on to a wall, so that you can think about the leg."
+      ],
+      "common_mistakes": [
+        "Turning the whole body.",
+        "Leaning to the side."
+      ]
+    },
+    {
+      "name": "Toes-in side leg raise",
+      "slug": "toes-in-side-leg-raise",
+      "primary": "hip-flexors",
+      "targets": [
+        "tfl"
+      ],
+      "assists": [
+        "glute-med",
+        "glute-min"
+      ],
+      "synergists": [
+        "glutes"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your side with straight legs and support your head.",
+        "Bring the upper leg a hand's width forward and turn the toes down to the floor.",
+        "Lift the leg to about hip width.",
+        "Lower it slowly."
+      ],
+      "tips": [
+        "Feel the muscle on the front of the side of your hip, near the pocket."
+      ],
+      "common_mistakes": [
+        "Lifting the leg too high.",
+        "Turning the toes up."
+      ]
+    },
+    {
+      "name": "Band standing side raise",
+      "slug": "band-standing-side-raise",
+      "primary": "hip-flexors",
+      "targets": [
+        "tfl"
+      ],
+      "assists": [
+        "glute-med"
+      ],
+      "synergists": [
+        "glutes"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Put a small band around your ankles and hold on to a wall.",
+        "Stand on one leg and bring the other a little forward.",
+        "Move that leg out to the side against the band.",
+        "Come back slowly."
+      ],
+      "tips": [
+        "Keep your upper body tall. A small way is enough."
+      ],
+      "common_mistakes": [
+        "Leaning to the other side.",
+        "Letting the band snap back."
+      ]
+    },
+    {
+      "name": "Copenhagen plank",
+      "slug": "copenhagen-plank",
+      "primary": "inner-thighs",
+      "targets": [
+        "adductor-longus",
+        "adductor-magnus"
+      ],
+      "assists": [
+        "gracilis",
+        "outer-obliques"
+      ],
+      "synergists": [
+        "core"
+      ],
+      "stabilizers": [
+        "shoulders"
+      ],
+      "equipment": [
+        "bench"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "ADVANCED",
+      "instructions": [
+        "Lie on your side next to a bench, on your forearm.",
+        "Put the inside of the upper knee on the bench.",
+        "Lift your hips and bring the lower leg up under the bench.",
+        "Hold for 10 to 20 seconds and change sides."
+      ],
+      "tips": [
+        "Put the foot on the bench instead of the knee when this gets easy."
+      ],
+      "common_mistakes": [
+        "Letting the hips hang down.",
+        "Starting with long holds. This one makes the inner thigh very sore."
+      ]
+    },
+    {
+      "name": "Cable hip adduction",
+      "slug": "cable-hip-adduction",
+      "primary": "inner-thighs",
+      "targets": [
+        "adductor-longus",
+        "gracilis"
+      ],
+      "assists": [
+        "adductor-magnus"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "glutes"
+      ],
+      "equipment": [
+        "cable-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Fix the strap around the ankle that is next to the low pulley.",
+        "Stand on the other leg and hold on.",
+        "Pull your leg across, in front of the standing leg.",
+        "Let it go back slowly."
+      ],
+      "tips": [
+        "Take a small step away from the machine, so that the cable is tight from the start."
+      ],
+      "common_mistakes": [
+        "Turning the hips.",
+        "Leaning away."
+      ]
+    },
+    {
+      "name": "Knee squeeze",
+      "slug": "knee-squeeze",
+      "primary": "inner-thighs",
+      "targets": [
+        "adductor-longus"
+      ],
+      "assists": [
+        "gracilis",
+        "adductor-magnus"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your back with bent knees and put a pillow or ball between them.",
+        "Squeeze your knees together.",
+        "Hold for five to ten seconds.",
+        "Relax and repeat ten times."
+      ],
+      "tips": [
+        "Try it also with straight legs and the pillow between your ankles."
+      ],
+      "common_mistakes": [
+        "Holding your breath.",
+        "Lifting the hips."
+      ]
+    },
+    {
+      "name": "Side-lying inner leg lift",
+      "slug": "side-lying-inner-leg-lift",
+      "primary": "inner-thighs",
+      "targets": [
+        "gracilis",
+        "adductor-longus"
+      ],
+      "assists": [
+        "adductor-magnus"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your side and put the foot of the upper leg on the floor in front of you.",
+        "Keep the lower leg straight.",
+        "Lift the lower leg as high as you can.",
+        "Hold for one second and lower it slowly."
+      ],
+      "tips": [
+        "Lead with the heel and keep the toes pointing forward."
+      ],
+      "common_mistakes": [
+        "Rolling back.",
+        "Bending the lower knee."
+      ]
+    },
+    {
+      "name": "Hip adduction machine",
+      "slug": "hip-adduction-machine",
+      "primary": "inner-thighs",
+      "targets": [
+        "adductor-magnus",
+        "adductor-longus",
+        "gracilis"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "weight-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit with your back on the pad and the pads on the inside of your knees.",
+        "Set the start so that you feel only a light stretch.",
+        "Squeeze your knees together.",
+        "Open slowly."
+      ],
+      "tips": [
+        "Pause for one second when the pads touch."
+      ],
+      "common_mistakes": [
+        "Starting too wide.",
+        "Letting the weight pull the legs open fast."
+      ]
+    },
+    {
+      "name": "Sumo squat",
+      "slug": "sumo-squat",
+      "primary": "inner-thighs",
+      "targets": [
+        "adductor-magnus"
+      ],
+      "assists": [
+        "vastus-medialis",
+        "vastus-lateralis",
+        "glute-max"
+      ],
+      "synergists": [
+        "quads",
+        "glutes"
+      ],
+      "stabilizers": [
+        "core",
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand wide with your toes turned out and hold one dumbbell between your legs.",
+        "Bend your knees and lower your hips straight down.",
+        "Go down until your thighs are level with the floor.",
+        "Push through your whole foot to stand up."
+      ],
+      "tips": [
+        "Your knees follow the line of your toes."
+      ],
+      "common_mistakes": [
+        "Letting the knees fall in.",
+        "Leaning forward."
+      ]
+    },
+    {
+      "name": "Side lunge",
+      "slug": "side-lunge",
+      "primary": "inner-thighs",
+      "targets": [
+        "adductor-longus",
+        "adductor-magnus"
+      ],
+      "assists": [
+        "vastus-lateralis",
+        "glute-max",
+        "glute-med"
+      ],
+      "synergists": [
+        "quads",
+        "glutes"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand tall and take a big step to the side.",
+        "Bend that knee and push your hips back. The other leg stays straight.",
+        "Both feet stay flat on the floor.",
+        "Push back to the middle and change sides."
+      ],
+      "tips": [
+        "Go only as low as the straight leg allows without pain."
+      ],
+      "common_mistakes": [
+        "Lifting the heel.",
+        "Letting the knee fall in."
+      ]
+    },
+    {
+      "name": "Reverse Nordic",
+      "slug": "reverse-nordic",
+      "primary": "quads",
+      "targets": [
+        "rectus-femoris",
+        "vastus-intermedius"
+      ],
+      "assists": [
+        "vastus-lateralis",
+        "vastus-medialis"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "glutes"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Kneel on a soft mat with your body upright.",
+        "Squeeze your glutes so that hip and shoulder stay in one line.",
+        "Lean back slowly from the knees as far as you can control.",
+        "Pull yourself up again with your thighs."
+      ],
+      "tips": [
+        "Hold on to a band or a rack in front of you at first."
+      ],
+      "common_mistakes": [
+        "Bending at the hips.",
+        "Going too far on the first day."
+      ]
+    },
+    {
+      "name": "Straight-leg raise",
+      "slug": "straight-leg-raise",
+      "primary": "quads",
+      "targets": [
+        "rectus-femoris"
+      ],
+      "assists": [
+        "iliopsoas"
+      ],
+      "synergists": [
+        "hip-flexors"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lie on your back with one knee bent and the other leg straight.",
+        "Tighten the thigh of the straight leg and pull your toes up.",
+        "Lift the leg to the height of the other knee.",
+        "Hold for three seconds and lower slowly."
+      ],
+      "tips": [
+        "A good start when bending the knee hurts. Ask your trainer or physio first after an injury."
+      ],
+      "common_mistakes": [
+        "Letting the knee bend.",
+        "Arching the lower back."
+      ]
+    },
+    {
+      "name": "Terminal knee extension",
+      "slug": "terminal-knee-extension",
+      "primary": "quads",
+      "targets": [
+        "vastus-medialis"
+      ],
+      "assists": [
+        "vastus-lateralis",
+        "vastus-intermedius"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "glutes"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Fix a band at knee height and loop it behind one knee.",
+        "Step back until the band is tight and let the knee bend a little.",
+        "Straighten the knee against the band and tighten the muscle above it.",
+        "Hold for two seconds and bend slowly."
+      ],
+      "tips": [
+        "Keep your heel on the floor."
+      ],
+      "common_mistakes": [
+        "Moving the hips instead of the knee.",
+        "Snapping the knee straight."
+      ]
+    },
+    {
+      "name": "Machine hack squat",
+      "slug": "machine-hack-squat",
+      "primary": "quads",
+      "targets": [
+        "vastus-lateralis",
+        "vastus-medialis"
+      ],
+      "assists": [
+        "vastus-intermedius",
+        "rectus-femoris",
+        "glute-max"
+      ],
+      "synergists": [
+        "glutes"
+      ],
+      "stabilizers": [
+        "calves",
+        "core"
+      ],
+      "equipment": [
+        "weight-machine"
+      ],
+      "mechanics": "COMPOUND",
+      "force": "PUSH",
+      "difficulty": "INTERMEDIATE",
+      "instructions": [
+        "Stand on the plate with your back and shoulders against the pads, feet in the middle.",
+        "Release the safety catches.",
+        "Bend your knees and go down as far as your heels stay on the plate.",
+        "Push up without locking your knees hard."
+      ],
+      "tips": [
+        "A narrow stance, low on the plate, puts more work on the outer thigh."
+      ],
+      "common_mistakes": [
+        "Lifting the heels.",
+        "Letting the hips roll off the pad."
+      ]
+    },
+    {
+      "name": "Nordic curl",
+      "slug": "nordic-curl",
+      "primary": "hamstrings",
+      "targets": [
+        "semitendinosus",
+        "biceps-femoris"
+      ],
+      "assists": [
+        "semimembranosus"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core",
+        "glutes",
+        "calves"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "ADVANCED",
+      "instructions": [
+        "Kneel on a soft mat and let a partner hold your ankles, or hook them under something heavy.",
+        "Keep one straight line from knee to shoulder.",
+        "Lean forward as slowly as you can.",
+        "Catch yourself with your hands and push back up."
+      ],
+      "tips": [
+        "Start with three sets of three. It is one of the hardest exercises for the hamstrings."
+      ],
+      "common_mistakes": [
+        "Bending at the hips.",
+        "Falling instead of braking."
+      ]
+    },
+    {
+      "name": "Seated leg curl",
+      "slug": "seated-leg-curl",
+      "primary": "hamstrings",
+      "targets": [
+        "semimembranosus",
+        "semitendinosus"
+      ],
+      "assists": [
+        "biceps-femoris"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "calves",
+        "core"
+      ],
+      "equipment": [
+        "weight-machine"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit with your back on the pad, knees in line with the turning point of the machine.",
+        "Fix the thigh pad so that your legs stay down.",
+        "Pull your heels down and back under the seat.",
+        "Let them come up slowly until your legs are almost straight."
+      ],
+      "tips": [
+        "Lean forward a little to stretch the hamstrings more."
+      ],
+      "common_mistakes": [
+        "Lifting the thighs.",
+        "Letting the weight fly back up."
+      ]
+    },
+    {
+      "name": "Toes-in calf raise",
+      "slug": "toes-in-calf-raise",
+      "primary": "calves",
+      "targets": [
+        "calf-outer"
+      ],
+      "assists": [
+        "calf-inner",
+        "soleus"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand on the edge of a step on the balls of your feet and hold on to something.",
+        "Turn your toes a little inward.",
+        "Lower your heels below the step.",
+        "Push up as high as you can and pause for one second."
+      ],
+      "tips": [
+        "A small turn is enough. Keep your knees straight."
+      ],
+      "common_mistakes": [
+        "Rolling over the outer edge of the foot.",
+        "Bouncing."
+      ]
+    },
+    {
+      "name": "Toes-out calf raise",
+      "slug": "toes-out-calf-raise",
+      "primary": "calves",
+      "targets": [
+        "calf-inner"
+      ],
+      "assists": [
+        "calf-outer",
+        "soleus"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand on the edge of a step on the balls of your feet and hold on to something.",
+        "Turn your toes a little outward.",
+        "Lower your heels below the step.",
+        "Push up over your big toe and pause for one second."
+      ],
+      "tips": [
+        "Turn the whole leg out from the hip, not only the foot."
+      ],
+      "common_mistakes": [
+        "Letting the arch of the foot fall in.",
+        "Bouncing."
+      ]
+    },
+    {
+      "name": "Bent-knee calf raise",
+      "slug": "bent-knee-calf-raise",
+      "primary": "calves",
+      "targets": [
+        "soleus"
+      ],
+      "assists": [
+        "calf-inner",
+        "calf-outer"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "quads",
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand with your hands on a wall and bend your knees a little.",
+        "Keep that bend during the whole set.",
+        "Lift your heels as high as you can.",
+        "Lower them slowly."
+      ],
+      "tips": [
+        "Do it on one leg when two get easy."
+      ],
+      "common_mistakes": [
+        "Straightening the knees on the way up.",
+        "Leaning into the wall with your arms."
+      ]
+    },
+    {
+      "name": "Wall toe raise",
+      "slug": "wall-toe-raise",
+      "primary": "shins",
+      "targets": [
+        "shin"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Lean with your back against a wall, feet about 30 centimetres in front of it.",
+        "Keep your legs straight and your heels down.",
+        "Lift your toes as high as you can.",
+        "Lower them slowly. Do 15 to 20."
+      ],
+      "tips": [
+        "Move your feet further from the wall to make it harder."
+      ],
+      "common_mistakes": [
+        "Bending at the hips.",
+        "Letting the feet slap down."
+      ]
+    },
+    {
+      "name": "Heel walk",
+      "slug": "heel-walk",
+      "primary": "shins",
+      "targets": [
+        "shin"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "calves",
+        "core"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand tall and lift your toes off the floor.",
+        "Walk on your heels with small steps.",
+        "Go for 20 to 30 seconds.",
+        "Rest and repeat."
+      ],
+      "tips": [
+        "Do it on a soft floor and with shoes."
+      ],
+      "common_mistakes": [
+        "Letting the toes sink down.",
+        "Leaning back."
+      ]
+    },
+    {
+      "name": "Band toe pull",
+      "slug": "band-toe-pull",
+      "primary": "shins",
+      "targets": [
+        "shin"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "calves"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit on the floor with straight legs and loop a fixed band around the top of one foot.",
+        "Pull your toes towards your shin.",
+        "Hold for one second.",
+        "Let the foot go back slowly."
+      ],
+      "tips": [
+        "Put a rolled towel under your ankle, so that the heel can move freely."
+      ],
+      "common_mistakes": [
+        "Pulling with the whole leg.",
+        "Letting the band snap the foot down."
+      ]
+    },
+    {
+      "name": "Band foot turn-out",
+      "slug": "band-foot-turn-out",
+      "primary": "shins",
+      "targets": [
+        "peroneals"
+      ],
+      "assists": [],
+      "synergists": [],
+      "stabilizers": [
+        "calves"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit with straight legs and put a band around both feet.",
+        "Keep your heels still, hip width apart.",
+        "Turn the outer edge of one foot outward and up against the band.",
+        "Come back slowly."
+      ],
+      "tips": [
+        "Helpful after an old ankle sprain. Ask your trainer or physio when to start."
+      ],
+      "common_mistakes": [
+        "Turning the whole leg.",
+        "Using a band that is too strong."
+      ]
+    },
+    {
+      "name": "Single-leg balance",
+      "slug": "single-leg-balance",
+      "primary": "shins",
+      "targets": [
+        "peroneals"
+      ],
+      "assists": [
+        "shin",
+        "glute-med"
+      ],
+      "synergists": [
+        "glutes"
+      ],
+      "stabilizers": [
+        "core",
+        "calves"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "STATIC",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand barefoot on one leg with a slight bend in the knee.",
+        "Spread your toes and press the big toe down.",
+        "Hold for 30 seconds.",
+        "Change legs."
+      ],
+      "tips": [
+        "Close your eyes or stand on a pillow to make it harder."
+      ],
+      "common_mistakes": [
+        "Locking the knee.",
+        "Letting the hip sink to the side."
+      ]
+    },
+    {
+      "name": "Barbell shrug",
+      "slug": "barbell-shrug",
+      "primary": "upper-back",
+      "targets": [
+        "upper-traps"
+      ],
+      "assists": [
+        "wrist-flexors"
+      ],
+      "synergists": [
+        "forearms"
+      ],
+      "stabilizers": [
+        "core",
+        "lower-back"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Stand tall and hold a bar in front of your thighs, hands as wide as your shoulders.",
+        "Lift your shoulders straight up towards your ears.",
+        "Hold for one second.",
+        "Lower them slowly until you feel a stretch in the neck."
+      ],
+      "tips": [
+        "Take the bar from a rack, so that you do not have to lift it off the floor."
+      ],
+      "common_mistakes": [
+        "Bending the elbows.",
+        "Pushing the chin forward."
+      ]
+    },
+    {
+      "name": "Band Y raise",
+      "slug": "band-y-raise",
+      "primary": "upper-back",
+      "targets": [
+        "lower-traps"
+      ],
+      "assists": [
+        "middle-traps",
+        "side-delts"
+      ],
+      "synergists": [
+        "shoulders"
+      ],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "resistance-band"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PULL",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Fix the band at hip height and hold one end in each hand.",
+        "Step back until it is tight, arms in front of you, thumbs up.",
+        "Lift your straight arms up and out, like the letter Y.",
+        "Lower them slowly."
+      ],
+      "tips": [
+        "Pull your shoulder blades down while your arms go up."
+      ],
+      "common_mistakes": [
+        "Shrugging.",
+        "Leaning back."
+      ]
+    },
+    {
+      "name": "Seated dumbbell calf raise",
+      "slug": "seated-dumbbell-calf-raise",
+      "primary": "calves",
+      "targets": [
+        "soleus"
+      ],
+      "assists": [
+        "calf-inner",
+        "calf-outer"
+      ],
+      "synergists": [],
+      "stabilizers": [
+        "core"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "mechanics": "ISOLATION",
+      "force": "PUSH",
+      "difficulty": "BEGINNER",
+      "instructions": [
+        "Sit on a chair with the balls of your feet on a step or a thick book.",
+        "Rest a dumbbell on each knee and hold it there.",
+        "Lower your heels as far as they go.",
+        "Push up as high as you can and pause for one second."
+      ],
+      "tips": [
+        "Put a folded towel under the dumbbells."
+      ],
+      "common_mistakes": [
+        "Bouncing.",
+        "Pulling the weights up with the arms."
       ]
     }
   ]

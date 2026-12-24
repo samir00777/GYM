@@ -126,12 +126,6 @@ class ArtTagTests(SimpleTestCase):
         self.assertNotIn("has-art", page.render(Context()))
         self.assertIn("has-art", page.render(Context({"art": "gym"})))
 
-    def test_muscle_figure_falls_back_to_the_whole_body(self):
-        self.assertIn("muscles/chest", gainz_tags.muscle_url("chest"))
-        self.assertIn("muscles/body", gainz_tags.muscle_url("neck"))
-        for slug in gainz_tags.MUSCLES | {"body"}:
-            self.assertTrue((STATIC / "muscles" / f"{slug}.svg").is_file(), slug)
-
     def test_tint_is_steady(self):
         self.assertEqual(gainz_tags.tint("Asha Verma"), gainz_tags.tint("Asha Verma"))
         self.assertRegex(gainz_tags.tint("Asha Verma"), r"^var\(--gf-class-\w+\)$")

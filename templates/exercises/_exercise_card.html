@@ -1,12 +1,12 @@
-{% load gainz_tags %}<article class="gf-card gf-ex position-relative">
+{% load body_map_tags %}<article class="gf-card gf-ex position-relative">
   <div>
-    <h3><a class="stretched-link" href="{{ exercise.get_absolute_url }}">{{ exercise.name }}</a></h3>
+    <{{ level|default:"h3" }}><a class="stretched-link" href="{{ exercise.get_absolute_url }}">{{ exercise.name }}</a></{{ level|default:"h3" }}>
     <div class="gf-chips mb-2">
-      <span class="gf-chip">{{ exercise.primary_muscle.name }}</span>
+      {% for muscle in exercise.targets.all|slice:":2" %}<span class="gf-chip">{{ muscle.name }}</span>{% empty %}<span class="gf-chip">{{ exercise.primary_muscle.name }}</span>{% endfor %}
       <span class="gf-chip">{{ exercise.get_difficulty_display }}</span>
       {% if exercise.is_custom %}<span class="gf-chip">Custom</span>{% endif %}
     </div>
     <p class="gf-muted mb-0">{% for item in exercise.equipment.all %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% empty %}No equipment listed{% endfor %}</p>
   </div>
-  <img src="{% muscle_url exercise.primary_muscle.slug %}" width="68" height="162" alt="" loading="lazy">
+  {% muscle_figure exercise %}
 </article>
