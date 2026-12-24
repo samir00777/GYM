@@ -68,7 +68,7 @@ than the screen, nothing critical. The same five rules as in Phase 0 remain, and
 
 | Quality | Result |
 | --- | --- |
-| Tests | 1,052, and 20 browser tests. All pass |
+| Tests | 1,086, and 20 browser tests. All pass |
 | Coverage | 99% in total. 25 of 18,086 lines have no test |
 | Every link as member, trainer, front desk and admin, phone and desktop | 971 page views, 0 problems |
 | Random input in all forms, six roles | about 40,000 times sent, 0 crashes |

@@ -34,6 +34,26 @@ and light mode.
 | Staff | QR, PIN and manual check-in, tablets at the entrance without a login, lead pipeline, point of sale, reports with CSV export, payroll, roster, equipment, audit log, invitations and two-step login | attendance, enquiries, store, administration |
 | Everyone | Reminders in the app and by email, installable app | notifications |
 
+## Admin panel
+
+<http://127.0.0.1:8000/admin/> is the panel for administrators. The app is `apps/custom_admin`, shown as "custom-admin"
+(Python does not allow a hyphen in the name of a folder). It is built on Django's admin, with the design of the free
+Rhombus template (MIT licence).
+
+- **Overview:** sales, average per day, leads, active members, what was sold, sales by month, revenue, top trainers,
+  tasks, latest sales, latest changes and products that run low. Each card can be taken away and put back.
+- **Sales:** every payment with filters for dates, branch, kind and way to pay, refunds, GST, what was sold, and a CSV
+  file of the chosen rows.
+- **All 138 tables** of the website in one menu: look, search, filter, add, change, delete, see who changed what, and
+  export chosen rows as CSV.
+- **Reports:** attendance, retention and payroll. **Search:** people, sales, products and pages from every page.
+- **Real figures only:** `seed_demo` gives its people addresses at `@example.com`. The panel leaves their sales out and
+  says so. The button "Show sample data" counts them, for trying things out.
+- Only administrators get in, with the same login limits, two-step login and 30-minute rule as the website. Other staff
+  use the staff area.
+- To make an administrator: `python manage.py createsuperuser`.
+- To change colours or styles: [apps/custom_admin/design/README.md](apps/custom_admin/design/README.md).
+
 ## Pictures
 
 The photos are free stock photos, not photos of a real GainzFit gym: the people are not members or trainers. Names and
@@ -47,7 +67,8 @@ The moving background on the home page and the dashboards is explained in
 ## Built with
 
 Python 3.11, Django 5.2 (templates, forms, views and the ORM, no separate REST API), SQLite, Bootstrap 5.3, HTMX 2,
-Chart.js and Leaflet.
+Chart.js and Leaflet. The admin panel uses Hummingbird UI and Tailwind CSS 4, already built, so Node is not needed to run
+the project.
 
 ## Run it
 
@@ -84,7 +105,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-There are 1,052 tests. Every function in the apps is run by at least one of them.
+There are 1,086 tests. Every function in the apps is run by at least one of them.
 
 Twenty more tests use the site in a real browser: the ten main tasks (find a gym, free day, join and pay, log in,
 book, cancel, log a set, add food, report an injury, write to the trainer) on a phone and on a desktop. They need
@@ -153,7 +174,7 @@ Run these with Windows Task Scheduler, cron or your host's scheduler.
 ## Layout
 
 - `GainzFit/`: settings and project URLs
-- `apps/`: 22 apps, one per feature, each with its own models, views, services and tests
+- `apps/`: 23 apps, one per feature, each with its own models, views, services and tests
 - `templates/`, `static/`, `locale/`: pages, front-end files and the Hindi translation
 - `media/`, `private_media/`: public and private uploads (ignored by Git)
 - `browser_tests/`: the ten main tasks in a real browser
