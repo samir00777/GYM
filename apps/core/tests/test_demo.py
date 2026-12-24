@@ -2,6 +2,7 @@ import tempfile
 
 from django.apps import apps
 from django.contrib import admin
+from django.core.files.base import ContentFile
 from django.core.management import CommandError, call_command
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
@@ -51,10 +52,19 @@ class DemoDataTests(TestCase):
         self.assertEqual({t.has_sample_photo() for t in trainers}, {True})
         page = self.client.get(reverse("trainers:list"))
         self.assertContains(page, "Example photo", count=trainers.count())
-        coach = trainers.first()
+        coach, other = trainers[:2]
         coach.avatar = "avatars/me.jpg"
         coach.save()
+        name, storage = other.avatar.name, other.avatar.storage
         self.load()
+        other.refresh_from_db()
+        self.assertEqual(other.avatar.name, name)
+        storage.delete(name)
+        storage.save(name, ContentFile(b"an older example"))
+        self.load()
+        other.refresh_from_db()
+        self.assertTrue(other.has_sample_photo())
+        self.assertGreater(other.avatar.size, 1000)
         coach.refresh_from_db()
         self.assertEqual(coach.avatar.name, "avatars/me.jpg")
         page = self.client.get(coach.trainer_profile.get_absolute_url())

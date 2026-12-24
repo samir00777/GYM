@@ -1,7 +1,7 @@
 from datetime import date
 from pathlib import Path
 
-from django.core.files import File
+from django.core.files.base import ContentFile
 
 from .models import User
 
@@ -22,11 +22,19 @@ def demo_user(ctx, email, name, role, **fields):
 
 
 def give_sample_photo(user):
-    """Never replaces a photo that somebody has uploaded."""
+    """Gives or renews the example picture. A photo that somebody uploaded stays."""
     photo = PHOTOS / f"{user.first_name}-{user.last_name}.webp".lower()
-    if not user.avatar and photo.exists():
-        with photo.open("rb") as file:
-            user.avatar.save(f"sample-{photo.name}", File(file))
+    if not photo.exists() or (user.avatar and not user.has_sample_photo()):
+        return
+    new, old, storage = photo.read_bytes(), user.avatar.name, user.avatar.storage
+    if old and storage.exists(old):
+        with storage.open(old) as file:
+            if file.read() == new:
+                return
+    # A new name, so that browsers do not show the old picture from their memory.
+    user.avatar.save(f"sample-{photo.name}", ContentFile(new))
+    if old:
+        storage.delete(old)
 
 
 def load(ctx):
