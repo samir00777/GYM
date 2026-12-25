@@ -17,6 +17,12 @@ and light mode.
 | **Progress charts** | **Lead pipeline** |
 | ![Weight chart over 90 days](docs/progress.png) | ![Leads sorted by step](docs/leads.png) |
 
+## The complete guide
+
+[docs/GainzFit-complete-guide.docx](docs/GainzFit-complete-guide.docx) explains the whole project for beginners: how it
+was built, every app with its code, the background video, all libraries, and how to change and manage the code. It is a
+Word file. On GitHub, open it and press the download button.
+
 ## What it does
 
 | For | Features | Apps |
