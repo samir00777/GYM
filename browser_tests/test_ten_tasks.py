@@ -212,6 +212,11 @@ class TenTasks:
         expect(self.main.get_by_text("enter a correct email")).to_be_visible()
         self.log_in()
         self.sees_title("Hi, Asha")
+        self.press("Show check-in code")
+        window = self.page.get_by_role("dialog", name="Check-in code")
+        expect(window.get_by_role("img", name="Your check-in code")).to_be_visible()
+        self.press("Close", within=window)  # fails when something lies over it
+        expect(window).to_be_hidden()
 
     def test_05_book_a_class_with_a_spot(self):
         self.no_classes_yet()

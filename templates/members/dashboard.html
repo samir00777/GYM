@@ -93,7 +93,10 @@
     </section>
   </div>
 </div>
+{% endblock %}
 
+{# Outside of main. Inside it, the dark layer of Bootstrap would lie over the window. #}
+{% block dialogs %}
 <div class="modal fade gf-dash-modal" id="qrModal" tabindex="-1" aria-labelledby="qrTitle" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">

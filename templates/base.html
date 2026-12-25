@@ -29,6 +29,7 @@
   <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
+  {% block dialogs %}{% endblock %}
   {% block footer %}{% include "partials/footer.html" %}{% endblock %}
   {% if user.is_authenticated and user.is_member %}{% include "partials/tabbar.html" %}{% endif %}
 
