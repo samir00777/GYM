@@ -4,6 +4,8 @@
   const map = L.map(box, { scrollWheelZoom: false });
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
+    // OpenStreetMap asks for the name of the website. It gets the domain, not the page.
+    referrerPolicy: "strict-origin-when-cross-origin",
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map);
   const pins = L.featureGroup().addTo(map);
