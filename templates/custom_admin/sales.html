@@ -5,7 +5,7 @@
 {% include "custom_admin/_samples.html" %}
 {% include "custom_admin/_filter.html" %}
 {% if summary %}
-<div class="mb-3.5 grid grid-cols-2 gap-3.5 md:grid-cols-3 xl:grid-cols-6">
+<div class="mb-3.5 grid grid-cols-2 gap-3.5 md:grid-cols-3">
   {% include "custom_admin/_figures.html" with value=summary.amount|inr label="Paid" %}
   {% include "custom_admin/_figures.html" with value=summary.refunds|inr label="Paid back" %}
   {% include "custom_admin/_figures.html" with value=summary.net|inr label="After refunds" %}
