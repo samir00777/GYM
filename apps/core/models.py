@@ -1,5 +1,6 @@
 import os
 import secrets
+from itertools import groupby
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -11,6 +12,16 @@ from django.utils import timezone
 
 from .tax import STATES, validate_gstin
 from .utils import working_hours
+
+DAY_NAMES = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+]
 
 
 class PrivateStorage(FileSystemStorage):
@@ -146,6 +157,15 @@ class TaxRegistration(TimeStampedModel):
 class Amenity(TimeStampedModel):
     name = models.CharField(max_length=60, unique=True)
     icon = models.CharField(max_length=8, blank=True)
+    description = models.CharField(
+        max_length=300, blank=True, help_text="One or two sentences for the website"
+    )
+    photo = models.ImageField(upload_to="facilities/", blank=True)
+    is_published = models.BooleanField(
+        "approved for the website",
+        default=False,
+        help_text="Visitors see this facility only when the box is ticked.",
+    )
 
     class Meta:
         ordering = ["name"]
@@ -197,6 +217,28 @@ class Branch(TimeStampedModel):
 
     def get_absolute_url(self):
         return reverse("core:branch_detail", args=[self.slug])
+
+    def public_amenities(self):
+        """Only what the gym approved. Works on prefetched amenities too."""
+        return [item for item in self.amenities.all() if item.is_published]
+
+    def hours_summary(self) -> list[dict]:
+        """Days with the same hours in one line: Monday to Friday, 05:00 to 23:00."""
+        if self.is_24x7:
+            return [{"days": "Every day", "hours": "open 24 hours"}]
+        if not any(self.opening_hours.values()):
+            return []
+        lines = []
+        week = [(day, self.opening_hours.get(str(day))) for day in range(7)]
+        for hours, group in groupby(week, key=lambda item: item[1] or None):
+            days = [DAY_NAMES[day] for day, _ in group]
+            if len(days) == 7:
+                name = "Every day"
+            else:
+                name = days[0] if len(days) == 1 else f"{days[0]} to {days[-1]}"
+            text = f"{hours[0]} to {hours[1]}" if hours else "Closed"
+            lines.append({"days": name, "hours": text})
+        return lines
 
     def is_open_now(self):
         if self.is_24x7:

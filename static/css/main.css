@@ -580,3 +580,11 @@ input::-webkit-calendar-picker-indicator { margin-inline-start: .25rem; }
   .gf-text td:first-child { font-weight: 600; }
 }
 .gf-text > :last-child { margin-bottom: 0; }
+
+/* Ways to start, at the end of public pages, and the coaching services */
+.gf-next { padding-top: 4rem; }
+.gf-section > .container > .gf-next { padding-top: 0; }
+.gf-next h2 { margin-bottom: 1.5rem; }
+:is(.gf-next, .gf-services) .gf-card { display: flex; flex-direction: column; align-items: flex-start; }
+:is(.gf-next, .gf-services) .gf-card :is(h2, h3) { margin: 1rem 0 .5rem; font-size: 1.5rem; }
+:is(.gf-next, .gf-services) .gf-card .btn { margin-top: auto; }

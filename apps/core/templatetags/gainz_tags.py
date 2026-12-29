@@ -20,9 +20,13 @@ def art_url(item):
 
 
 @register.inclusion_tag("components/card_art.html")
-def card_art(item, photo=None, alt=""):
+def card_art(item, photo=None, alt="", symbol="bag"):
     """The uploaded photo of an item, or else the stand-in picture that fits it."""
-    return {"url": photo.url if photo else art_url(item), "alt": alt if photo else ""}
+    return {
+        "url": photo.url if photo else art_url(item),
+        "alt": alt if photo else "",
+        "symbol": symbol,
+    }
 
 
 @register.simple_tag

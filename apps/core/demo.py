@@ -99,6 +99,23 @@ BRANCHES = [
         ["Strength floor", "Cardio deck", "Yoga studio", "Physio room"],
     ),
 ]
+# What the example gym says about its rooms. The real gym writes its own in the admin.
+FACILITIES = {
+    "Strength floor": "Free weights, racks and machines for lifting, from your first session to heavy days.",
+    "Cardio deck": "Treadmills and other cardio machines for warm-ups, walks and longer runs.",
+    "Cross-training rig": "Open floor with a rig for pull-ups, carries and circuit training.",
+    "Boxing rig": "Punching bags and space to move, for boxing classes and bag work.",
+    "Cycling studio": "A room of indoor bikes for group rides.",
+    "Dance studio": "An open studio floor for dance fitness classes.",
+    "Yoga studio": "A quiet room for yoga, mobility and stretching.",
+    "Sauna": "Dry heat after training. Members book a time online.",
+    "Steam room": "Warm, moist heat to relax in after a session.",
+    "Ice bath": "Cold water after hard training. Members book a time online.",
+    "Massage chair": "Sit down and let tired muscles rest.",
+    "Physio room": "A private room for physio appointments.",
+    "Lockers and showers": "Lock your things away while you train and shower before you leave.",
+    "Café": "Shakes, coffee and snacks before or after training.",
+}
 FAQS = [
     (
         "Membership",
@@ -183,7 +200,16 @@ def load(ctx):
         )
         if created:
             branch.amenities.set(
-                [Amenity.objects.get_or_create(name=item)[0] for item in amenities]
+                [
+                    Amenity.objects.get_or_create(
+                        name=item,
+                        defaults={
+                            "description": FACILITIES[item],
+                            "is_published": True,
+                        },
+                    )[0]
+                    for item in amenities
+                ]
             )
         ctx.branches.append(branch)
     for order, (category, question, answer) in enumerate(FAQS):

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load gainz_tags %}
+{% block title %}Facilities · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}What you find at {{ SITE_NAME }}: training floors, studios and recovery rooms, which branch has them, and the opening hours.{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Facilities" text="What you can use at our gyms, and which branch has it." art="gym-racks" %}
+  {% if facilities %}
+  {% if example_photos %}<p class="gf-muted"><small>These are example photos. Photos of our own rooms will follow.</small></p>{% endif %}
+  <div class="gf-grid">
+    {% for facility in facilities %}
+    <article class="gf-card gf-static">
+      {% card_art facility facility.photo facility.name facility.symbol %}
+      <div class="gf-pad">
+        <h2>{{ facility.name }}</h2>
+        {% if facility.description %}<p>{{ facility.description }}</p>{% endif %}
+        <div class="gf-chips">{% for branch in facility.branches.all %}<a class="gf-chip" href="{{ branch.get_absolute_url }}">{{ branch.name }}</a>{% endfor %}</div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% if has_slots and not user.is_trainer %}<p class="mt-4">Are you a member? <a href="{% url 'classes:facilities' %}">Book a sauna or recovery slot</a></p>{% endif %}
+  {% else %}
+  {% url 'core:contact' as contact_url %}
+  <div class="gf-card gf-static">{% include "components/empty_state.html" with text="No facilities are listed yet. Ask us what each branch has." url=contact_url action="Contact us" %}</div>
+  {% endif %}
+  {% if branches %}<section class="gf-section pb-0"><h2 class="mb-3">Opening hours</h2><div class="gf-card gf-pad gf-static">{% include "core/_branch_hours.html" %}</div></section>{% endif %}
+  {% include "components/next_steps.html" %}
+</div>
+{% endblock %}

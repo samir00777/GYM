@@ -76,8 +76,24 @@
             {% if not user.is_trainer %}<li><a class="dropdown-item" href="{% url 'classes:facilities' %}">{% translate "Sauna and recovery" %}</a></li>{% endif %}
           </ul>
         </li>
-        <li class="nav-item"><a class="nav-link {% active_link 'trainers' %}" href="{% url 'trainers:list' %}">{% translate "Trainers" %}</a></li>
-        <li class="nav-item"><a class="nav-link {% active_link 'core:branches' 'core:branch_detail' %}" href="{% url 'core:branches' %}">{% translate "Branches" %}</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% active_link 'trainers' 'core:coaching' 'training:packages' %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{% translate "Coaching" %}</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'core:coaching' %}">{% translate "Coaching services" %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'trainers:list' %}">{% translate "Trainers" %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'training:packages' %}">{% translate "Personal training" %}</a></li>
+          </ul>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% active_link 'core:facilities' 'core:branches' 'core:branch_detail' 'core:about' 'core:contact' 'tours:list' %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{% translate "The gym" %}</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'core:facilities' %}">{% translate "Facilities" %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:branches' %}">{% translate "Branches" %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'tours:list' %}">{% translate "Book a tour" %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:about' %}">{% translate "About" %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:contact' %}">{% translate "Contact" %}</a></li>
+          </ul>
+        </li>
         <li class="nav-item"><a class="nav-link {% active_link 'billing:plans' %}" href="{% url 'billing:plans' %}">{% translate "Plans" %}</a></li>
         <li class="nav-item"><a class="nav-link {% active_link 'community' %}" href="{% if user.is_authenticated and not user.is_staff_role %}{% url 'community:feed' %}{% else %}{% url 'community:challenges' %}{% endif %}">{% translate "Community" %}</a></li>
         <li class="nav-item"><a class="nav-link {% active_link 'store' %}" href="{% url 'store:list' %}">{% translate "Store" %}</a></li>

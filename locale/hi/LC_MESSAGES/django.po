@@ -449,3 +449,51 @@ msgstr "सभी कानूनी पेज"
 #: templates/trainers/_portrait.html
 msgid "Example photo"
 msgstr "उदाहरण फ़ोटो"
+
+#: navbar.html
+msgid "Coaching"
+msgstr "कोचिंग"
+
+#: navbar.html
+msgid "Coaching services"
+msgstr "कोचिंग सेवाएँ"
+
+#: navbar.html
+msgid "The gym"
+msgstr "हमारा जिम"
+
+#: navbar.html
+msgid "Facilities"
+msgstr "सुविधाएँ"
+
+#: footer.html
+msgid "Membership enquiry"
+msgstr "सदस्यता की जानकारी"
+
+#: next_steps.html
+msgid "Ready to start?"
+msgstr "शुरू करने के लिए तैयार हैं?"
+
+#: next_steps.html
+msgid "Tell us what you are looking for and we will get back to you."
+msgstr "हमें बताइए कि आपको क्या चाहिए, हम आपसे संपर्क करेंगे।"
+
+#: next_steps.html
+msgid "Send an enquiry"
+msgstr "जानकारी माँगें"
+
+#: next_steps.html
+msgid "Gym tour"
+msgstr "जिम टूर"
+
+#: next_steps.html
+msgid "Look around a branch with our team before you join."
+msgstr "जुड़ने से पहले हमारी टीम के साथ शाखा देखिए।"
+
+#: next_steps.html
+msgid "Work with a trainer one to one. Choose a package and your trainer."
+msgstr "ट्रेनर के साथ अकेले ट्रेनिंग कीजिए। पैकेज और अपना ट्रेनर चुनिए।"
+
+#: next_steps.html
+msgid "See the packages"
+msgstr "पैकेज देखें"

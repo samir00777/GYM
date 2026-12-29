@@ -25,10 +25,13 @@ from django.views.generic import DetailView, FormView, ListView, TemplateView, V
 from apps.accounts.services import safe_next
 
 from . import legal
+from .art import art_name, facility_symbol
 from .forms import ContactForm
 from .mixins import HTMXTemplateMixin, RateLimitMixin, StaffRequiredMixin
 from .models import (
+    DAY_NAMES,
     FAQ,
+    Amenity,
     Branch,
     CareerOpening,
     ContactMessage,
@@ -51,16 +54,6 @@ WORKER_FILES = [
     "vendor/bootstrap.bundle.min.js",
     "vendor/htmx.min.js",
     "img/favicon.svg",
-]
-
-DAY_NAMES = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday",
 ]
 
 
@@ -109,6 +102,64 @@ class HomeView(TemplateView):
 class AboutView(TemplateView):
     template_name = "core/about.html"
     extra_context = {"branch_count": Branch.objects.count}
+
+
+class FacilityListView(ListView):
+    """Every approved facility that at least one branch has."""
+
+    template_name = "core/facilities.html"
+    context_object_name = "facilities"
+
+    def get_queryset(self):
+        return (
+            Amenity.objects.filter(is_published=True, branches__isnull=False)
+            .distinct()
+            .prefetch_related("branches")
+        )
+
+    def get_context_data(self, **kwargs):
+        from apps.classes.models import FacilitySlot
+
+        context = super().get_context_data(**kwargs)
+        for facility in context["facilities"]:
+            facility.symbol = facility_symbol(facility.name)
+            facility.has_picture = bool(facility.photo or art_name(facility))
+        # Photos first, so the page does not mix them with the plain symbols.
+        context["facilities"] = sorted(
+            context["facilities"], key=lambda item: not item.has_picture
+        )
+        context.update(
+            example_photos=any(
+                item.has_picture and not item.photo for item in context["facilities"]
+            ),
+            branches=Branch.objects.all(),
+            has_slots=FacilitySlot.objects.filter(
+                starts_at__gte=timezone.now()
+            ).exists(),
+        )
+        return context
+
+
+class CoachingView(TemplateView):
+    """What coaching the gym sells now. A service without a package is not shown."""
+
+    template_name = "core/coaching.html"
+
+    def get_context_data(self, **kwargs):
+        from apps.trainers.models import Specialization
+        from apps.trainers.services import public_trainers
+        from apps.training.models import PTPackage
+
+        packages = PTPackage.objects.filter(is_active=True).order_by("price")
+        trainers = public_trainers()
+        return super().get_context_data(
+            in_person=packages.filter(mode="IN_PERSON").first(),
+            online=packages.filter(mode="ONLINE").first(),
+            nutrition=packages.filter(includes_nutrition=True).first(),
+            trainers=trainers[:6],
+            topics=Specialization.objects.filter(trainers__in=trainers).distinct(),
+            **kwargs,
+        )
 
 
 class PhotoCreditsView(TemplateView):
@@ -259,7 +310,9 @@ class ContactView(RateLimitMixin, FormView):
         sent = ""
         if self.request.method == "GET" and "contact_reference" in self.request.session:
             sent = self.request.session.pop("contact_reference")
-        return super().get_context_data(sent=sent, **kwargs)
+        return super().get_context_data(
+            sent=sent, branches=Branch.objects.all(), **kwargs
+        )
 
 
 class ContactInboxView(StaffRequiredMixin, ListView):

@@ -1,0 +1,5 @@
+<ul class="gf-list">
+  {% for branch in branches %}
+  <li><a href="{{ branch.get_absolute_url }}">{{ branch.name }}, {{ branch.city }}</a><span class="gf-muted">{% for line in branch.hours_summary %}{{ line.days }}, {{ line.hours }}{% if not forloop.last %}<br>{% endif %}{% empty %}{% if branch.phone %}Call {{ branch.phone }}{% else %}Ask the branch{% endif %}{% endfor %}</span></li>
+  {% endfor %}
+</ul>

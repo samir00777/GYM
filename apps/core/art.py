@@ -55,6 +55,31 @@ DIETS = {
     "JAIN": "oats",
 }
 
+# A room gets a photo of such a room, or none. The symbol stands in where none fits.
+FACILITIES = [
+    (re.compile(pattern), name)
+    for pattern, name in [
+        (r"boxing", "boxing"),
+        (r"cycling|\bspin\b", "cycle"),
+        (r"dance", "dance"),
+        (r"yoga", "yoga"),
+        (r"sauna", "sauna"),
+        (r"\bcaf[eé]", "coffee"),
+        (r"cardio|treadmill", "gym-treadmills"),
+        (r"cross-?training|functional", "gym-balls"),
+        (r"strength|weights", "gym-dumbbells"),
+    ]
+]
+FACILITY_SYMBOLS = [
+    (re.compile(pattern), name)
+    for pattern, name in [
+        (r"steam|ice|pool|shower room", "water"),
+        (r"locker", "lock"),
+        (r"massage|physio", "heart"),
+        (r"parking", "pin"),
+    ]
+]
+
 # Branches without a photo of their own do not all look the same.
 GYMS = (
     "gym",
@@ -82,6 +107,14 @@ def words_of(item, field) -> str:
     return str(value() if callable(value) else value or "").lower()
 
 
+def facility_symbol(name: str) -> str:
+    """Name of the symbol in icons.svg for a facility without a fitting photo."""
+    for rule, symbol in FACILITY_SYMBOLS:
+        if rule.search(name.lower()):
+            return symbol
+    return "dumbbell"
+
+
 def art_name(item) -> str | None:
     """Name of the picture for a model instance. A name given as text is kept."""
     if not item or isinstance(item, str):
@@ -89,6 +122,9 @@ def art_name(item) -> str | None:
     kind = item._meta.model_name
     if kind == "mealplan":
         return DIETS.get(item.diet_type, "veg")
+    if kind == "amenity":
+        words = item.name.lower()
+        return next((name for rule, name in FACILITIES if rule.search(words)), None)
     if kind == "branch":
         return GYMS[(item.pk or 0) % len(GYMS)]
     fields, fallback = SOURCES[kind]

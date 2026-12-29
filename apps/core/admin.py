@@ -46,7 +46,8 @@ class BranchAdmin(admin.ModelAdmin):
 
 @admin.register(Amenity)
 class AmenityAdmin(admin.ModelAdmin):
-    list_display = ("name", "icon")
+    list_display = ("name", "description", "is_published")
+    list_filter = ("is_published",)
     search_fields = ("name",)
 
 

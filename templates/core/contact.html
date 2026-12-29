@@ -27,8 +27,11 @@
         {% if site.phone %}<li><span>Phone</span><a href="tel:{{ site.phone }}">{{ site.phone }}</a></li>{% endif %}
         {% if site.whatsapp %}<li><span>WhatsApp</span><a href="{{ site.whatsapp|whatsapp:'Hello, I have a question about the gym.' }}" rel="noopener">Start a chat</a></li>{% endif %}
         {% if site.email %}<li><span>Email</span><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
-        <li><span>Branches</span><a href="{% url 'core:branches' %}">Addresses and hours</a></li>
-      </ul></section></div>
+        <li><span>Branches</span><a href="{% url 'core:branches' %}">Addresses and maps</a></li>
+      </ul></section>
+      {% if branches %}<section class="gf-card gf-pad gf-static mt-4"><h2>Opening hours</h2>{% include "core/_branch_hours.html" %}</section>{% endif %}
+    </div>
   </div>
+  {% include "components/next_steps.html" %}
 </div>
 {% endblock %}

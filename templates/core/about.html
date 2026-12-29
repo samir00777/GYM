@@ -11,7 +11,8 @@
   <section class="gf-section pb-0">
     <h2>Your data</h2>
     <p class="gf-measure">Progress photos can only be opened by you and the trainer you work with. Health answers are used to keep your training safe. You can download or delete your data from your profile at any time.</p>
-    <div class="gf-actions"><a class="btn btn-primary" href="{% url 'tours:list' %}">Book a tour</a>{% if branch_count %}<a class="btn btn-outline-light" href="{% url 'core:branches' %}">See {{ branch_count }} branch{{ branch_count|pluralize:"es" }}</a>{% endif %}</div>
+    <div class="gf-actions"><a class="btn btn-outline-light" href="{% url 'core:facilities' %}">See our facilities</a>{% if branch_count %}<a class="btn btn-outline-light" href="{% url 'core:branches' %}">See {{ branch_count }} branch{{ branch_count|pluralize:"es" }}</a>{% endif %}</div>
   </section>
+  {% include "components/next_steps.html" %}
 </div>
 {% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load gainz_tags static %}
+{% block title %}Coaching services · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Coaching at {{ SITE_NAME }}: personal training in person or online, nutrition coaching, and the trainers who do it.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/trainers.css' %}">{% endblock %}
+{% block content %}
+<div class="container gf-page">
+  {% include "components/page_header.html" with title="Coaching services" text="Work with a trainer who plans your sessions around your goal." art="dumbbells" %}
+  {% if in_person or online or nutrition %}
+  <div class="gf-grid is-fit gf-services">
+    {% if in_person %}<article class="gf-card gf-pad gf-static"><span class="gf-badge-icon">{% icon "whistle" %}</span><h2>Personal training</h2><p>One to one with your trainer at the gym. You book each session at a time that suits you both.</p><p class="gf-muted">Packages from {{ in_person.price|inr }}, GST included</p><a class="btn btn-primary" href="{% url 'training:packages' %}?mode=IN_PERSON">See personal training</a></article>{% endif %}
+    {% if online %}<article class="gf-card gf-pad gf-static"><span class="gf-badge-icon">{% icon "phone" %}</span><h2>Online coaching</h2><p>Train with a coach from home or while you travel.</p><p class="gf-muted">Packages from {{ online.price|inr }}, GST included</p><a class="btn btn-outline-light" href="{% url 'training:packages' %}?mode=ONLINE">See online coaching</a></article>{% endif %}
+    {% if nutrition %}<article class="gf-card gf-pad gf-static"><span class="gf-badge-icon">{% icon "macros" %}</span><h2>Nutrition coaching</h2><p>Help with your food next to your training. It is part of the package &ldquo;{{ nutrition.title }}&rdquo;.</p><p class="gf-muted">{{ nutrition.price|inr }}, GST included</p><a class="btn btn-outline-light" href="{% url 'training:packages' %}">See the packages</a></article>{% endif %}
+  </div>
+  <section class="gf-section pb-0"><h2 class="mb-3">How it works</h2>
+    <div class="gf-card gf-pad gf-static"><ol class="mb-0">
+      <li>Choose a package and a trainer who is taking new clients.</li>
+      <li>Pay online and ask for your first session.</li>
+      <li>Your trainer confirms the time, and you train.</li>
+    </ol></div>
+  </section>
+  {% else %}
+  {% url 'core:contact' as contact_url %}
+  <div class="gf-card gf-static">{% include "components/empty_state.html" with text="No coaching packages are on sale right now. Ask us what is possible." url=contact_url action="Contact us" %}</div>
+  {% endif %}
+  {% if topics %}<section class="gf-section pb-0"><h2 class="mb-3">What do you want to work on?</h2><div class="gf-chips">{% for topic in topics %}<a class="gf-chip" href="{% url 'trainers:list' %}?specialization={{ topic.slug }}">{{ topic }}</a>{% endfor %}</div></section>{% endif %}
+  {% if trainers %}<section class="gf-section pb-0"><div class="gf-section-head"><h2>Our trainers</h2><a href="{% url 'trainers:list' %}">Meet all trainers</a></div><div class="gf-scroller" tabindex="0" aria-label="Trainers">{% for trainer in trainers %}{% include "core/_trainer_card.html" %}{% endfor %}</div></section>{% endif %}
+  {% include "components/next_steps.html" %}
+</div>
+{% endblock %}

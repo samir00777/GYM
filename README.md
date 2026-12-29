@@ -27,7 +27,7 @@ Word file. On GitHub, open it and press the download button.
 
 | For | Features | Apps |
 | --- | --- | --- |
-| Visitors | Branch finder with map and crowd meter, plans, timetable, trainers, enquiries, free trials, tour booking, blog, calculators | core, trainers, enquiries, tours, blog, tools |
+| Visitors | Facilities, coaching services, branch finder with map and crowd meter, plans, timetable, trainers, enquiries, free trials, tour booking, blog, calculators | core, trainers, enquiries, tours, blog, tools |
 | Members | Login by password or email code, dashboard, goals, QR code that changes every 30 seconds and works offline, data export and account deletion | accounts, members |
 | Membership | Checkout, coupons, GST invoices as PDF, freeze, transfer, cancel, referrals | billing |
 | Training | Program finder, generator and builder, exercise library with body map, workout logger that works offline, personal records, workout of the day | programs, exercises, workouts |
@@ -117,7 +117,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-There are 1,100 tests. Every function in the apps is run by at least one of them.
+There are 1,116 tests. Every function in the apps is run by at least one of them.
 
 Twenty more tests use the site in a real browser: the ten main tasks (find a gym, free day, join and pay, log in,
 book, cancel, log a set, add food, report an injury, write to the trainer) on a phone and on a desktop. They need
