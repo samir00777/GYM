@@ -182,6 +182,20 @@ class StoreViewTests(TestCase):
         CartCountMiddleware(lambda request: None)(request)
         self.assertEqual(request.cart_count, 3)
 
+    def test_menu_shows_the_number_on_every_page(self):
+        """On a real page, for a visitor and for a member. Trainers have no cart."""
+        badge = '<span id="cart-badge"><span class="gf-count">3</span></span>'
+        home = reverse("core:home")
+        self.assertNotContains(self.client.get(home), badge, html=True)
+        self.fill_cart(3)
+        self.assertContains(self.client.get(home), badge, html=True)
+        self.client.logout()
+        self.login()
+        self.fill_cart(3)
+        self.assertContains(self.client.get(home), badge, html=True)
+        self.login(make_trainer().user)
+        self.assertNotContains(self.client.get(home), "cart-badge")
+
     # Checkout
 
     def test_checkout_for_pick_up(self):

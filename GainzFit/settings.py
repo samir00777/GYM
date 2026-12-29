@@ -110,6 +110,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.administration.middleware.AuditLogMiddleware",
     "apps.accounts.middleware.StaffSessionMiddleware",
+    "apps.store.middleware.CartCountMiddleware",
 ]
 
 ROOT_URLCONF = "GainzFit.urls"
