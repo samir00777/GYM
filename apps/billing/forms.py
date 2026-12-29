@@ -43,7 +43,8 @@ class CheckoutForm(forms.Form):
         self.fields["method"].choices = [
             choice
             for choice in Payment.Method.choices
-            if at_desk or choice[0] != Payment.Method.CASH
+            if choice[0] not in Payment.IN_WINDOW_ONLY
+            and (at_desk or choice[0] != Payment.Method.CASH)
         ]
         if pack:
             for name in ("plan", "branch", "start_date", "coupon_code"):

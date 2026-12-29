@@ -74,6 +74,7 @@ GAINZFIT_APPS = [
     "workouts",
     "classes",
     "billing",
+    "razorpay_demo",
     "attendance",
     "nutrition",
     "progress",
@@ -263,7 +264,12 @@ SITE_URL = env("SITE_URL", default="http://127.0.0.1:8000" if DEBUG else "")
 
 # Outside services. Each one starts with a dummy that works offline.
 
-PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", default="dummy")  # "dummy" or "razorpay"
+# "razorpay" is the real one. "razorpay_demo" opens a payment window that works like it
+# but takes no money (apps/razorpay_demo). "dummy" has no window and says yes at once.
+PAYMENT_GATEWAY = env(
+    "PAYMENT_GATEWAY", default="dummy" if TESTING else "razorpay_demo"
+)
+TEST_GATEWAYS = ("dummy", "razorpay_demo")  # These never take money.
 RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", default="")
 RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", default="")
 RAZORPAY_WEBHOOK_SECRET = env("RAZORPAY_WEBHOOK_SECRET", default="")
@@ -294,9 +300,9 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=3600)
     CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
-    # The dummy gateway accepts every payment, so on a live site plans would be free.
+    # The test gateways take no money, so on a live site plans would be free.
     if (
-        PAYMENT_GATEWAY == "dummy"
+        PAYMENT_GATEWAY in TEST_GATEWAYS
         and not TESTING
         and not env.bool("ALLOW_DUMMY_PAYMENTS", default=False)
     ):

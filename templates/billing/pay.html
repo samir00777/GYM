@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% load static gainz_tags %}
+{% load static gainz_tags razorpay_demo %}
 {% block title %}Pay · {{ SITE_NAME }}{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/billing.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/billing.css' %}">{% if gateway.name == "razorpay_demo" %}<link rel="stylesheet" href="{% static 'razorpay_demo/checkout.css' %}">{% endif %}{% endblock %}
 {% block content %}
 <div class="container gf-page gf-narrow">
   {% include "components/page_header.html" with title="Pay" text=description %}
@@ -16,7 +16,7 @@
     <form method="post" action="{% url 'billing:callback' %}" id="pay-form">
       {% csrf_token %}
       <input type="hidden" name="order_id" value="{{ payment.gateway_order_id }}">
-      {% if gateway.name == "razorpay" %}
+      {% if gateway.name != "dummy" %}
       <input type="hidden" name="razorpay_payment_id">
       <input type="hidden" name="razorpay_signature">
       <noscript><p class="gf-notice">Turn JavaScript on to pay here, or pay at the front desk.</p></noscript>
@@ -27,10 +27,11 @@
   </div>
 </div>
 {% endblock %}
+{% block dialogs %}{% if gateway.name == "razorpay_demo" and payment.gateway_order_id %}{% razorpay_demo_window payment description %}{% endif %}{% endblock %}
 {% block extra_js %}
-{% if gateway.name == "razorpay" and payment.gateway_order_id %}
+{% if gateway.name != "dummy" and payment.gateway_order_id %}
 {{ checkout_data|json_script:"razorpay-data" }}
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% if gateway.name == "razorpay" %}<script src="https://checkout.razorpay.com/v1/checkout.js"></script>{% else %}<script src="{% static 'razorpay_demo/checkout.js' %}"></script>{% endif %}
 <script src="{% static 'js/billing-razorpay.js' %}"></script>
 {% endif %}
 {% endblock %}

@@ -292,6 +292,8 @@ class Payment(TimeStampedModel):
         NET_BANKING = "NET_BANKING", "Net banking"
         EMI = "EMI", "EMI"
         CASH = "CASH", "Cash"
+        WALLET = "WALLET", "Wallet"
+        PAY_LATER = "PAY_LATER", "Pay later"
 
     class Status(models.TextChoices):
         CREATED = "CREATED", "Started"
@@ -301,6 +303,8 @@ class Payment(TimeStampedModel):
         REFUNDED = "REFUNDED", "Refunded"
         DISPUTED = "DISPUTED", "Disputed"
 
+    # Not asked in the checkout. People find these in the window of the provider.
+    IN_WINDOW_ONLY = (Method.WALLET, Method.PAY_LATER)
     # The money is here, and what was bought still belongs to the member.
     MONEY_IN = (Status.PAID, Status.PARTLY_REFUNDED, Status.DISPUTED)
     # The gateway of sales made by "manage.py test_members": counted, but no money.
@@ -370,7 +374,7 @@ class Payment(TimeStampedModel):
     @property
     def is_test(self):
         """No money was taken: the test service, or a sale of a test member."""
-        return self.gateway in ("dummy", self.TEST_MEMBER)
+        return self.gateway in (*settings.TEST_GATEWAYS, self.TEST_MEMBER)
 
     def mark_paid(self, gateway_payment_id=""):
         """Mark as paid once. Returns False if it was already paid."""

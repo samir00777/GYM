@@ -412,7 +412,7 @@ def overview_cards(user) -> list[dict]:
 def sample_sales() -> int:
     """How many sales are no real money: sample accounts of seed_demo, test payments."""
     sample = Q(member__user__email__iendswith=figures.SAMPLE_DOMAIN)
-    test = Q(gateway=figures.TEST_GATEWAY)
+    test = Q(gateway__in=figures.TEST_GATEWAYS)
     return Payment.objects.filter(sample | test, paid_at__isnull=False).count()
 
 

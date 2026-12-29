@@ -16,6 +16,7 @@ from django.utils import timezone
 from apps.core import ratelimit
 from apps.core.tax import price_from_total, whole_rupees
 from apps.core.utils import format_inr, send_templated_email
+from apps.razorpay_demo.gateway import RazorpayDemoGateway
 
 from .documents import (  # noqa: F401
     gst_split,
@@ -47,7 +48,10 @@ from .models import (
 
 logger = logging.getLogger(__name__)
 
-GATEWAYS = {gateway.name: gateway for gateway in (DummyGateway, RazorpayGateway)}
+GATEWAYS = {
+    gateway.name: gateway
+    for gateway in (DummyGateway, RazorpayDemoGateway, RazorpayGateway)
+}
 NOTIFY_CATEGORY = {"STORE": "STORE", "GIFT_CARD": "STORE", "PT": "TRAINING"}
 RUNNING = (Subscription.Status.ACTIVE, Subscription.Status.FROZEN)
 

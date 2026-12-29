@@ -40,6 +40,7 @@ urlpatterns = [
     path("workouts/", include("apps.workouts.urls")),
     path("classes/", include("apps.classes.urls")),
     path("billing/", include("apps.billing.urls")),
+    path("razorpay-demo/", include("apps.razorpay_demo.urls")),
     path("attendance/", include("apps.attendance.urls")),
     path("nutrition/", include("apps.nutrition.urls")),
     path("progress/", include("apps.progress.urls")),

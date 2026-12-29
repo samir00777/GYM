@@ -54,7 +54,7 @@ Rhombus template (MIT licence).
   export chosen rows as CSV.
 - **Reports:** attendance, retention and payroll. **Search:** people, sales, products and pages from every page.
 - **Real figures only:** the panel leaves out the sales of sample accounts (`seed_demo` gives them addresses at
-  `@example.com`) and payments of the test service (`PAYMENT_GATEWAY=dummy`), and says so. The button "Show sample data"
+  `@example.com`) and payments of the test services (`razorpay_demo` and `dummy`), and says so. The button "Show sample data"
   counts them, for trying things out. Cash at the counter is always real.
 - Only administrators get in, with the same login limits, two-step login and 30-minute rule as the website. Other staff
   use the staff area.
@@ -117,9 +117,9 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-There are 1,117 tests. Every function in the apps is run by at least one of them.
+There are 1,143 tests. Every function in the apps is run by at least one of them.
 
-Twenty more tests use the site in a real browser: the ten main tasks (find a gym, free day, join and pay, log in,
+Thirty more tests use the site in a real browser: the dummy payment window and the ten main tasks (find a gym, free day, join and pay, log in,
 book, cancel, log a set, add food, report an injury, write to the trainer) on a phone and on a desktop. They need
 Playwright and are skipped without it:
 
@@ -149,6 +149,13 @@ Run these with Windows Task Scheduler, cron or your host's scheduler.
 | `python manage.py auto_checkout` | every 15 minutes | Closes forgotten visits and records how busy each branch is |
 | `python manage.py generate_class_sessions` | daily | Adds coming classes to the timetable and marks no-shows |
 | `python manage.py expire_subscriptions` | daily | Ends memberships, finishes freezes and prepares renewals |
+
+## Try a payment without money
+
+Your own computer uses a dummy of Razorpay: choose a plan at <http://127.0.0.1:8000/billing/> and press "Pay". The window
+has UPI, cards, EMI, netbanking, wallets and pay later. It says "Test Mode", takes no money and accepts only test cards.
+All its code is in `apps/razorpay_demo`, explained in [its README](apps/razorpay_demo/README.md). For the real
+Razorpay, set `PAYMENT_GATEWAY=razorpay` and the keys in `.env`. No other code changes.
 
 ## Before going live
 
@@ -186,7 +193,7 @@ Run these with Windows Task Scheduler, cron or your host's scheduler.
 ## Layout
 
 - `GainzFit/`: settings and project URLs
-- `apps/`: 23 apps, one per feature, each with its own models, views, services and tests
+- `apps/`: 24 apps, one per feature, each with its own models, views, services and tests
 - `templates/`, `static/`, `locale/`: pages, front-end files and the Hindi translation
 - `media/`, `private_media/`: public and private uploads (ignored by Git)
 - `browser_tests/`: the ten main tasks in a real browser

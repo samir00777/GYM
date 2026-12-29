@@ -35,7 +35,7 @@ def check_live_settings(app_configs, **kwargs):
         )
     if settings.EMAIL_BACKEND.endswith(("console.EmailBackend", "dummy.EmailBackend")):
         # A public demo may run without email, a gym with real members may not.
-        kind = Warning if settings.PAYMENT_GATEWAY == "dummy" else Error
+        kind = Warning if settings.PAYMENT_GATEWAY in settings.TEST_GATEWAYS else Error
         found.append(
             kind(
                 "No email is sent, so new members cannot confirm their address.",

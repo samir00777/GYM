@@ -481,3 +481,18 @@ working, in one app of its own called "custom-admin".
 - Checked: all 1,091 tests and the 20 browser tests, 44 functions clicked in a real browser, 382 pages of the panel at 390 and 1440 pixels without
   an error or anything sticking out, 17 pages with axe without a finding.
 - After an update run `python manage.py migrate`.
+
+## Dummy Razorpay (29 December 2026, asked for in the chat)
+
+Samir asked for a dummy of Razorpay with the same steps and animations, in an app of its own.
+
+- New app `apps/razorpay_demo`: logic, tables, window, animations and tests. It is the payment service when `.env` names
+  none. The tests of the other apps keep using `dummy`, which has no window.
+- Its gateway inherits from the real `RazorpayGateway` and changes only who answers. So order, signature, lost payments and
+  refunds run through the code that the real Razorpay will use.
+- Own drawing, without Razorpay's logo, and "Test Mode" is always visible: nobody should take it for the real one.
+- Only published test cards work. Another number is refused in the browser and never sent. Only the last 4 digits are kept.
+- The receipt names the way that was used in the window. New ways: wallet and pay later (`billing` migration 0008).
+- Its payments count as test payments everywhere, and a live site refuses to start with it, as with `dummy`.
+- Changed test, on purpose: 24 apps instead of 23.
+- After an update run `python manage.py migrate`.

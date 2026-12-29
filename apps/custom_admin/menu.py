@@ -148,6 +148,7 @@ MENU = (
             "accounts.*",
             "auth.*",
             "billing.*",
+            "razorpay_demo.*",
             "custom_admin.*",
         ),
     ),

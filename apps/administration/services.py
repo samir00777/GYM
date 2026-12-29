@@ -6,6 +6,7 @@ from contextvars import ContextVar
 from datetime import date, datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models import (
     Avg,
@@ -108,8 +109,8 @@ EMAIL_OF = {
     "Subscription": ("member__user__email",),
     "TrainerProfile": ("user__email",),
 }
-# The test payment service (gateways.DummyGateway) takes no money, whoever used it.
-TEST_GATEWAY = "dummy"
+# The test payment services take no money, whoever used them.
+TEST_GATEWAYS = settings.TEST_GATEWAYS
 GATEWAY_OF = {"Payment": "gateway", "Refund": "payment__gateway"}
 
 
@@ -134,7 +135,9 @@ def _within(queryset: QuerySet, scope: Scope, field: str = "branch") -> QuerySet
         for email in EMAIL_OF.get(table, ()):
             queryset = queryset.exclude(**{f"{email}__iendswith": SAMPLE_DOMAIN})
         if table in GATEWAY_OF:
-            queryset = queryset.exclude(**{GATEWAY_OF[table]: TEST_GATEWAY})
+            queryset = queryset.exclude(
+                **{f"{GATEWAY_OF[table]}__in": TEST_GATEWAYS}
+            )
     return queryset if scope is None else queryset.filter(**{f"{field}__in": scope})
 
 
