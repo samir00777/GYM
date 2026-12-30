@@ -105,7 +105,11 @@ class PrepareHostTests(TestCase):
 
     @override_settings(DEBUG=False)
     def test_fills_an_empty_site_once_and_leaves_no_sample_people(self):
-        self.run_it(**self.first)
+        with (
+            self.assertNoLogs("django", "ERROR"),
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            self.run_it(**self.first)
         self.assertTrue(Branch.objects.exists())
         self.assertTrue(MembershipPlan.objects.exists())
         self.assertFalse(Payment.objects.exists())

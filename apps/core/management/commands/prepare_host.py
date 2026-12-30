@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
+from django.db import connection, transaction
 
 from apps.accounts.models import User
 from apps.administration.samples import clear_samples
@@ -51,5 +51,7 @@ class Command(BaseCommand):
         with transaction.atomic():
             for app in ORDER:
                 import_module(f"apps.{app}.demo").load(ctx)
+            # The sample people are about to go, so drop the emails waiting for them.
+            connection.run_on_commit.clear()
             clear_samples()
         self.stdout.write("Starter content loaded")
