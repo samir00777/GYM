@@ -64,6 +64,7 @@ DJANGO_APPS = [
 GAINZFIT_APPS = [
     "core",
     "accounts",
+    "google_login",
     "members",
     "trainers",
     "programs",
@@ -278,6 +279,13 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="GainzFit <noreply@localh
 # Start of the links in reminders, which are often sent without a web request
 
 SITE_URL = env("SITE_URL", default="http://127.0.0.1:8000" if DEBUG else "")
+
+# "Continue with Google". The button is hidden until both are set. The secret is like a
+# password: only in .env, never in Git.
+GOOGLE_CLIENT_ID = "" if TESTING else env("GOOGLE_CLIENT_ID", default="").strip()
+GOOGLE_CLIENT_SECRET = (
+    "" if TESTING else env("GOOGLE_CLIENT_SECRET", default="").strip()
+)
 
 # Outside services. Each one starts with a dummy that works offline.
 

@@ -135,6 +135,7 @@ MENU = (
             Page("Payroll report", "admin:report_payroll"),
             "administration.AuditLog",
             "accounts.LoginActivity",
+            "google_login.GoogleAccount",
             "administration.*",
         ),
     ),

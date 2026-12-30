@@ -30,6 +30,7 @@ urlpatterns = [
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
     path("", include("apps.core.urls")),
     path("", include("apps.accounts.urls")),
+    path("google/", include("apps.google_login.urls")),
     path("members/", include("apps.members.urls")),
     path("trainers/", include("apps.trainers.urls")),
     path("programs/", include("apps.programs.urls")),

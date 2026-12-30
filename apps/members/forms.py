@@ -383,12 +383,20 @@ class DeleteAccountForm(forms.Form):
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
+        if not user.has_usable_password():  # Joined with Google.
+            self.fields["password"] = forms.EmailField(
+                label="Type your email address",
+                widget=forms.EmailInput(attrs={"autocomplete": "off"}),
+            )
 
     def clean_password(self):
-        password = self.cleaned_data["password"]
-        if not self.user.check_password(password):
+        given = self.cleaned_data["password"]
+        if not self.user.has_usable_password():
+            if given.lower() != self.user.email.lower():
+                raise ValidationError("That is not your email address. Try again.")
+        elif not self.user.check_password(given):
             raise ValidationError("That is not your password. Try again.")
-        return password
+        return given
 
 
 class GuardianConsentForm(forms.ModelForm):

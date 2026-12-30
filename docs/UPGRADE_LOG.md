@@ -496,3 +496,17 @@ Samir asked for a dummy of Razorpay with the same steps and animations, in an ap
 - Its payments count as test payments everywhere, and a live site refuses to start with it, as with `dummy`.
 - Changed test, on purpose: 24 apps instead of 23.
 - After an update run `python manage.py migrate`.
+
+## Continue with Google (30 December 2026, asked for in the chat)
+
+- New app `apps/google_login` with its own table. No new library: our login pages, email codes and two-step login stay as
+  they are, and the finished login goes through the same function as every other one.
+- The server gets the answer straight from Google with the client secret, with state, nonce and PKCE. The browser never
+  sees the secret. Without both keys the button is hidden.
+- An account with the same email is connected only when Google runs the mailbox (gmail.com, or a company at Google). Others
+  log in once the old way and connect Google in their settings.
+- An account whose email nobody had confirmed loses its old password when the owner comes with Google, because a stranger
+  may have made it.
+- Members who join with Google have no password. They can choose one, and they close their account by typing their email.
+- The privacy notice says what Google learns: a new version, the old one is kept.
+- After an update run `python manage.py migrate`. Vercel does it by itself.

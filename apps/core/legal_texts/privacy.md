@@ -21,6 +21,7 @@ This notice says which data {{ legal_name }} keeps about you, why, and what you 
 ## Who else gets data
 
 - **Razorpay** handles online payments. We never see your card or bank details.
+- **Google** tells us your name, email address and account number when you log in with Google. We never see your Google password, and Google learns that you use this website.
 - **Google Fonts** gives your browser the letters of this website, and **OpenStreetMap** the maps of our branches. For the posture check your browser loads the program from **jsDelivr** and **Google**. These services see the internet address of your device.
 - We do not sell your data, and there is no advertising or tracking of other companies on this website.
 

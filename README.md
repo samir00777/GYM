@@ -117,9 +117,9 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-There are 1,152 tests. Every function in the apps is run by at least one of them.
+There are 1,173 tests. Every function in the apps is run by at least one of them.
 
-Thirty more tests use the site in a real browser: the dummy payment window and the ten main tasks (find a gym, free day, join and pay, log in,
+Thirty-two more tests use the site in a real browser: the dummy payment window, the login with Google and the ten main tasks (find a gym, free day, join and pay, log in,
 book, cancel, log a set, add food, report an injury, write to the trainer) on a phone and on a desktop. They need
 Playwright and are skipped without it:
 
@@ -157,6 +157,19 @@ has UPI, cards, EMI, netbanking, wallets and pay later. It says "Test Mode", tak
 All its code is in `apps/razorpay_demo`, explained in [its README](apps/razorpay_demo/README.md). For the real
 Razorpay, set `PAYMENT_GATEWAY=razorpay` and the keys in `.env`. No other code changes.
 
+## Continue with Google
+
+The button is on the login and sign-up pages as soon as both keys are set. All its code is in `apps/google_login`.
+
+1. At <https://console.developers.google.com/auth/clients>, create a client of the type "Web application".
+2. Under "Authorized redirect URIs", add `http://127.0.0.1:8000/google/callback/` for your own computer and
+   `https://your-domain/google/callback/` for the live site. The address must match exactly, with the last `/`.
+3. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`, and on Vercel under Settings, Environment Variables. The
+   secret is like a password: never in Git.
+
+The table `GoogleAccount` stores which Google account opens which account here. New members still give their phone number
+and birthday and agree to the terms. Managers and admins still need their second step.
+
 ## Before going live
 
 For Vercel, see [Deploy on Vercel](#deploy-on-vercel). For other hosts:
@@ -191,6 +204,7 @@ files keep the same rules about who may see them. A photo or document can have 4
 | `SECRET_KEY` | a new key |
 | `ALLOWED_HOSTS` | your address, for example `gainzfit.vercel.app` |
 | `SITE_URL`, `CSRF_TRUSTED_ORIGINS` | the same with `https://` in front |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional, for [Continue with Google](#continue-with-google) |
 | `CRON_SECRET` | a random text; opens the daily jobs for Vercel |
 | `FIRST_ADMIN_EMAIL`, `FIRST_ADMIN_PASSWORD` | the first admin, only needed for the first deployment |
 | `STARTER_CONTENT` | `True` for sample branches, plans, timetable, trainers, articles and shop, without sample people |
@@ -217,7 +231,7 @@ day at 2 am (`/cron/daily/`). On its free plan it cannot do that more often, so 
 ## Layout
 
 - `GainzFit/`: settings and project URLs
-- `apps/`: 24 apps, one per feature, each with its own models, views, services and tests
+- `apps/`: 25 apps, one per feature, each with its own models, views, services and tests
 - `templates/`, `static/`, `locale/`: pages, front-end files and the Hindi translation
 - `media/`, `private_media/`: public and private uploads (ignored by Git)
 - `browser_tests/`: the ten main tasks in a real browser

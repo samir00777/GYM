@@ -537,6 +537,12 @@ input::-webkit-calendar-picker-indicator { margin-inline-start: .25rem; }
 
 /* Log in and sign up: a picture beside the form on wide screens */
 .gf-auth { max-width: 460px; margin-inline: auto; }
+/* The colours, the logo and the words follow the rules of Google for this button. */
+.gf-google button { display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; min-height: 48px; border: 1px solid #747775; border-radius: 12px; background: #fff; color: #1f1f1f; font-weight: 500; }
+.gf-google button:hover { background: #f1f4f8; }
+.gf-list + .gf-google { margin-top: 1rem; }
+.gf-or { display: flex; align-items: center; gap: .75rem; margin: 1.25rem 0; color: var(--gf-text-muted); font-size: .875rem; }
+.gf-or::before, .gf-or::after { content: ""; flex: 1; border-top: 1px solid var(--gf-border); }
 .gf-auth-art { display: none; }
 @media (min-width: 992px) {
   .gf-auth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: none; overflow: hidden; border: 1px solid var(--gf-border); border-radius: 28px; background: var(--gf-card); box-shadow: var(--gf-shadow); }

@@ -22,8 +22,8 @@ from apps.core.utils import (
 
 
 class CoreModelTests(TestCase):
-    def test_all_24_apps_installed(self):
-        self.assertEqual(len(settings.GAINZFIT_APPS), 24)
+    def test_all_25_apps_installed(self):
+        self.assertEqual(len(settings.GAINZFIT_APPS), 25)
         for name in settings.GAINZFIT_APPS:
             self.assertTrue(apps.is_installed(f"apps.{name}"), name)
 
