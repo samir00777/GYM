@@ -7,6 +7,7 @@ from django.core.management import CommandError, call_command
 from django.db.models import F
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.administration.models import (
@@ -74,6 +75,35 @@ class ClearDemoTests(TestCase):
         self.assertFalse(Coupon.objects.exclude(used_count=0).exists())
         entry = AuditLog.objects.first()
         self.assertEqual((entry.action, entry.model_name), ("DELETE", "Sample data"))
+
+    def test_clear_members_counts_first_and_then_deletes_only_old_ones(self):
+        moment = timezone.now()
+        team = User.objects.exclude(role="MEMBER").count()
+        members = User.objects.filter(role="MEMBER")
+        count, sessions = members.count(), ClassSession.objects.count()
+
+        seen = run("clear_members", before=moment.isoformat())
+        self.assertIn(f"members to delete: {count}", seen)
+        self.assertNotIn("Deleted", seen)
+        self.assertEqual(members.count(), count)
+
+        newer, payment = self.own_member()
+        with self.captureOnCommitCallbacks(execute=True):
+            seen = run("clear_members", before=moment.isoformat(), yes=True)
+        self.assertIn("members to delete: 0", seen)
+        self.assertEqual(list(members), [newer])
+        self.assertEqual(User.objects.exclude(role="MEMBER").count(), team)
+        self.assertEqual(ClassSession.objects.count(), sessions)
+        self.assertFalse(Subscription.objects.exists() or CheckIn.objects.exists())
+        others = Payment.objects.filter(member__isnull=False).exclude(pk=payment.pk)
+        self.assertFalse(others.exists())
+        entry = AuditLog.objects.first()
+        self.assertEqual((entry.action, entry.model_name), ("DELETE", "All members"))
+
+    def test_clear_members_needs_a_clear_past_moment(self):
+        for wrong in ("soon", "2026-13-45T10:00", "2026-01-01T10:00", "2999-01-01T10:00Z"):
+            with self.assertRaisesMessage(CommandError, "past moment"):
+                run("clear_members", before=wrong, yes=True)
 
     def test_the_last_admin_is_not_deleted(self):
         with self.assertRaisesMessage(CommandError, "createsuperuser"):

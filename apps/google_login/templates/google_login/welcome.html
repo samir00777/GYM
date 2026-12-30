@@ -1,0 +1,6 @@
+{% load i18n google_login %}{% if is_ready %}<aside class="gf-welcome gf-card" id="google-welcome" aria-labelledby="google-welcome-title" hidden>
+  <button class="btn-close" type="button" aria-label="{% translate "Close" %}"></button>
+  <h2 id="google-welcome-title">{% blocktranslate %}Welcome to {{ SITE_NAME }}{% endblocktranslate %}</h2>
+  <p>{% translate "Join or log in with your Google account. No new password needed." %}</p>
+  {% translate "Continue with Google" as label %}{% google_button label divider=False next=next %}
+</aside>{% endif %}

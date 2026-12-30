@@ -497,3 +497,16 @@ msgstr "ट्रेनर के साथ अकेले ट्रेनि�
 #: next_steps.html
 msgid "See the packages"
 msgstr "पैकेज देखें"
+
+#, python-format
+msgid "Welcome to %(SITE_NAME)s"
+msgstr "%(SITE_NAME)s में आपका स्वागत है"
+
+msgid "Join or log in with your Google account. No new password needed."
+msgstr "अपने Google खाते से जुड़ें या लॉग इन करें। नए पासवर्ड की ज़रूरत नहीं।"
+
+msgid "Continue with Google"
+msgstr "Google के साथ जारी रखें"
+
+msgid "Close"
+msgstr "बंद करें"

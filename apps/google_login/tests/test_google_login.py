@@ -108,6 +108,20 @@ class GoogleTests(TestCase):
         self.assertEqual(sent["client_secret"], ["our-secret"])
         self.assertEqual(sent["redirect_uri"], [f"http://testserver{CALLBACK}"])
 
+    def test_welcome_card_is_for_visitors(self):
+        card = 'id="google-welcome"'
+        self.assertContains(self.client.get("/"), card)
+        page = self.client.get("/faq/")
+        self.assertContains(page, card)
+        self.assertContains(page, 'name="next" value="/faq/"')
+        page = self.client.get("/", headers={"accept-language": "hi"})
+        self.assertContains(page, "Google के साथ जारी रखें")
+        self.assertNotContains(self.client.get(LOGIN), card)
+        with override_settings(GOOGLE_CLIENT_SECRET=""):
+            self.assertNotContains(self.client.get("/"), card)
+        self.client.force_login(make_member().user)
+        self.assertNotContains(self.client.get("/"), card)
+
     # Somebody new
 
     def test_new_member(self):

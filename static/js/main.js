@@ -124,6 +124,16 @@
     if (/\/logout\/(all\/)?$/.test(event.target.action)) localStorage.removeItem("gf-checkin");
   });
 
+  // Visitors see the card "Continue with Google". Closed, it stays away for a week.
+  const welcome = document.getElementById("google-welcome");
+  if (welcome && Date.now() - Number(localStorage.getItem("gf-welcome")) > 7 * 86400000) {
+    welcome.hidden = false;
+    welcome.querySelector(".btn-close").addEventListener("click", () => {
+      localStorage.setItem("gf-welcome", Date.now());
+      welcome.hidden = true;
+    });
+  }
+
   // For the team: a long text must not be lost because the site thinks nobody is there.
   const stillHere = document.body.dataset.stillHere;
   if (stillHere) {

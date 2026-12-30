@@ -99,6 +99,16 @@ def _file_names() -> dict:
     return names
 
 
+def _delete_unused(files: dict) -> None:
+    """After the rows are gone, delete the files that no row names any more."""
+    still_used = _file_names()
+    for name, storage in files.items():
+        if name not in still_used:
+            transaction.on_commit(
+                lambda storage=storage, name=name: storage.delete(name)
+            )
+
+
 @contextmanager
 def _one_change(action: str, table: str, details: dict):
     """One transaction and one line in the change log instead of hundreds."""
@@ -201,12 +211,7 @@ def clear_samples() -> dict:
         Testimonial.objects.filter(name="Sample story").delete()
         # The counts of an hour were made from the visits of the sample members.
         apps.get_model("attendance.OccupancySnapshot").objects.all().delete()
-        still_used = _file_names()
-        for name, storage in files.items():
-            if name not in still_used:
-                transaction.on_commit(
-                    lambda storage=storage, name=name: storage.delete(name)
-                )
+        _delete_unused(files)
     return done
 
 
@@ -215,6 +220,49 @@ def remove_test_members() -> dict:
     done = {}
     with _one_change("DELETE", "Test members", done):
         done.update(_delete_people(User.objects.filter(email__iendswith=TEST_DOMAIN)))
+    return done
+
+
+def count_people(before: datetime) -> dict:
+    """What is in the database, only as numbers: a look before clear_members()."""
+    members = User.objects.filter(role=User.Role.MEMBER)
+    old = members.filter(date_joined__lt=before)
+    payments = Payment.objects.filter(member__user__in=old, paid_at__isnull=False)
+    return {
+        "members to delete": old.count(),
+        "newer members": members.exclude(pk__in=old).count(),
+        "trainers": User.objects.filter(role=User.Role.TRAINER).count(),
+        "admins": User.objects.filter(role=User.Role.ADMIN).count(),
+        "other staff": User.objects.exclude(
+            role__in=(User.Role.MEMBER, User.Role.TRAINER, User.Role.ADMIN)
+        ).count(),
+        "paid sales": payments.count(),
+        "paid with real money": payments.filter(gateway="razorpay").count(),
+        **{
+            label: apps.get_model(label).objects.count()
+            for label in (
+                "core.ContactMessage",
+                "enquiries.Enquiry",
+                "tours.TourBooking",
+                "blog.NewsletterSubscriber",
+            )
+        },
+    }
+
+
+def clear_members(before: datetime) -> dict:
+    """Delete every member who joined before this moment, with sales and activity.
+
+    The team, the trainers and what describes the gym stay. This cannot be undone.
+    """
+    files, done = _file_names(), {}
+    with _one_change("DELETE", "All members", done):
+        done.update(
+            _delete_people(
+                User.objects.filter(role=User.Role.MEMBER, date_joined__lt=before)
+            )
+        )
+        _delete_unused(files)
     return done
 
 

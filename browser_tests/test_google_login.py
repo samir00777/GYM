@@ -22,7 +22,9 @@ class GoogleLogin(TenTasks):
         keys.enable()
         self.addCleanup(keys.disable)
         super().setUp()
-        self.email = f"meera.{self.screen['width']}@gmail.com"
+        # The database stays between the tests, so each one has a person of its own.
+        self.person = f"{self._testMethodName}.{self.screen['width']}"
+        self.email = f"{self.person}@gmail.com"
         # The page of Google is left out: the browser comes back at once, with a code.
         page = mock.patch("apps.google_login.google.login_address", self.play_google)
         page.start()
@@ -44,11 +46,24 @@ class GoogleLogin(TenTasks):
             aud=KEYS["GOOGLE_CLIENT_ID"],
             exp=time.time() + 3600,
             nonce=self.nonce,
-            sub=f"google-{self.screen['width']}",
+            sub=self.person,
             email=self.email,
             email_verified=True,
             name="Meera Joshi",
         )
+
+    def test_welcome_card(self):
+        self.open("/")
+        card = self.page.get_by_role("complementary", name="Welcome to GainzFit")
+        expect(card).to_be_visible()
+        card.get_by_role("button", name="Close").click()
+        expect(card).to_be_hidden()
+        self.open("/faq/")
+        expect(card).to_be_hidden()
+        self.page.evaluate("localStorage.removeItem('gf-welcome')")
+        self.open("/faq/")
+        card.get_by_role("button", name="Continue with Google").click()
+        self.sees_title("Finish your account")
 
     def test_join_log_out_and_come_back(self):
         self.open("/accounts/login/")

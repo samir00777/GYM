@@ -510,3 +510,7 @@ Samir asked for a dummy of Razorpay with the same steps and animations, in an ap
 - Members who join with Google have no password. They can choose one, and they close their account by typing their email.
 - The privacy notice says what Google learns: a new version, the old one is kept.
 - After an update run `python manage.py migrate`. Vercel does it by itself.
+
+- Visitors see a small card "Continue with Google" on every page except the login pages. Closed, it stays away for a week
+  (`localStorage`, no cookie).
+- `clear_members` deletes all members who joined before a moment. It counts first and never touches newer members.

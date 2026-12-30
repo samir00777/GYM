@@ -6,6 +6,7 @@ from django.core.files.base import ContentFile
 from django.core.management import CommandError, call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.billing.models import MembershipPlan, Payment
@@ -127,3 +128,13 @@ class PrepareHostTests(TestCase):
         self.run_it(**self.first)
         self.assertEqual((Branch.objects.count(), User.objects.count()), before)
         self.assertTrue(Branch.objects.filter(name="My own name").exists())
+
+    def test_members_are_deleted_only_when_asked_twice(self):
+        User.objects.create_superuser("owner@gym.test", "Strong#Pass123")
+        User.objects.create_user("old@gym.test", "Strong#Pass123", role="MEMBER")
+        before = {"CLEAR_MEMBERS_BEFORE": timezone.now().isoformat()}
+        self.run_it()
+        self.run_it(**before)
+        self.assertEqual(User.objects.count(), 2)
+        self.run_it(**before, CLEAR_MEMBERS_SURE="yes")
+        self.assertEqual(User.objects.get().email, "owner@gym.test")

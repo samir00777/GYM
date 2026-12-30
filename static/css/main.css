@@ -541,6 +541,14 @@ input::-webkit-calendar-picker-indicator { margin-inline-start: .25rem; }
 .gf-google button { display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; min-height: 48px; border: 1px solid #747775; border-radius: 12px; background: #fff; color: #1f1f1f; font-weight: 500; }
 .gf-google button:hover { background: #f1f4f8; }
 .gf-list + .gf-google { margin-top: 1rem; }
+.gf-welcome { position: fixed; right: 1rem; bottom: 1rem; left: 1rem; z-index: 1040; padding: 1.25rem; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); animation: gf-welcome .35s ease-out; }
+.gf-welcome h2 { margin: 0 2rem .25rem 0; font-size: 1.5rem; }
+.gf-welcome p { margin-bottom: 1rem; color: var(--gf-text-muted); }
+.gf-welcome .btn-close { position: absolute; top: .5rem; right: .5rem; padding: .875rem; }
+@media (max-width: 767.98px) { .gf-enquire:has(~ .gf-welcome:not([hidden])) { display: none; } }
+@media (min-width: 768px) { .gf-welcome { top: 5.5rem; bottom: auto; left: auto; width: 360px; } }
+@media (prefers-reduced-motion: reduce) { .gf-welcome { animation: none; } }
+@keyframes gf-welcome { from { opacity: 0; transform: translateY(12px); } }
 .gf-or { display: flex; align-items: center; gap: .75rem; margin: 1.25rem 0; color: var(--gf-text-muted); font-size: .875rem; }
 .gf-or::before, .gf-or::after { content: ""; flex: 1; border-top: 1px solid var(--gf-border); }
 .gf-auth-art { display: none; }

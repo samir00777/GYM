@@ -25,6 +25,13 @@ class Command(BaseCommand):
         call_command("migrate", interactive=False, stdout=self.stdout)
         call_command("load_exercises", stdout=self.stdout)
         self.make_first_admin()
+        if os.environ.get("CLEAR_MEMBERS_BEFORE"):
+            call_command(
+                "clear_members",
+                before=os.environ["CLEAR_MEMBERS_BEFORE"],
+                yes=os.environ.get("CLEAR_MEMBERS_SURE") == "yes",
+                stdout=self.stdout,
+            )
         if os.environ.get("STARTER_CONTENT") == "True" and not Branch.objects.exists():
             self.load_starter_content()
 
