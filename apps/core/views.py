@@ -1,10 +1,13 @@
+import logging
 import mimetypes
 from datetime import timedelta
 from hashlib import sha256
 from pathlib import PurePosixPath
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.management import call_command
 from django.db import connection, transaction
 from django.db.models import Count, Q
 from django.http import (
@@ -18,6 +21,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare
 from django.utils.translation import get_language
 from django.views.decorators.cache import never_cache
 from django.views.generic import DetailView, FormView, ListView, TemplateView, View
@@ -43,6 +47,18 @@ from .models import (
 )
 from .photo_credits import PHOTOS
 from .services import notify_contact_message, visible_contact_messages
+from .storage import DatabaseStorage
+
+logger = logging.getLogger(__name__)
+
+# Payments first: a membership that was paid must not end the same night.
+DAILY_JOBS = [
+    "reconcile_payments",
+    "auto_checkout",
+    "expire_subscriptions",
+    "generate_class_sessions",
+    "send_due_reminders",
+]
 
 WORKER_FILES = [
     "css/tokens.css",
@@ -433,6 +449,40 @@ class ProtectedMediaView(LoginRequiredMixin, View):
         from apps.administration.models import ReportExport
 
         return ReportExport.objects.filter(requested_by=user, file=path).exists()
+
+
+def stored_media_view(request, path):
+    """Public uploads (covers, avatars) when they live in the database."""
+    try:
+        file = DatabaseStorage().open(path)
+    except FileNotFoundError as error:
+        raise Http404 from error
+    content_type = mimetypes.guess_type(path)[0] or "application/octet-stream"
+    response = FileResponse(
+        file,
+        content_type=content_type,
+        as_attachment=not content_type.startswith("image/"),
+    )
+    response["Cache-Control"] = "public, max-age=86400"
+    return response
+
+
+@never_cache
+def daily_jobs_view(request):
+    """The host opens this once a day with the secret. One failed job stops no other."""
+    sent = request.headers.get("Authorization", "")
+    if not settings.CRON_SECRET or not constant_time_compare(
+        sent, f"Bearer {settings.CRON_SECRET}"
+    ):
+        raise Http404
+    failed = []
+    for job in DAILY_JOBS:
+        try:
+            call_command(job)
+        except Exception:
+            logger.exception("%s failed", job)
+            failed.append(job)
+    return JsonResponse({"failed": failed}, status=500 if failed else 200)
 
 
 def custom_403(request, exception=None):

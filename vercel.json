@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python manage.py prepare_host",
+  "crons": [{ "path": "/cron/daily/", "schedule": "30 20 * * *" }],
+  "functions": {
+    "GainzFit/wsgi.py": {
+      "excludeFiles": "{docs/**,browser_tests/**,media/**}"
+    }
+  }
+}

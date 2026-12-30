@@ -8,6 +8,7 @@ from django.urls import include, path
 from apps.accounts.views import AdminLoginView
 from apps.blog.views import ArticleSitemap
 from apps.core.models import Branch
+from apps.core.views import stored_media_view
 from apps.programs.models import Program
 from apps.trainers.models import TrainerProfile
 
@@ -56,5 +57,7 @@ handler403 = "apps.core.views.custom_403"
 handler404 = "apps.core.views.custom_404"
 handler500 = "apps.core.views.custom_500"
 
-if settings.DEBUG:
+if settings.FILES_IN_DATABASE:
+    urlpatterns += [path("media/<path:path>", stored_media_view)]
+elif settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

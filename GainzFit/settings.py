@@ -34,12 +34,14 @@ DEBUG = env("DEBUG")
 
 TESTING = "test" in sys.argv
 IS_LIVE = not DEBUG and not TESTING
+# Vercel sets this itself. It has one proxy, no permanent disk, and takes 4.5 MB a request.
+ON_VERCEL = env.bool("VERCEL", default=False) and not TESTING
 
 # Hosts and proxies
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["127.0.0.1", "localhost"])
 # How many proxies of the host stand in front of the site. 0 on your own computer.
-TRUSTED_PROXY_COUNT = env.int("TRUSTED_PROXY_COUNT", default=0)
+TRUSTED_PROXY_COUNT = env.int("TRUSTED_PROXY_COUNT", default=1 if ON_VERCEL else 0)
 # Some hosts send the address in a header of their own, for example CF-Connecting-IP.
 CLIENT_IP_HEADER = env("CLIENT_IP_HEADER", default="")
 SECURE_PROXY_SSL_HEADER = None
@@ -139,15 +141,21 @@ WSGI_APPLICATION = "GainzFit.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": env("DATABASE_PATH", default=str(BASE_DIR / "db.sqlite3")),
-        # SQLite has one writer at a time. When two people book the last place together,
-        # the second waits for the first instead of getting "database is locked".
-        "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
+if env("DATABASE_URL", default=""):
+    # Postgres, for hosts without a permanent disk such as Vercel
+    DATABASES = {"default": env.db_url("DATABASE_URL")}
+    # The connection poolers of these hosts do not support server-side cursors.
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": env("DATABASE_PATH", default=str(BASE_DIR / "db.sqlite3")),
+            # SQLite has one writer at a time. When two people book the last place together,
+            # the second waits for the first instead of getting "database is locked".
+            "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
+        }
     }
-}
 
 
 # Cache: also holds the counters against abuse, so all processes must share it. It is a
@@ -217,10 +225,19 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# Uploads go to a table in the database when the host has no permanent disk.
+FILES_IN_DATABASE = env.bool("FILES_IN_DATABASE", default=ON_VERCEL)
+
 # On the live site each design file gets a name with its version, for example
 # main.4f2a.css. Browsers keep it for a year and still see a change at once.
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "default": {
+        "BACKEND": (
+            "apps.core.storage.DatabaseStorage"
+            if FILES_IN_DATABASE
+            else "django.core.files.storage.FileSystemStorage"
+        )
+    },
     "staticfiles": {
         "BACKEND": (
             "whitenoise.storage.CompressedManifestStaticFilesStorage"
@@ -280,6 +297,9 @@ WHATSAPP_BACKEND = env("WHATSAPP_BACKEND", default="console")
 AI_MEAL_PHOTO_ENABLED = env.bool("AI_MEAL_PHOTO_ENABLED", default=False)
 AI_NUTRITION_ENABLED = env.bool("AI_NUTRITION_ENABLED", default=False)
 
+# Lets the host start the daily jobs at /cron/daily/. Without it, that address is closed.
+CRON_SECRET = env("CRON_SECRET", default="")
+
 # GainzFit rules
 
 # Managers and admins must use an authenticator app. Off on your own computer.
@@ -288,8 +308,8 @@ STAFF_SESSION_HOURS = 12
 STAFF_IDLE_MINUTES = 30
 CLASS_FREE_CANCEL_HOURS = 2
 VISIT_AUTO_CHECKOUT_HOURS = 4
-MAX_IMAGE_MB = 5
-MAX_DOCUMENT_MB = 10
+MAX_IMAGE_MB = 4 if ON_VERCEL else 5
+MAX_DOCUMENT_MB = 4 if ON_VERCEL else 10
 
 # Security for the live site
 

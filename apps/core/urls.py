@@ -26,6 +26,7 @@ urlpatterns = [
         views.ProtectedMediaView.as_view(),
         name="private_media",
     ),
+    path("cron/daily/", views.daily_jobs_view, name="daily_jobs"),
     path("health/", views.healthcheck, name="healthcheck"),
     path("manifest.webmanifest", views.manifest_view, name="manifest"),
     path("service-worker.js", views.service_worker_view, name="service_worker"),

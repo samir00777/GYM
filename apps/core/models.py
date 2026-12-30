@@ -10,6 +10,7 @@ from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
 
+from .storage import DatabaseStorage
 from .tax import STATES, validate_gstin
 from .utils import working_hours
 
@@ -41,6 +42,8 @@ class PrivateStorage(FileSystemStorage):
 
 
 def private_storage():
+    if settings.FILES_IN_DATABASE:
+        return DatabaseStorage("private", "/private-media/")
     return PrivateStorage()
 
 
@@ -52,6 +55,24 @@ class TimeStampedModel(models.Model):
 
     class Meta:
         abstract = True
+
+
+class StoredFile(models.Model):
+    """An uploaded file, on hosts without a permanent disk. See DatabaseStorage."""
+
+    area = models.CharField(max_length=10)
+    name = models.CharField(max_length=255)
+    data = models.BinaryField()
+    size = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["area", "name"], name="one_file_per_name")
+        ]
+
+    def __str__(self):
+        return self.name
 
 
 class SiteSetting(models.Model):

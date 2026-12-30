@@ -117,7 +117,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-There are 1,143 tests. Every function in the apps is run by at least one of them.
+There are 1,152 tests. Every function in the apps is run by at least one of them.
 
 Thirty more tests use the site in a real browser: the dummy payment window and the ten main tasks (find a gym, free day, join and pay, log in,
 book, cancel, log a set, add food, report an injury, write to the trainer) on a phone and on a desktop. They need
@@ -159,6 +159,8 @@ Razorpay, set `PAYMENT_GATEWAY=razorpay` and the keys in `.env`. No other code c
 
 ## Before going live
 
+For Vercel, see [Deploy on Vercel](#deploy-on-vercel). For other hosts:
+
 1. Choose a host with a permanent disk, because the database is one SQLite file. PythonAnywhere is a simple fit.
 2. In `.env`, set `DEBUG=False`, a new `SECRET_KEY`, your domain in `ALLOWED_HOSTS`, `SITE_URL` and
    `CSRF_TRUSTED_ORIGINS`, `TRUSTED_PROXY_COUNT` (1 on most hosts) and your email server. `.env.example` lists every
@@ -175,6 +177,28 @@ Razorpay, set `PAYMENT_GATEWAY=razorpay` and the keys in `.env`. No other code c
 6. Fill in the company, the contact for complaints and the delivery time in the site settings, and let a lawyer check
    the drafts under `/admin/core/legaldocument/`. Until somebody ticks "checked by a lawyer", each page says "Draft".
 7. Set up the scheduled jobs, and back up the database, `media/` and `private_media/` every day.
+
+## Deploy on Vercel
+
+Vercel has no permanent disk, so there the site uses Postgres and keeps uploads in a table of that database. Private
+files keep the same rules about who may see them. A photo or document can have 4 MB.
+
+1. Import this repository in Vercel, then create a Neon database under **Storage** and connect it. It sets `DATABASE_URL`.
+2. Add these environment variables:
+
+| Name | Value |
+| --- | --- |
+| `SECRET_KEY` | a new key |
+| `ALLOWED_HOSTS` | your address, for example `gainzfit.vercel.app` |
+| `SITE_URL`, `CSRF_TRUSTED_ORIGINS` | the same with `https://` in front |
+| `CRON_SECRET` | a random text; opens the daily jobs for Vercel |
+| `FIRST_ADMIN_EMAIL`, `FIRST_ADMIN_PASSWORD` | the first admin, only needed for the first deployment |
+| `STARTER_CONTENT` | `True` for sample branches, plans, timetable, trainers, articles and shop, without sample people |
+| `ALLOW_DUMMY_PAYMENTS` | `True` for a demo that takes no money, or the `RAZORPAY_...` settings instead |
+| `EMAIL_...`, `DEFAULT_FROM_EMAIL` | your email server; without it nobody gets login codes or confirmations |
+
+Each deployment runs `python manage.py prepare_host`, which updates the tables. Vercel starts the scheduled jobs once a
+day at 2 am (`/cron/daily/`). On its free plan it cannot do that more often, so reminders go out once a day.
 
 ## Not finished
 

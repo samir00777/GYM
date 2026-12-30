@@ -9,6 +9,7 @@ from .models import (
     ContactMessage,
     LegalDocument,
     SiteSetting,
+    StoredFile,
     TaxRegistration,
     Testimonial,
 )
@@ -16,6 +17,28 @@ from .models import (
 admin.site.site_header = "GainzFit admin"
 admin.site.site_title = "GainzFit admin"
 admin.site.index_title = "Manage the gym"
+
+
+@admin.register(StoredFile)
+class StoredFileAdmin(admin.ModelAdmin):
+    """Names and sizes only. The content can be a private photo of a member."""
+
+    list_display = ("name", "area", "size", "created_at")
+    list_filter = ("area",)
+    search_fields = ("name",)
+    fields = ("name", "area", "size", "created_at")
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).defer("data")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(SiteSetting)

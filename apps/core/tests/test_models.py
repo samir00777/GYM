@@ -27,9 +27,9 @@ class CoreModelTests(TestCase):
         for name in settings.GAINZFIT_APPS:
             self.assertTrue(apps.is_installed(f"apps.{name}"), name)
 
-    def test_database_is_sqlite(self):
-        engine = settings.DATABASES["default"]["ENGINE"]
-        self.assertEqual(engine, "django.db.backends.sqlite3")
+    def test_database_is_sqlite_or_postgres(self):
+        engine = settings.DATABASES["default"]["ENGINE"].rpartition(".")[2]
+        self.assertIn(engine, ("sqlite3", "postgresql"))
 
     def test_custom_user_model(self):
         self.assertEqual(get_user_model()._meta.label, "accounts.User")
