@@ -1,44 +1,317 @@
 # GainzFit
 
-All-in-one gym management platform built with Django: memberships, classes, coaching, workouts and nutrition.
+**Train hard. Track every rep. Run the whole gym from one website.**
 
-One website for members, trainers, front desk, branch managers and admins. It works on phones and computers, in dark
-and light mode.
+GainzFit is a complete gym platform: a member picks a plan, books a class, logs a workout, sees which muscles worked and
+counts the day's food, all in one place.
+Trainers coach their clients, the front desk checks people in with a QR code, and managers see sales and new leads live.
+Tap a muscle on the body map and you get the exercises that train it. Report an injury and your program changes with it.
+It works on phones and computers, in dark and light mode, and it keeps your workout even when the internet is gone.
 
-![GainzFit home page](docs/home-desktop.png)
+**Live website: <https://gainzfit.vercel.app>** (a demo: payments take no real money)
 
-| Member dashboard | Workout logger | Home on a phone |
-| --- | --- | --- |
-| <img src="docs/member-dashboard-mobile.png" width="240" alt="Member dashboard with today's workout"> | <img src="docs/workout-logger-mobile.png" width="240" alt="Logging a set with last time's weights shown"> | <img src="docs/home-mobile.png" width="240" alt="Home page on a phone"> |
+![GainzFit home page](docs/screenshots/home.webp)
 
-| Class timetable | Staff dashboard |
+## The project in numbers
+
+| What | How many |
 | --- | --- |
-| ![Weekly class timetable](docs/timetable.png) | ![Staff dashboard with key figures](docs/staff-dashboard.png) |
-| **Progress charts** | **Lead pipeline** |
-| ![Weight chart over 90 days](docs/progress.png) | ![Leads sorted by step](docs/leads.png) |
+| Django apps | **25** |
+| Database tables | **142**, all of them in the admin panel |
+| Page addresses (URLs) | **236**, without the admin panel |
+| HTML templates | **350** |
+| Kinds of login | **5**: member, trainer, front desk, branch manager, admin |
+| Exercises | **178**, with **57** muscles in **17** groups and **12** kinds of equipment |
+| Foods with calories | **97**, mostly Indian |
+| Calculators | **7** |
+| Badges to earn | **11** |
+| Kinds of email | **16** |
+| Automatic tests | **1,184**, and **34** more in a real browser |
+| Sample content | 6 branches, 6 trainers, 6 membership plans |
 
-## The complete guide
+## Contents
 
-[docs/GainzFit-complete-guide.docx](docs/GainzFit-complete-guide.docx) explains the whole project for beginners: how it
-was built, every app with its code, the background video, all libraries, and how to change and manage the code. It is a
-Word file. On GitHub, open it and press the download button.
+[Tour with pictures](#tour-with-pictures) · [All 25 apps](#all-25-apps) · [How it works](#how-it-works) ·
+[Admin panel](#admin-panel) · [Built with](#built-with) · [Run it](#run-it) · [Test it](#test-it) ·
+[Continue with Google](#continue-with-google) · [Email](#email) · [Deploy on Vercel](#deploy-on-vercel) ·
+[Not finished](#not-finished) · [Layout](#layout)
 
-## What it does
+## Tour with pictures
 
-| For | Features | Apps |
+All people, sales and phone numbers in the pictures are invented sample data.
+
+---
+
+### Training
+
+#### Body map
+
+![Body map with the chest switched on and the exercises for it](docs/screenshots/body-map.webp)
+
+**Tap a muscle and see the exercises that train it.** The map shows the front and the back of the body. "Outer muscles" and
+"Deep muscles" switch between two layers, and the buttons above the list pick one part, such as the upper chest. The same
+map is used in the exercise library, in the workout history and when a member reports where it hurts.
+
+Code: `apps/exercises`, shapes in `static/img/muscles/map.svg`
+
+#### Exercise library
+
+![Back squat page with steps and its muscles in orange](docs/screenshots/exercise.webp)
+
+**Every exercise has its own page:** how to do it step by step, tips, common mistakes and its muscles on the map. The bright
+colour is the main muscle, the darker one helps. The library has a search and filters for muscle, equipment and level.
+
+Code: `apps/exercises`
+
+#### Training programs
+
+![Program finder with filters and program cards](docs/screenshots/programs.webp)
+
+**A plan for every goal.** Filter by goal, level, days a week, length and equipment, or let the generator build a program. When
+a member has an injury, exercises for that part of the body are swapped for safer ones. A program can be saved as a PDF.
+
+Code: `apps/programs`
+
+#### Workout history and muscle heat map
+
+![Calendar with trained days and a body with the trained muscles](docs/screenshots/history.webp)
+
+**See what you trained.** Green days in the calendar are finished workouts. The body on the right gets a stronger colour the
+more sets a muscle had in the last 7 days, so a forgotten muscle is easy to find. Each workout shows its time, its sets and
+the kilos lifted.
+
+Code: `apps/workouts`
+
+#### Strength level
+
+![Strength level for bench press, squat and deadlift](docs/screenshots/strength.webp)
+
+**How strong am I?** The best lifts are compared with body weight, from Beginner to Elite, and the page shows the next weight to
+reach. The numbers are approximate guides, not a test.
+
+Code: `apps/progress`
+
+#### On the phone
+
+| Dashboard | Workout logger | Check-in code | Payment |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/phone-dashboard.webp" width="200" alt="Member dashboard with today's workout"> | <img src="docs/screenshots/phone-logger.webp" width="200" alt="Logging a set, with the rest timer running"> | <img src="docs/screenshots/phone-code.webp" width="200" alt="QR code for the entrance"> | <img src="docs/screenshots/phone-pay.webp" width="200" alt="Payment window in test mode"> |
+
+- **Dashboard:** today's workout, the membership and the next class. Exercises are already swapped when there is an injury.
+- **Workout logger:** enter weight and reps, press "Save set", and the rest timer starts by itself. It works without internet
+  and sends the sets later.
+- **Check-in code:** the member shows this QR code at the entrance. It changes every 30 seconds, so a screenshot is useless.
+- **Payment:** a practice window that looks like Razorpay, with UPI, cards, EMI, netbanking and wallets. It takes no money.
+
+---
+
+### Classes, plans and trainers
+
+#### Class timetable
+
+![Weekly timetable with coloured classes and free spots](docs/screenshots/timetable.webp)
+
+**The whole week in one view.** Filter by branch, class, trainer or time of day, then book a spot. When a class is full, a
+member can join the waitlist and gets the spot when somebody cancels. Late cancelling costs the credit or counts as a strike.
+
+Code: `apps/classes`
+
+#### Membership plans
+
+![Three yearly plans with prices](docs/screenshots/plans.webp)
+
+**Clear prices with GST.** Monthly or yearly, with a table that compares the plans. Members can use a coupon, invite a friend,
+and freeze, transfer or cancel the membership online. Every payment gives a PDF invoice by email.
+
+Code: `apps/billing`
+
+#### Trainers
+
+![Trainer cards with speciality and price](docs/screenshots/trainers.webp)
+
+**Find a coach** by speciality, branch, language, price and rating. Each trainer has a page with free hours, packages and
+reviews. The photos are examples, not real trainers.
+
+Code: `apps/trainers`, `apps/training`
+
+---
+
+### Food, health and progress
+
+#### Food diary
+
+![Food diary with four rings and the water counter](docs/screenshots/diary.webp)
+
+**What did I eat today?** The rings show calories, protein, carbs and fat against the member's own targets. Water is one tap.
+There are also meal plans, recipes and an assistant that answers simple food questions from fixed rules.
+
+Code: `apps/nutrition`
+
+#### Progress charts
+
+![Weight chart over 90 days](docs/screenshots/progress.webp)
+
+**Small steps become a line.** Weight, body measurements, private photos, daily habits and a monthly recap. Steps, sleep and
+weight from a watch can be imported as a file.
+
+Code: `apps/progress`
+
+#### Posture check
+
+![Posture result with four angles](docs/screenshots/posture.webp)
+
+**The camera measures four angles:** head, shoulders, hips and knees. The video stays on the device, only the angles are saved.
+The result gives exercises to do. It is a training aid, not a medical test.
+
+Code: `apps/assessments`, which also has fitness tests, the injury map and rehab plans
+
+#### Calculators
+
+![Seven calculators](docs/screenshots/tools.webp)
+
+**Free for everybody:** daily calories, macros, BMI, body fat, one-rep max, heart-rate zones and water. Members can save their
+results.
+
+Code: `apps/tools`
+
+---
+
+### Community and shop
+
+#### Community feed
+
+![Posts of members with high-fives](docs/screenshots/feed.webp)
+
+**Training is easier together.** Members share workouts and wins, give a high-five and comment. There are also challenges, a
+leaderboard and a gym buddy finder.
+
+Code: `apps/community`
+
+#### Badges
+
+![Eight earned badges](docs/screenshots/badges.webp)
+
+**Badges arrive by themselves** for real training: the first workout, a streak of 7 days, 100 tonnes lifted. The page also
+shows what is still to earn.
+
+Code: `apps/community`
+
+#### Shop
+
+![Shop with products and prices](docs/screenshots/store.webp)
+
+**Supplements, clothing and accessories,** delivered or picked up at a branch. The shop also has café pre-orders and gift
+cards, and it knows when something is nearly sold out.
+
+Code: `apps/store`
+
+---
+
+### For the team
+
+#### Trainer's day
+
+![Dashboard of a trainer](docs/screenshots/trainer.webp)
+
+**Everything a trainer needs in the morning:** clients, requests to answer, sessions, classes, unread messages and what was earned
+this month.
+
+Code: `apps/trainers`, `apps/training`
+
+#### Staff dashboard
+
+![Staff dashboard with key figures and check-ins](docs/screenshots/staff.webp)
+
+**The branch at a glance:** active members, check-ins and sales today, new leads, members who may leave and broken equipment.
+Reports for sales, attendance and payroll can be saved as CSV.
+
+Code: `apps/administration`
+
+#### Lead pipeline
+
+![Leads sorted by step](docs/screenshots/leads.webp)
+
+**No interested visitor is forgotten.** Each enquiry is a card that moves from New to Converted. Drag it to the next step. The
+card shows the phone number, who takes care of it and when to call.
+
+Code: `apps/enquiries`
+
+#### Admin panel
+
+![Admin panel with sales figures and charts](docs/screenshots/admin-panel.webp)
+
+**The control room for the owner:** sales, what was sold, active members and all 142 tables. By default it counts real sales only.
+In this picture the sample data is switched on, and the yellow line says so. More under [Admin panel](#admin-panel).
+
+Code: `apps/custom_admin`
+
+---
+
+### Login
+
+#### Log in
+
+![Login page with the Google button](docs/screenshots/login.webp)
+
+**Three ways in:** Google, a password, or a code by email. Admins and managers also need a code from an authenticator app.
+
+Code: `apps/accounts`, `apps/google_login`
+
+## All 25 apps
+
+Each app is one folder in `apps/` with its own tables, pages, rules and tests.
+
+| App | What it does | Tables |
 | --- | --- | --- |
-| Visitors | Facilities, coaching services, branch finder with map and crowd meter, plans, timetable, trainers, enquiries, free trials, tour booking, blog, calculators | core, trainers, enquiries, tours, blog, tools |
-| Members | Login by password or email code, dashboard, goals, QR code that changes every 30 seconds and works offline, data export and account deletion | accounts, members |
-| Membership | Checkout, coupons, GST invoices as PDF, freeze, transfer, cancel, referrals | billing |
-| Training | Program finder, generator and builder, exercise library with body map, workout logger that works offline, personal records, workout of the day | programs, exercises, workouts |
-| Classes | Spot booking, waitlist, class credits, sauna and recovery booking, videos | classes |
-| Progress | Measurements, private photos, habits, strength level, wearable import, monthly recap | progress |
-| Food and health | Food diary with Indian foods, meal plans, recipes, injury map, rehab plans, posture check | nutrition, assessments |
-| Community | Feed, challenges, leaderboard, badges, streaks, gym buddies | community |
-| Shop | Products, cart, café pre-orders, gift cards | store |
-| Trainers | Clients, sessions, messages, weekly check-ins, class rosters, earnings | trainers, training |
-| Staff | QR, PIN and manual check-in, tablets at the entrance without a login, lead pipeline, point of sale, reports with CSV export, payroll, roster, equipment, audit log, invitations and two-step login | attendance, enquiries, store, administration |
-| Everyone | Reminders in the app and by email, installable app | notifications |
+| `core` | Home page, facilities, branches with map, contact, legal pages, site settings | 11 |
+| `accounts` | Sign-up, login by password or email code, two-step login, roles, invitations | 7 |
+| `google_login` | "Continue with Google" | 1 |
+| `members` | Dashboard, profile, goals, health answers, check-in code, data export, account deletion | 5 |
+| `trainers` | Trainer list and pages, reviews, weekly hours, trainer's dashboard | 5 |
+| `training` | Personal training packages, sessions, clients, messages, weekly check-ins | 7 |
+| `programs` | Program finder, generator and builder, workout of the day | 8 |
+| `exercises` | Exercise library and body map | 4 |
+| `workouts` | Workout logger, history, personal records, muscle heat map | 4 |
+| `classes` | Timetable, bookings, waitlist, videos, sauna and recovery slots | 9 |
+| `billing` | Plans, checkout, coupons, invoices, refunds, freeze, transfer, cancel | 13 |
+| `razorpay_demo` | Practice payment window that takes no money | 3 |
+| `attendance` | Check-in by QR, PIN or by hand, entrance tablet, crowd meter | 5 |
+| `nutrition` | Food diary, meal plans, recipes, targets, food assistant | 7 |
+| `progress` | Measurements, photos, habits, strength level, monthly recap, import | 5 |
+| `assessments` | Fitness tests, posture check, injuries, rehab plans | 6 |
+| `community` | Feed, challenges, leaderboard, badges, streaks, gym buddies | 9 |
+| `store` | Shop, cart, café, gift cards, point of sale at the counter | 7 |
+| `enquiries` | Enquiries, free trials, lead pipeline | 3 |
+| `tours` | Gym tour booking and virtual tour | 4 |
+| `blog` | Articles and newsletter | 5 |
+| `notifications` | Messages in the app and by email, sent again when it fails | 4 |
+| `tools` | Seven fitness calculators | 1 |
+| `administration` | Staff dashboard, reports, payroll, roster, equipment, audit log | 7 |
+| `custom_admin` | The admin panel at `/admin/` | 2 |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Visitor] --> B[Free trial, tour or enquiry]
+    A --> C[Sign up]
+    B --> C
+    C --> D[Choose a plan and pay]
+    D --> E[Invoice by email]
+    D --> F[Check in with QR]
+    F --> G[Classes, workouts, coaching]
+    G --> H[Progress, badges, food diary]
+    D --> I[(Database)]
+    F --> I
+    G --> I
+    I --> J[Staff dashboard and admin panel]
+```
+
+A page works like this: the browser asks for an address (`urls.py`), the view (`views.py`) checks who is asking, the rules
+in `services.py` do the work, the tables (`models.py`) keep the data, and a template turns it into the page.
+
+**Safety:** two-step login for admins and managers, limits on wrong passwords, private photos only for the member and their
+trainer, an audit log of what staff change, and no secret keys in Git.
 
 ## Admin panel
 
@@ -50,7 +323,7 @@ Rhombus template (MIT licence).
   tasks, latest sales, latest changes and products that run low. Each card can be taken away and put back.
 - **Sales:** every payment with filters for dates, branch, kind and way to pay, refunds, GST, what was sold, and a CSV
   file of the chosen rows.
-- **All 138 tables** of the website in one menu: look, search, filter, add, change, delete, see who changed what, and
+- **All 142 tables** of the website in one menu: look, search, filter, add, change, delete, see who changed what, and
   export chosen rows as CSV.
 - **Reports:** attendance, retention and payroll. **Search:** people, sales, products and pages from every page.
 - **Real figures only:** the panel leaves out the sales of sample accounts (`seed_demo` gives them addresses at
@@ -61,21 +334,17 @@ Rhombus template (MIT licence).
 - To make an administrator: `python manage.py createsuperuser`.
 - To change colours or styles: [apps/custom_admin/design/README.md](apps/custom_admin/design/README.md).
 
-## Pictures
-
-The photos are free stock photos, not photos of a real GainzFit gym: the people are not members or trainers. Names and
-licences are on the page `/photo-credits/` and in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md). Five shop goods are
-still drawings. Upload your own photo for a branch, class, program, product, recipe, article or challenge at `/admin/`,
-and the cards show it instead.
-
-The moving background on the home page and the dashboards is explained in
-[docs/BACKGROUND_VIDEO.md](docs/BACKGROUND_VIDEO.md).
-
 ## Built with
 
-Python 3.11, Django 5.2 (templates, forms, views and the ORM, no separate REST API), SQLite, Bootstrap 5.3, HTMX 2,
-Chart.js and Leaflet. The admin panel uses Hummingbird UI and Tailwind CSS 4, already built, so Node is not needed to run
-the project.
+| Part | Tool |
+| --- | --- |
+| Language and framework | Python 3.11 or newer, Django 5.2 (templates, forms, views and ORM, no separate REST API) |
+| Pages | Bootstrap 5.3, HTMX 2, Chart.js for charts, Leaflet for the map |
+| Admin panel | Hummingbird UI and Tailwind CSS 4, already built, so Node is not needed |
+| Database | SQLite on your computer, Postgres (Neon) on Vercel |
+| Documents | ReportLab for PDF invoices, qrcode for QR codes, Pillow for photos |
+| Login | Google, email codes, authenticator app (pyotp) |
+| Hosting | Vercel, a new version goes live with every push to `main` |
 
 ## Run it
 
@@ -235,6 +504,22 @@ Then remove both. The first login asks for an authenticator app.
 joined before that moment, with their sales and activity. The team, the trainers and the gym stay. On Vercel, set
 `CLEAR_MEMBERS_BEFORE` and deploy to count, add `CLEAR_MEMBERS_SURE` = `yes` and deploy to delete, then remove both.
 
+## Pictures
+
+The photos are free stock photos, not photos of a real GainzFit gym: the people are not members or trainers. Names and
+licences are on the page `/photo-credits/` and in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md). Five shop goods are
+still drawings. Upload your own photo for a branch, class, program, product, recipe, article or challenge at `/admin/`,
+and the cards show it instead.
+
+The moving background on the home page and the dashboards is explained in
+[docs/BACKGROUND_VIDEO.md](docs/BACKGROUND_VIDEO.md).
+
+## The complete guide
+
+[docs/GainzFit-complete-guide.docx](docs/GainzFit-complete-guide.docx) explains the whole project for beginners: how it
+was built, every app with its code, the background video, all libraries, and how to change and manage the code. It is a
+Word file. On GitHub, open it and press the download button.
+
 ## Not finished
 
 - **Payments:** the Razorpay code follows its checkout documentation but has not been run with a real account.
@@ -256,4 +541,4 @@ joined before that moment, with their sales and activity. The team, the trainers
 - `templates/`, `static/`, `locale/`: pages, front-end files and the Hindi translation
 - `media/`, `private_media/`: public and private uploads (ignored by Git)
 - `browser_tests/`: the ten main tasks in a real browser
-- `docs/`: screenshots, the log of the upgrade, measurements and open questions
+- `docs/`: `screenshots/`, the log of the upgrade, measurements and open questions
