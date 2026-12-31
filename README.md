@@ -292,7 +292,7 @@ Each app is one folder in `apps/` with its own tables, pages, rules and tests.
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Visitor] --> B[Free trial, tour or enquiry]
     A --> C[Sign up]
     B --> C
