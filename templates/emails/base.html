@@ -1,6 +1,14 @@
 <!DOCTYPE html>
-<html><body style="margin:0;padding:24px;background:#EEF1F5;font:16px/1.6 Arial,sans-serif;color:#0B0F14">
-<table role="presentation" width="100%"><tr><td align="center"><table role="presentation" width="560" style="max-width:100%;background:#fff;border-radius:12px"><tr><td style="padding:28px">
-<p style="margin:0 0 20px;font-size:22px;font-weight:bold">{{ SITE_NAME|default:"GainzFit" }}</p>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:24px 12px;background:#EEF1F5;font:16px/1.6 Arial,sans-serif;color:#0B0F14">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#FFFFFF;border-radius:12px;overflow:hidden">
+<tr><td style="padding:20px 28px;background:#0B0F14;border-bottom:4px solid #C6FF00;color:#FFFFFF;font-size:22px;font-weight:bold">{{ SITE_NAME|default:"GainzFit" }}</td></tr>
+<tr><td style="padding:28px">
 {% block body %}{% endblock %}
-</td></tr></table></td></tr></table></body></html>
+</td></tr>
+<tr><td style="padding:16px 28px;background:#F7F8FA;color:#5B6775;font-size:13px">{{ SITE_NAME|default:"GainzFit" }} sent this message automatically.</td></tr>
+</table>
+</td></tr></table>
+</body></html>

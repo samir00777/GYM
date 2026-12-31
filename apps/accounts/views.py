@@ -59,6 +59,7 @@ from .services import (
     safe_next,
     send_invite,
     send_verification_email,
+    send_welcome,
     set_role,
     start_login,
     turn_off_two_factor,
@@ -378,6 +379,7 @@ class VerifyEmailView(View):
         record.save(update_fields=["used", "updated_at"])
         record.user.is_email_verified = True
         record.user.save(update_fields=["is_email_verified"])
+        send_welcome(record.user)
         messages.success(request, "Your email is confirmed. You can log in now.")
         return redirect(login_url)
 

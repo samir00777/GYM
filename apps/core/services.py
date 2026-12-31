@@ -5,6 +5,7 @@ from django.db.models import QuerySet
 from django.urls import reverse
 
 from .models import ContactMessage
+from .utils import send_templated_email
 
 
 def notify_contact_message(message: ContactMessage) -> int:
@@ -33,6 +34,26 @@ def notify_contact_message(message: ContactMessage) -> int:
             f"{reverse('core:contact_inbox')}#{message.reference}",
         )
     return len(people)
+
+
+def thank_visitor(message: ContactMessage) -> None:
+    """Confirm to the visitor that the message arrived.
+
+    Anybody can type any address, so the email repeats nothing that was typed.
+    """
+    send_templated_email(
+        "Thank you for your message",
+        "thank_you",
+        {
+            "what": "message",
+            "branch": message.branch,
+            "reference": message.reference,
+            "next_step": "We answer within one working day, Monday to Saturday from "
+            "9 am to 6 pm.",
+        },
+        message.email,
+        branch=message.branch,
+    )
 
 
 def visible_contact_messages(user) -> QuerySet:

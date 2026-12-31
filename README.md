@@ -117,7 +117,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-There are 1,178 tests. Every function in the apps is run by at least one of them.
+There are 1,184 tests. Every function in the apps is run by at least one of them.
 
 Thirty-four more tests use the site in a real browser: the dummy payment window, the login with Google and the ten main tasks (find a gym, free day, join and pay, log in,
 book, cancel, log a set, add food, report an injury, write to the trainer) on a phone and on a desktop. They need
@@ -169,6 +169,16 @@ The button is on the login and sign-up pages as soon as both keys are set. All i
 
 The table `GoogleAccount` stores which Google account opens which account here. New members still give their phone number
 and birthday and agree to the terms. Managers and admins still need their second step.
+
+## Email
+
+Without the `EMAIL_...` lines in `.env`, emails are only printed in the window of the server. `.env.example` shows the lines
+for Gmail. All emails are in `templates/emails` and share the design of `base.html`. To test the connection:
+`python manage.py sendtestemail you@example.org`.
+
+People get these by themselves: confirm your address, welcome, login code, new password, thank you with the PDF invoice after a
+payment, thank you for a message or an enquiry, trial pass, gym tour, gift card, reminders and warnings about the account.
+Sample and test addresses (`example.com`, `.test`, `.local`, `.vercel.app`) never get real email.
 
 ## Before going live
 

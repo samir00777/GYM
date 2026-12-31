@@ -1,0 +1,12 @@
+Welcome{% if user.first_name %}, {{ user.first_name|safe }}{% endif %}!
+
+Thank you for joining {{ SITE_NAME|safe }}. Your account is ready.
+
+Three good first steps:
+1. Choose a membership: {{ site }}{% url 'billing:plans' %}
+2. See the classes of this week: {{ site }}{% url 'classes:schedule' %}
+3. Pick a training program: {{ site }}{% url 'programs:list' %}
+
+Your account: {{ site }}{% url 'accounts:dashboard' %}
+
+See you at the gym!

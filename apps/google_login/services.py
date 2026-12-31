@@ -3,7 +3,7 @@
 from django.db import transaction
 
 from apps.accounts.models import User
-from apps.accounts.services import _tell_owner, end_all_sessions
+from apps.accounts.services import _tell_owner, end_all_sessions, send_welcome
 
 from .google import GoogleError, Person
 from .models import GoogleAccount
@@ -46,6 +46,7 @@ def _take_over_unconfirmed(user: User) -> None:
     user.is_email_verified = True
     user.save(update_fields=["password", "is_email_verified"])
     end_all_sessions(user)
+    send_welcome(user)
 
 
 @transaction.atomic

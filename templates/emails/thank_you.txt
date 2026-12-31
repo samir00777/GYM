@@ -1,0 +1,9 @@
+Thank you for writing to us
+
+We have your {{ what }}{% if branch %} for {{ branch|safe }}{% endif %}.{% if reference %} Your reference number is {{ reference }}.{% endif %}
+
+{{ next_step }}
+{% if branch.phone %}
+Is it urgent? Call {{ branch.phone }}.
+{% endif %}
+If this was not you, ignore this message.

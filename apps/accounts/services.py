@@ -14,6 +14,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from apps.core import ratelimit
 from apps.core.legal import changed_documents
+from apps.core.models import SiteSetting
 from apps.core.utils import client_ip, send_templated_email
 
 from .models import (
@@ -93,6 +94,19 @@ def resend_verification_email(user: User, request) -> None:
     recent = timezone.now() - timedelta(minutes=2)
     if not user.email_tokens.filter(created_at__gte=recent).exists():
         send_verification_email(user, request, safe_next(request))
+
+
+def send_welcome(user: User) -> None:
+    """Once for each member, when we know that the address is theirs."""
+    if user.is_member() and user.is_email_verified:
+        send_templated_email(
+            f"Welcome to {SiteSetting.load().gym_name}",
+            "welcome",
+            {"user": user, "site": settings.SITE_URL.rstrip("/")},
+            user.email,
+            user=user,
+            dedupe_key=f"welcome:{user.pk}",
+        )
 
 
 # Where to go after the login
@@ -251,6 +265,7 @@ def check_login_code(email: str, code: str) -> User:
     if not user.is_email_verified:  # The code came to this address.
         user.is_email_verified = True
         user.save(update_fields=["is_email_verified"])
+        send_welcome(user)
     return user
 
 

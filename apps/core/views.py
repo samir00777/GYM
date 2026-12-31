@@ -46,7 +46,11 @@ from .models import (
     private_storage,
 )
 from .photo_credits import PHOTOS
-from .services import notify_contact_message, visible_contact_messages
+from .services import (
+    notify_contact_message,
+    thank_visitor,
+    visible_contact_messages,
+)
 from .storage import DatabaseStorage
 
 logger = logging.getLogger(__name__)
@@ -318,6 +322,7 @@ class ContactView(RateLimitMixin, FormView):
             with transaction.atomic():
                 message = form.save()
                 notify_contact_message(message)
+                thank_visitor(message)
             reference = message.reference
         self.request.session["contact_reference"] = reference
         return super().form_valid(form)

@@ -1,0 +1,8 @@
+{% extends "emails/base.html" %}
+{% block body %}
+<h1 style="margin:0 0 16px;font-size:24px">Thank you for writing to us</h1>
+<p>We have your {{ what }}{% if branch %} for {{ branch }}{% endif %}.{% if reference %} Your reference number is <strong>{{ reference }}</strong>.{% endif %}</p>
+<p>{{ next_step }}</p>
+{% if branch.phone %}<p>Is it urgent? Call {{ branch.phone }}.</p>{% endif %}
+<p style="color:#5B6775">If this was not you, ignore this message.</p>
+{% endblock %}

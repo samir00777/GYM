@@ -44,6 +44,7 @@ def send_templated_email(
     *,
     user=None,
     branch=None,
+    dedupe_key=None,
 ):
     """Send templates/emails/<template>.html with a plain-text copy (<template>.txt).
 
@@ -65,6 +66,7 @@ def send_templated_email(
         branch=branch,
         template_key=template,
         attachments=attachments,
+        dedupe_key=dedupe_key,
     )
 
 

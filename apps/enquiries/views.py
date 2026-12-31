@@ -127,6 +127,7 @@ class EnquiryCreateView(VisitorFormMixin, CreateView):
         if self.staff_user:
             messages.success(self.request, f"{enquiry.name} is in the lead list.")
             return redirect("enquiries:pipeline")
+        services.thank_visitor(enquiry)
         self.request.session["enquiry_thanks"] = {"enquiry": enquiry.pk}
         return redirect(self.success_url)
 

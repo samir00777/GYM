@@ -457,6 +457,7 @@ def fulfil_payment(payment: Payment) -> None:
                 f"Invoice {invoice.number}.",
                 reverse("billing:success", args=[payment.pk]),
                 NOTIFY_CATEGORY.get(payment.purpose, "MEMBERSHIP"),
+                skip="email",  # The invoice comes by email anyway.
             )
             transaction.on_commit(lambda: _email_invoice(invoice), robust=True)
 
@@ -545,14 +546,18 @@ def _invoice_parties(payment: Payment) -> dict:
 
 
 def _email_invoice(invoice: Invoice) -> None:
+    from apps.notifications.channels import absolute_link
+
     payment = invoice.payment
     send_templated_email(
-        f"Invoice {invoice.number}",
+        f"Thank you! Your invoice {invoice.number}",
         "invoice",
         {
             "invoice": invoice,
             "payment": payment,
             "description": describe_payment(payment),
+            "membership": payment.subscriptions.filter(member=payment.member).first(),
+            "link": absolute_link(reverse("billing:success", args=[payment.pk])),
         },
         payment.member.user.email,
         attachments=[

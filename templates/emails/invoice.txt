@@ -1,8 +1,14 @@
-{% load gainz_tags %}Hello {{ payment.member.user.first_name|default:"there" }},
+{% load gainz_tags %}Thank you for your payment
 
-We received {{ payment.amount|inr }} for {{ description|safe }}.
-Your invoice {{ invoice.number }} is attached to this email.
+Hello {{ payment.member.user.first_name|default:"there"|safe }}, we received your payment. Your invoice is attached as a PDF.
+
+For: {{ description|safe }}
+{% if membership %}Runs: {{ membership.start_date|date:"j M Y" }} to {{ membership.end_date|date:"j M Y" }}
+{% endif %}Invoice: {{ invoice.number }}
+Total with GST: {{ payment.amount|inr }}
 {% if payment.is_test %}
 This was a test payment. No money was taken.
+{% endif %}{% if link %}
+Your payment: {{ link }}
 {% endif %}
 {{ SITE_NAME|safe }}

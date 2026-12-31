@@ -514,3 +514,10 @@ Samir asked for a dummy of Razorpay with the same steps and animations, in an ap
 - Visitors see a small card "Continue with Google" on every page except the login pages. Closed, it stays away for a week
   (`localStorage`, no cookie).
 - `clear_members` deletes all members who joined before a moment. It counts first and never touches newer members.
+
+## Email (31 December 2026, asked for in the chat)
+
+- New emails: welcome (once, after the address is confirmed) and thank you for a message or an enquiry. The thank-you repeats
+  nothing that was typed, because anybody can type the address of somebody else.
+- A payment gives one email, with thanks and the PDF invoice, instead of two. The notice inside the site stays.
+- All emails share one design. A real mail server gets no sample or test addresses.

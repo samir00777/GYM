@@ -1,12 +1,14 @@
-{% load gainz_tags %}<!DOCTYPE html>
-<html lang="en">
-<body style="margin:0;padding:24px;background:#F7F8FA;color:#0B0F14;font-family:Arial,sans-serif;font-size:16px;line-height:1.6">
-  <div style="max-width:560px;margin:0 auto;padding:24px;background:#FFFFFF;border:1px solid #D9DEE5;border-radius:16px">
-    <p>Hello {{ payment.member.user.first_name|default:"there" }},</p>
-    <p>We received <strong>{{ payment.amount|inr }}</strong> for {{ description }}.</p>
-    <p>Your invoice {{ invoice.number }} is attached to this email.</p>
-    {% if payment.is_test %}<p>This was a test payment. No money was taken.</p>{% endif %}
-    <p>{{ SITE_NAME }}</p>
-  </div>
-</body>
-</html>
+{% extends "emails/base.html" %}
+{% load gainz_tags %}
+{% block body %}
+<h1 style="margin:0 0 16px;font-size:24px">Thank you for your payment</h1>
+<p>Hello {{ payment.member.user.first_name|default:"there" }}, we received your payment. Your invoice is attached as a PDF.</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 20px">
+<tr><td style="padding:8px 0;border-bottom:1px solid #D9DEE5">For</td><td align="right" style="padding:8px 0;border-bottom:1px solid #D9DEE5">{{ description }}</td></tr>
+{% if membership %}<tr><td style="padding:8px 0;border-bottom:1px solid #D9DEE5">Runs</td><td align="right" style="padding:8px 0;border-bottom:1px solid #D9DEE5">{{ membership.start_date|date:"j M Y" }} to {{ membership.end_date|date:"j M Y" }}</td></tr>{% endif %}
+<tr><td style="padding:8px 0;border-bottom:1px solid #D9DEE5">Invoice</td><td align="right" style="padding:8px 0;border-bottom:1px solid #D9DEE5">{{ invoice.number }}</td></tr>
+<tr><td style="padding:8px 0"><strong>Total with GST</strong></td><td align="right" style="padding:8px 0"><strong>{{ payment.amount|inr }}</strong></td></tr>
+</table>
+{% if payment.is_test %}<p style="padding:12px;background:#FFF4D6;border-radius:8px">This was a test payment. No money was taken.</p>{% endif %}
+{% if link %}<p><a href="{{ link }}" style="display:inline-block;padding:12px 20px;background:#C6FF00;color:#0B0F14;border-radius:8px;font-weight:bold;text-decoration:none">See my payment</a></p>{% endif %}
+{% endblock %}

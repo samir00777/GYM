@@ -36,15 +36,23 @@ _leave_waiting = ContextVar("leave_waiting", default=False)
 
 
 def notify(
-    user, title: str, message: str = "", link: str = "", category: str = "GENERAL"
+    user,
+    title: str,
+    message: str = "",
+    link: str = "",
+    category: str = "GENERAL",
+    *,
+    skip: str = "",
 ) -> Notification:
     """Save an in-app notification and send it on the channels the person allows.
+
+    skip names a channel to leave out, when another message there says the same.
 
     The messages wait in the outbox. They leave after the caller's transaction commits,
     so a failing provider never undoes a booking or a payment.
     """
     notification = _save(user, title, message, link, category)
-    _dispatch(user, title, message, link)
+    _dispatch(user, title, message, link, skip=skip)
     return notification
 
 
@@ -68,7 +76,9 @@ def dispatch_to_channels(user, title: str, message: str, link: str = "") -> list
     return [delivery.channel for delivery in waiting if send_delivery(delivery)]
 
 
-def _dispatch(user, title, message, link, only=None, at_once=True) -> list[Delivery]:
+def _dispatch(
+    user, title, message, link, only=None, skip="", at_once=True
+) -> list[Delivery]:
     """Put the message in the outbox once for each channel the person allows."""
     if not user.is_active:
         return []
@@ -84,6 +94,7 @@ def _dispatch(user, title, message, link, only=None, at_once=True) -> list[Deliv
         )
         for name, channel in CHANNELS.items()
         if (not only or name == only)
+        and name != skip
         and preference.allows(name)
         and channel.address(user)
     ]

@@ -120,6 +120,22 @@ def register_enquiry(enquiry: Enquiry, *, by_user=None) -> Enquiry:
     return enquiry
 
 
+def thank_visitor(enquiry: Enquiry) -> None:
+    """Confirm an enquiry by email. It repeats nothing that the visitor typed."""
+    if enquiry.email:
+        send_templated_email(
+            "Thank you for your enquiry",
+            "thank_you",
+            {
+                "what": "enquiry",
+                "branch": enquiry.branch,
+                "next_step": "Somebody from the team will call you.",
+            },
+            enquiry.email,
+            branch=enquiry.branch,
+        )
+
+
 def advance(enquiry: Enquiry, status: str) -> None:
     """Move a lead forward to status; closed leads and later steps stay as they are."""
     if enquiry.status in FUNNEL and FUNNEL.index(status) > FUNNEL.index(enquiry.status):

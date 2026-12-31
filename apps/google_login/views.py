@@ -13,7 +13,7 @@ from django.utils.crypto import constant_time_compare
 from django.views.generic import FormView, View
 
 from apps.accounts.models import User
-from apps.accounts.services import safe_next, start_login
+from apps.accounts.services import safe_next, send_welcome, start_login
 from apps.core.legal import Purpose, record_consent
 from apps.core.mixins import RateLimitMixin
 
@@ -160,6 +160,7 @@ class FinishView(RateLimitMixin, GoogleMixin, FormView):
                 record_consent(
                     purpose, source="sign-up", request=self.request, user=user
                 )
+            send_welcome(user)
         return start_login(self.request, user, self.person["next"])
 
 

@@ -1,0 +1,13 @@
+{% extends "emails/base.html" %}
+{% block body %}
+<h1 style="margin:0 0 16px;font-size:24px">Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}!</h1>
+<p>Thank you for joining {{ SITE_NAME }}. Your account is ready.</p>
+<p><strong>Three good first steps:</strong></p>
+<ol style="padding-left:20px">
+<li><a href="{{ site }}{% url 'billing:plans' %}">Choose a membership</a></li>
+<li><a href="{{ site }}{% url 'classes:schedule' %}">See the classes of this week</a></li>
+<li><a href="{{ site }}{% url 'programs:list' %}">Pick a training program</a></li>
+</ol>
+<p><a href="{{ site }}{% url 'accounts:dashboard' %}" style="display:inline-block;padding:12px 20px;background:#C6FF00;color:#0B0F14;border-radius:8px;font-weight:bold;text-decoration:none">Open my account</a></p>
+<p>See you at the gym!</p>
+{% endblock %}

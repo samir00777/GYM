@@ -8,6 +8,14 @@ from django.template.loader import render_to_string
 
 logger = logging.getLogger("gainzfit.channels")
 
+# Addresses without a mailbox: sample people, test members and the first admin of a demo
+# on Vercel. Real mail to them comes back and harms the name of the sender.
+NO_MAILBOX = ("example.com", ".test", ".local", ".invalid", ".vercel.app")
+
+
+def has_mailbox(address: str) -> bool:
+    return not address.lower().endswith(NO_MAILBOX)
+
 
 def absolute_link(link: str) -> str:
     """Full address for a link inside the site; '' while SITE_URL is not set."""
@@ -58,6 +66,10 @@ class EmailChannel(BaseChannel):
         }
 
     def send(self, delivery) -> str:
+        is_real = settings.EMAIL_BACKEND.endswith("smtp.EmailBackend")
+        if is_real and not has_mailbox(delivery.address):
+            logger.info("Message %s has a test address and stays here", delivery.pk)
+            return "not sent: test address"
         email = EmailMultiAlternatives(
             delivery.subject, delivery.body, to=[delivery.address]
         )

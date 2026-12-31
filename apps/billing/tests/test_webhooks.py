@@ -488,7 +488,9 @@ class WebhookSpeedTests(TransactionTestCase):
         self.assertEqual(mail.outbox, [])
         waiting = Delivery.objects.filter(status="WAITING", user=member.user)
         self.assertTrue(waiting.filter(template_key="invoice").exists())
-        self.assertTrue(waiting.filter(template_key="notification").exists())
+        # One email for one payment: the notice comes only inside the site.
+        self.assertEqual(waiting.filter(channel="email").count(), 1)
+        self.assertTrue(member.user.notifications.exists())
 
 
 @override_settings(**KEYS)
