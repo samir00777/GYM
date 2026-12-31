@@ -25,6 +25,7 @@ class Command(BaseCommand):
         call_command("migrate", interactive=False, stdout=self.stdout)
         call_command("load_exercises", stdout=self.stdout)
         self.make_first_admin()
+        self.add_admin()
         if os.environ.get("CLEAR_MEMBERS_BEFORE"):
             call_command(
                 "clear_members",
@@ -46,6 +47,30 @@ class Command(BaseCommand):
             )
         User.objects.create_superuser(email, password)
         self.stdout.write("First admin made")
+
+    def add_admin(self):
+        """One more admin, from ADD_ADMIN_EMAIL and ADD_ADMIN_PASSWORD.
+
+        A member with this email becomes an admin. Somebody who is one already stays as
+        they are, so a later deployment never puts an old password back.
+        """
+        email = os.environ.get("ADD_ADMIN_EMAIL", "").strip().lower()
+        password = os.environ.get("ADD_ADMIN_PASSWORD")
+        if not (email and password):
+            return
+        user = User.objects.filter(email__iexact=email).first()
+        if user is None:
+            User.objects.create_superuser(email, password)
+            self.stdout.write("Admin added")
+        elif user.is_superuser:
+            self.stdout.write("The admin to add is there already")
+        else:
+            user.role = User.Role.ADMIN
+            user.is_staff = user.is_superuser = user.is_active = True
+            user.is_email_verified = True
+            user.set_password(password)
+            user.save()
+            self.stdout.write("An account is now an admin")
 
     def load_starter_content(self):
         """Branches, plans, timetable, trainers, articles and shop, without people.

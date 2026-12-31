@@ -117,7 +117,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-There are 1,177 tests. Every function in the apps is run by at least one of them.
+There are 1,178 tests. Every function in the apps is run by at least one of them.
 
 Thirty-four more tests use the site in a real browser: the dummy payment window, the login with Google and the ten main tasks (find a gym, free day, join and pay, log in,
 book, cancel, log a set, add food, report an injury, write to the trainer) on a phone and on a desktop. They need
@@ -213,6 +213,11 @@ files keep the same rules about who may see them. A photo or document can have 4
 
 Each deployment runs `python manage.py prepare_host`, which updates the tables. Vercel starts the scheduled jobs once a
 day at 2 am (`/cron/daily/`). On its free plan it cannot do that more often, so reminders go out once a day.
+
+### Add an admin to the live site
+
+Set `ADD_ADMIN_EMAIL` and `ADD_ADMIN_PASSWORD` on Vercel and deploy. An existing member with this email becomes an admin.
+Then remove both. The first login asks for an authenticator app.
 
 ### Delete all members of the live site
 

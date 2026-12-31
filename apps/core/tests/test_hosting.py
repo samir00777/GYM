@@ -138,3 +138,22 @@ class PrepareHostTests(TestCase):
         self.assertEqual(User.objects.count(), 2)
         self.run_it(**before, CLEAR_MEMBERS_SURE="yes")
         self.assertEqual(User.objects.get().email, "owner@gym.test")
+
+    def test_adds_one_more_admin_once(self):
+        User.objects.create_superuser("owner@gym.test", "Strong#Pass123")
+        member = User.objects.create_user("old@gym.test", "Strong#Pass123")
+        for email in ("new@gym.test", "Old@gym.test"):
+            asked = {"ADD_ADMIN_EMAIL": email, "ADD_ADMIN_PASSWORD": "First#Pass123"}
+            self.run_it(**asked)
+            user = User.objects.get(email=email.lower())
+            self.assertTrue(user.is_superuser and user.is_staff)
+            self.assertTrue(user.is_email_verified)
+            self.assertEqual(user.role, User.Role.ADMIN)
+            self.assertTrue(user.check_password("First#Pass123"))
+            user.set_password("Own#Pass456")
+            user.save()
+            self.run_it(**asked)
+            user.refresh_from_db()
+            self.assertTrue(user.check_password("Own#Pass456"))
+        self.assertEqual(user.pk, member.pk)
+        self.assertEqual(User.objects.count(), 3)
